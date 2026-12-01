@@ -112,7 +112,7 @@ interface GameStore {
   stickCard: (targetSeat: number, targetPosition: number, discardCardId: string, initiatorSeat: number) => void;
   giveCardToOpponent: (myPosition: number, initiatorSeat: number) => void;
   callCambio: () => void;
-  endGame: () => void;
+  endGame: (endedByEmptyHand?: boolean) => void;
   addKnownCard: (known: KnownCard) => void;
   pushLog: (entry: Omit<GameLogEntry, 'id' | 'timestamp'>) => void;
   addChatMessage: (msg: { senderId: string; senderName: string; text: string }) => void;
@@ -714,7 +714,9 @@ export const useGameStore = create<GameStore>()(
         }, 2800);
 
         setTimeout(() => {
+          let handEmptied = false;
           useGameStore.setState(state => {
+            if (state.phase === 'results') return;
             const initiatorIdx = state.players.findIndex(p => p.seat === initiatorSeat);
             const targetIdx = state.players.findIndex(p => p.seat === targetSeat);
             if (targetIdx === -1) return;
@@ -755,6 +757,18 @@ export const useGameStore = create<GameStore>()(
                 detail: `kendi kartını (${removedCard.rank}) açıp ortaya yapıştırdı!`,
                 detailEn: `revealed and stuck own card (${removedCard.rank})!`,
               });
+              // RESMİ KURAL: Kendi son kartını bitiren oyuncu oyunu anında bitirir (Cambio puanı yazılmaz!)
+              if (state.players[targetIdx].cards.length === 0) {
+                handEmptied = true;
+                state.gameLog.push({
+                  id: mkLogId(),
+                  timestamp: Date.now(),
+                  playerName: initiator.nickname,
+                  action: 'stick_ok',
+                  detail: 'elindeki tüm kartları bitirdi — el sona erdi!',
+                  detailEn: 'emptied their hand — round over!',
+                });
+              }
             } else {
               state.gameLog.push({
                 id: mkLogId(),
@@ -768,10 +782,16 @@ export const useGameStore = create<GameStore>()(
                 state.phase = 'give_card';
                 state.giveCardTarget = targetSeat;
                 state.giveCardInitiator = initiatorSeat;
+              } else if (state.players[targetIdx].cards.length === 0) {
+                handEmptied = true;
               }
             }
             if (state.gameLog.length > 50) state.gameLog.shift();
           });
+
+          if (handEmptied) {
+            useGameStore.getState().endGame(true);
+          }
         }, 850);
       } else {
         SoundManager.playError();
@@ -843,7 +863,9 @@ export const useGameStore = create<GameStore>()(
       });
 
       setTimeout(() => {
+        let handEmptied = false;
         useGameStore.setState(state => {
+          if (state.phase === 'results') return;
           const initiatorIdx = state.players.findIndex(p => p.seat === initiatorSeat);
           const targetIdx = state.players.findIndex(p => p.seat === giveCardTarget);
           if (initiatorIdx === -1 || targetIdx === -1) return;
@@ -880,13 +902,31 @@ export const useGameStore = create<GameStore>()(
             detail: `kendi kartını ${targetPlayerName} adlı oyuncunun önüne verdi`,
             detailEn: `gave a card to ${targetPlayerName}`,
           });
-          if (state.gameLog.length > 50) state.gameLog.shift();
 
-          state.phase = 'stick_window';
           state.giveCardTarget = undefined;
           state.giveCardInitiator = undefined;
+
+          // RESMİ KURAL: Son kartını rakibe verip elini sıfırlayan oyuncu oyunu anında bitirir (Cambio puanı yazılmaz!)
+          if (state.players[initiatorIdx].cards.length === 0) {
+            handEmptied = true;
+            state.gameLog.push({
+              id: mkLogId(),
+              timestamp: Date.now(),
+              playerName: initiator.nickname,
+              action: 'stick_ok',
+              detail: 'elindeki tüm kartları bitirdi — el sona erdi!',
+              detailEn: 'emptied their hand — round over!',
+            });
+          } else {
+            state.phase = 'stick_window';
+          }
+          if (state.gameLog.length > 50) state.gameLog.shift();
         });
         SoundManager.playCardDrop();
+
+        if (handEmptied) {
+          useGameStore.getState().endGame(true);
+        }
 
         setTimeout(() => {
           useGameStore.setState(s => { s.lastSwappedPositions = []; });
@@ -922,7 +962,8 @@ export const useGameStore = create<GameStore>()(
     },
 
     // ── Oyunu bitir & sonuçları hesapla ─────────────────────
-    endGame: () => {
+    endGame: (endedByEmptyHand = false) => {
+      if (get().phase === 'results') return;
       set(state => {
         state.players.forEach(player => {
           player.cards.forEach(card => { card.isRevealed = true; });
@@ -931,7 +972,8 @@ export const useGameStore = create<GameStore>()(
         const baseScores = state.players.map(p => ({
           seat: p.seat,
           score: calculateHandScore(p.cards),
-          calledCambio: p.seat === state.cambioCaller,
+          // Elden kart bitirerek oyun bittiyse Cambio bonusu/cezası uygulanmaz
+          calledCambio: !endedByEmptyHand && p.seat === state.cambioCaller,
         }));
 
         const minScore = Math.min(...baseScores.map(s => s.score));

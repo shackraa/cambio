@@ -4,6 +4,7 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
+| `v26-instant-end-on-empty-hand-no-cambio-bonus` | 2026-12-01 20:57:25 | v26: End round immediately with no Cambio bonus/penalty when any player empties their hand to 0 cards |
 | `v25-in-game-home-button` | 2026-12-01 20:54:40 | v25: Add Home button to GameBoard top bar (desktop & mobile) and results modal |
 | `v24-ultra-bot-difficulty-fair-pro-ai` | 2026-12-01 20:51:25 | v24: Add zero-cheat Ultra bot difficulty with card counting, public table memory, offensive opponent sticking, and dynamic Cambio timing |
 | `v23-unified-proportional-monitor-scaling` | 2026-11-11 17:26:22 | v23: Add proportional root-rem viewport scaling and unify desktop layout across 15-inch laptops and large monitors |
