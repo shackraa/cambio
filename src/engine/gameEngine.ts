@@ -94,7 +94,7 @@ export function calculateHandScore(cards: Card[]): number {
 
 // ─── Beraberlik çözümü ────────────────────────────────────────
 // En düşük final skora sahip olan kazanır.
-// Eşitlik durumunda Cambio demeyen önceliklidir (gerçek Cambio kuralı).
+// Eşitlik durumunda kimse Cambio çağıranı geçemediği için Cambio çağıran önceliklidir.
 export function resolveWinner(
   scores: { seat: number; score: number; calledCambio: boolean }[]
 ): number {
@@ -103,8 +103,7 @@ export function resolveWinner(
   const lowest = scores.filter(s => s.score === minScore);
   if (lowest.length === 1) return lowest[0].seat;
 
-  // Beraberlikte Cambio demeyen kazanır
-  const nonCambio = lowest.filter(s => !s.calledCambio);
-  if (nonCambio.length > 0) return nonCambio[0].seat;
+  const cambioPlayer = lowest.find(s => s.calledCambio);
+  if (cambioPlayer) return cambioPlayer.seat;
   return lowest[0].seat;
 }

@@ -304,8 +304,8 @@ function InteractiveTutorialContent({
           ? 'TEBRİKLER! Rakiplerin puanı (14, 18, 21), senin elin 2 puan (-10 Bonus ile -8)! Artık kurallara tamamen hâkimsin.'
           : 'CONGRATS! Opponents scored (14, 18, 21) vs your 2 pts (-10 Bonus = -8)! You’re ready for the real table.',
       subTip: tr
-        ? 'Uyarı: En düşük puan sende değilse +10 ceza puanı alırsın — gerçekten emin olduğunda çağır!'
-        : 'Warning: If someone ties or beats your score, the caller gets a +10 pt penalty!',
+        ? 'Uyarı: Senden daha düşük puanlı biri çıkarsa +10 ceza alırsın; eşitlikte ise sen kazanırsın!'
+        : 'Warning: If someone beats your score strictly, you get +10 penalty — ties for lowest still win!',
       canAdvance: step4Won,
     },
   ];

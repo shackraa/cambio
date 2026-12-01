@@ -299,7 +299,7 @@ export function RulesGuidePage({ forcedLang }: RulesGuidePageProps) {
                     },
                     {
                       q: 'Doğru Cambio bonusu ve yanlış Cambio cezası nedir?',
-                      a: 'Tek başına en düşük puana sahipsen skorundan -10 puan bonus düşülür. Başka biri senden düşük puanla veya eşit puanla biterse +10 ceza puanı alırsın.',
+                      a: 'En düşük puana sahipsen (eşitlik dahil, kimse seni geçemediyse) skorundan -10 puan bonus düşülür. Yalnızca başka biri senden daha düşük puanla biterse +10 ceza puanı alırsın.',
                     },
                     {
                       q: 'Rakibimin kartını da çöpe yapıştırabilir miyim?',
@@ -317,7 +317,7 @@ export function RulesGuidePage({ forcedLang }: RulesGuidePageProps) {
                     },
                     {
                       q: 'How does Cambio bonus & penalty scoring work?',
-                      a: 'If the Cambio caller finishes with the unique lowest score, they earn a -10 point bonus. If someone ties or beats their score, the caller receives a +10 point penalty.',
+                      a: 'If the Cambio caller finishes with the lowest score (including ties, as long as nobody beats them), they earn a -10 point bonus. Only if another player finishes with a strictly lower score does the caller receive a +10 point penalty.',
                     },
                     {
                       q: 'Can you stick an opponent’s card onto the discard pile?',

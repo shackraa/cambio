@@ -982,9 +982,11 @@ export const useGameStore = create<GameStore>()(
           let finalScore = p.score;
           let cambioModifier = 0;
           if (p.calledCambio) {
-            const isTrulyLowest = p.score === minScore && baseScores.filter(s => s.score === minScore).length === 1;
-            
-            if (isTrulyLowest) {
+            // Cambio çağıran oyuncu en düşük puandaysa (eşitlik dahil — kimse onu geçemediyse) kazanır ve -10 bonus alır.
+            // Yalnızca başka bir oyuncu ondan KESİN OLARAK daha düşük puanla biterse +10 ceza alır!
+            const isLowestOrTied = p.score === minScore;
+
+            if (isLowestOrTied) {
               finalScore = finalScore - 10;
               cambioModifier = -10;
             } else {
