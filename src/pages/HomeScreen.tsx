@@ -1085,7 +1085,7 @@ export function HomeScreen() {
           4-Card Golf
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/40 select-none">v24</span>
+        <span className="font-mono text-white/40 select-none">v25</span>
       </footer>
     </div>
   );

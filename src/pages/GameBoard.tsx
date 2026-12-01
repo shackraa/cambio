@@ -1,6 +1,6 @@
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { useEffect, useCallback, useState, useLayoutEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useGameStore, advanceTurn } from '../store/useGameStore';
 import { useRealtimeGame } from '../hooks/useRealtimeGame';
 import { PlayerArea } from '../components/PlayerArea';
@@ -48,6 +48,10 @@ function computeLayoutMetrics() {
 
 export function GameBoard() {
   const { code } = useParams<{ code: string }>();
+  const navigate = useNavigate();
+  const handleGoHome = useCallback(() => {
+    navigate('/');
+  }, [navigate]);
 
   const [lobbyInfo] = useState(() => ({
     playerId:  sessionStorage.getItem('playerId') ?? 'player-0',
@@ -612,7 +616,14 @@ export function GameBoard() {
                   </span>
                 </button>
 
-                <div className="flex items-center gap-3 w-full">
+                <div className="flex items-center gap-2.5 w-full">
+                  <button
+                    type="button"
+                    onClick={handleGoHome}
+                    className="py-3 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-emerald-100/90 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+                  >
+                    {langStore.lang === 'tr' ? 'Ana Sayfa' : 'Home'}
+                  </button>
                   <button
                     onClick={() => setShowResultsModal(false)}
                     className="flex-1 py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
@@ -643,9 +654,50 @@ export function GameBoard() {
 
       {/* Doğal 4K / Orantılı Masaüstü Sahnesi */}
       <div className="w-full h-dvh flex flex-col p-1.5 sm:p-3 gap-1.5 sm:gap-2.5 overflow-hidden relative z-10 max-w-[116rem] mx-auto">
-        {/* Üst Bar: Mobilde Sol Logo + Sağ Kontroller, Tüm Masaüstü Monitörlerde Orta Logo + Sağ Kontroller */}
-        <div className={`relative flex items-center ${isDesktop ? 'justify-center' : 'justify-between'} shrink-0 px-1 sm:px-2`}>
-          {/* CAMBIO Logosu */}
+        {/* Üst Bar: Sol Ana Sayfa Tuşu, Orta/Sol Logo ve Sağ Kontroller */}
+        <div className={`relative flex items-center ${isDesktop ? 'justify-center' : 'justify-between'} shrink-0 px-1 sm:px-2 gap-1.5`}>
+          {/* Sol Üst: Ana Sayfa Butonu (Masaüstünde sol köşede, mobilde logonun yanında) */}
+          <div className={`${isDesktop ? 'absolute left-2 top-1/2 -translate-y-1/2' : ''} z-50 flex items-center gap-1.5`}>
+            <button
+              type="button"
+              onClick={handleGoHome}
+              className="btn-emerald-3d h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+              title={langStore.lang === 'tr' ? 'Ana Sayfaya Dön' : 'Back to Home'}
+            >
+              <svg
+                className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--gold-light)] shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 10.5L12 3l9 7.5" />
+                <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+              </svg>
+              <span className="hidden sm:inline text-[11px] uppercase tracking-wider">
+                {langStore.lang === 'tr' ? 'Ana Sayfa' : 'Home'}
+              </span>
+            </button>
+
+            {!isDesktop && (
+              <div
+                className="relative flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#e8c468]/35"
+                style={{
+                  background: 'linear-gradient(180deg, rgba(24, 68, 52, 0.94) 0%, rgba(14, 42, 32, 0.96) 100%)',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.28)',
+                }}
+              >
+                <h1 className="text-xs font-extrabold tracking-[0.16em] text-[#fdf6e3] leading-none select-none">
+                  CAMBIO
+                </h1>
+              </div>
+            )}
+          </div>
+
+          {/* CAMBIO Logosu (Masaüstünde ortada) */}
+          {isDesktop && (
           <motion.div
             className="flex flex-col items-center shrink-0"
             initial={{ opacity: 0, y: -10 }}
@@ -684,6 +736,7 @@ export function GameBoard() {
               </div>
             </div>
           </motion.div>
+          )}
 
           {/* Sağ Üst Kontroller: (Mobil Tam Ekranda Paneller Tuşu) + Desteler + Ses + TR/EN + Tam Ekran */}
           <div className={`${isDesktop ? 'absolute right-2 top-1/2 -translate-y-1/2' : ''} z-50 flex items-center gap-1.5 sm:gap-2`}>
