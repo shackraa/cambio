@@ -1,5 +1,6 @@
 import Peer, { type DataConnection } from 'peerjs';
 import type { GameEvent } from '../hooks/useRealtimeGame';
+import type { BotDifficulty } from '../types/game';
 
 export interface RoomPlayer {
   id: string;
@@ -16,7 +17,7 @@ export interface RoomData {
   code: string;
   status: 'waiting' | 'playing' | 'finished';
   host_id: string;
-  botDifficulty?: 'casual' | 'tactical' | 'grandmaster';
+  botDifficulty?: BotDifficulty;
   players: RoomPlayer[];
   initialGameState?: any;
 }
@@ -215,7 +216,7 @@ class P2PRoomManager {
   public async createHostRoom(
     code: string,
     hostPlayer: { id: string; nickname: string; avatar?: string },
-    botDifficulty: 'casual' | 'tactical' | 'grandmaster' = 'tactical'
+    botDifficulty: BotDifficulty = 'tactical'
   ): Promise<RoomData> {
     const cleanCode = code.toUpperCase();
     this.isHost = true;

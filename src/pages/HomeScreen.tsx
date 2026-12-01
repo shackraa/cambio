@@ -11,7 +11,7 @@ import { getPlayerStats } from '../utils/playerStats';
 import { SoundManager } from '../utils/SoundManager';
 import { applyPageSEO } from '../utils/seo';
 import { useProportionalViewportScale } from '../hooks/useProportionalViewportScale';
-import type { Card } from '../types/game';
+import type { BotDifficulty, Card } from '../types/game';
 
 interface ShowcaseCardItem {
   id: string;
@@ -344,14 +344,8 @@ export function HomeScreen() {
     });
   }, [lang]);
 
-  const [botDifficulty, setBotDifficulty] = useState<
-    'casual' | 'tactical' | 'grandmaster'
-  >(
-    () =>
-      (sessionStorage.getItem('botDifficulty') as
-        | 'casual'
-        | 'tactical'
-        | 'grandmaster') || 'tactical'
+  const [botDifficulty, setBotDifficulty] = useState<BotDifficulty>(
+    () => (sessionStorage.getItem('botDifficulty') as BotDifficulty) || 'tactical'
   );
   const [joinCode, setJoinCode] = useState(initialJoin);
   const [mode, setMode] = useState<'idle' | 'join'>(initialJoin.length === 4 ? 'join' : 'idle');
@@ -751,7 +745,11 @@ export function HomeScreen() {
                   <span className="text-emerald-100/85 text-xs font-extrabold uppercase tracking-[0.14em]">
                     {lang === 'tr' ? 'BOT ZORLUK SEVİYESİ' : 'BOT AI DIFFICULTY'}
                   </span>
-                  <span className="text-xs font-bold text-[#f7e2ab]">
+                  <span
+                    className={`text-xs font-bold ${
+                      botDifficulty === 'ultra' ? 'text-rose-300' : 'text-[#f7e2ab]'
+                    }`}
+                  >
                     {botDifficulty === 'casual'
                       ? lang === 'tr'
                         ? 'Rahat Tempo'
@@ -760,13 +758,17 @@ export function HomeScreen() {
                         ? lang === 'tr'
                           ? 'Dengeli Strateji'
                           : 'Balanced Strategy'
-                        : lang === 'tr'
-                          ? 'Kusursuz Hafıza'
-                          : 'Master Memory'}
+                        : botDifficulty === 'grandmaster'
+                          ? lang === 'tr'
+                            ? 'Kusursuz Hafıza'
+                            : 'Master Memory'
+                          : lang === 'tr'
+                            ? 'Hilesiz Turnuva Zekası'
+                            : 'Fair Pro Card-Counting'}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/40 border border-white/15">
+                <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-black/40 border border-white/15">
                   {(
                     [
                       {
@@ -787,19 +789,29 @@ export function HomeScreen() {
                         tr: 'Usta',
                         en: 'Master',
                       },
+                      {
+                        id: 'ultra',
+                        suit: '♥',
+                        tr: 'Ultra',
+                        en: 'Ultra',
+                      },
                     ] as const
                   ).map((lv) => (
                     <button
                       key={lv.id}
                       type="button"
                       onClick={() => setBotDifficulty(lv.id)}
-                      className={`py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                      className={`py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 transition-all cursor-pointer ${
                         botDifficulty === lv.id
-                          ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-[#1c1302]'
-                          : 'text-emerald-100/80 hover:text-white'
+                          ? lv.id === 'ultra'
+                            ? 'bg-gradient-to-b from-[#fda4af] via-[#e11d48] to-[#9f1239] text-white shadow-[0_0_14px_rgba(225,29,72,0.5)]'
+                            : 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-[#1c1302]'
+                          : lv.id === 'ultra'
+                            ? 'text-rose-300/90 hover:text-rose-200'
+                            : 'text-emerald-100/80 hover:text-white'
                       }`}
                     >
-                      <span className="text-xs">{lv.suit}</span>
+                      <span className="text-[11px]">{lv.suit}</span>
                       <span>{lang === 'tr' ? lv.tr : lv.en}</span>
                     </button>
                   ))}
@@ -1073,7 +1085,7 @@ export function HomeScreen() {
           4-Card Golf
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/40 select-none">v23</span>
+        <span className="font-mono text-white/40 select-none">v24</span>
       </footer>
     </div>
   );

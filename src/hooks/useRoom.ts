@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { p2pRoomManager, type RoomData, type RoomPlayer } from '../lib/p2pRoomEngine';
 import { track } from '../utils/analytics';
+import type { BotDifficulty } from '../types/game';
 
 function generateRoomCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -37,7 +38,7 @@ export function useRoom() {
     async (
       nickname: string,
       avatar = '👑',
-      botDifficulty: 'casual' | 'tactical' | 'grandmaster' = 'tactical'
+      botDifficulty: BotDifficulty = 'tactical'
     ) => {
       setLoading(true);
       setError(null);
