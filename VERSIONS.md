@@ -4,7 +4,8 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
-| `v36-layered-tabletop-ambient-cards` | 2026-12-24 19:45:52 | v36: Realistic fanned hands, mini draw piles, depth-of-field blur, and clean card faces |
+| `v37-remove-prerender-text-flash-add-splash` | 2026-12-24 19:47:42 | v37: Eliminate raw HTML flash on load with instant CAMBIO splash screen |
+| `v36-layered-tabletop-ambient-cards` | 2026-12-24 19:45:53 | v36: Realistic fanned hands, mini draw piles, depth-of-field blur, and clean card faces |
 | `v35-studio-grade-homescreen-redesign` | 2026-12-24 19:32:58 | v35: Clean tabletop frame, tabbed solo/friends lobby, zero dead void, crisp mini cards |
 | `v34-disable-global-text-caret-and-selection` | 2026-12-24 19:14:48 | v34: Global user-select:none and caret-color:transparent outside inputs |
 | `v33-clean-homescreen-donate-and-game-settings-modal` | 2026-12-24 18:45:41 | v33: Clean HomeScreen header with Buy Me a Coffee pill and GameBoard Settings modal |

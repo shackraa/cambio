@@ -1237,7 +1237,7 @@ export function HomeScreen() {
           {lang === 'tr' ? 'Gizlilik' : 'Privacy'}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/35">v36</span>
+        <span className="font-mono text-white/35">v37</span>
       </footer>
     </div>
   );

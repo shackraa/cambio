@@ -218,8 +218,17 @@ for (const route of ROUTES) {
     /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
     `<meta name="twitter:description" content="${escapeAttr(route.description)}" />`
   );
-  // Inject static SEO HTML inside #root; React's createRoot().render() immediately replaces it cleanly for users.
-  html = html.replace('<div id="root"></div>', `<div id="root">${route.bodyHtml}</div>`);
+  // Render a seamless luxury splash inside #root (zero raw-text flash while React boots)
+  // and keep the full static SEO content inside <noscript> for non-JS crawlers.
+  const splashHtml = `
+      <div style="min-height:100vh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 45%,#0f4c35 0%,#082e1f 70%,#051f15 100%);color:#fae19c;font-family:'Cinzel',Georgia,serif;user-select:none">
+        <div style="font-size:clamp(2rem,5vw,3.4rem);font-weight:900;letter-spacing:0.24em;text-shadow:0 4px 24px rgba(212,168,67,0.35)">CAMBIO</div>
+        <div style="width:120px;height:2px;border-radius:99px;background:rgba(250,225,156,0.18);overflow:hidden">
+          <div style="width:55%;height:100%;background:linear-gradient(90deg,transparent,#fae19c,transparent)"></div>
+        </div>
+      </div>
+      <noscript>${route.bodyHtml}</noscript>`;
+  html = html.replace('<div id="root"></div>', `<div id="root">${splashHtml}</div>`);
 
   const target = path.join(DIST_DIR, route.outPath);
   fs.mkdirSync(path.dirname(target), { recursive: true });
