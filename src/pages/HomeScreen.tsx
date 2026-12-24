@@ -7,13 +7,13 @@ import { RulesPanel } from '../components/RulesPanel';
 import { InteractiveTutorialModal } from '../components/InteractiveTutorialModal';
 import { GameCard } from '../components/GameCard';
 import { LanguageSelector } from '../components/LanguageSelector';
+import { BuyMeACoffeeButton } from '../components/BuyMeACoffeeButton';
 import { useLangStore } from '../store/useLangStore';
 import { useCustomizationStore, type CardBackSkin } from '../store/useCustomizationStore';
 import { translations } from '../i18n/translations';
 import { getPlayerStats } from '../utils/playerStats';
 import { SoundManager } from '../utils/SoundManager';
 import { applyPageSEO } from '../utils/seo';
-import { track } from '../utils/analytics';
 import { useProportionalViewportScale } from '../hooks/useProportionalViewportScale';
 import type { BotDifficulty, Card } from '../types/game';
 
@@ -455,34 +455,8 @@ export function HomeScreen() {
 
       {/* ─── ÜST BAR: ÇERÇEVE İÇİNDE FERAH, ZARİF VE ÇAKIŞMASIZ ─── */}
       <header className="relative z-10 w-full max-w-[78rem] flex items-center justify-between gap-3">
-        {/* Sol: Zarif Cam Efektli Destek Butonu (Ana CTA ile yarışmaz) */}
-        <a
-          href="https://buymeacoffee.com/atakantrpct"
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => track('support_clicked', { location: 'home_top' })}
-          className="group h-9 px-3.5 rounded-xl bg-black/35 hover:bg-[#e8c468]/15 border border-[#e8c468]/30 hover:border-[#fae19c]/60 text-[#fae19c]/90 hover:text-[#fae19c] text-xs font-bold flex items-center gap-2 transition-all backdrop-blur-sm"
-          title={lang === 'tr' ? 'Geliştiriciye Kahve Ismarla' : 'Buy Me a Coffee — Support PlayCambio'}
-        >
-          <svg
-            className="w-3.5 h-3.5 shrink-0 text-[#f3d47c] transition-transform group-hover:-rotate-6"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-            <line x1="6" y1="2" x2="6" y2="4" />
-            <line x1="10" y1="2" x2="10" y2="4" />
-            <line x1="14" y1="2" x2="14" y2="4" />
-          </svg>
-          <span className="text-[11px] tracking-wide whitespace-nowrap">
-            {t.hs_coffee}
-          </span>
-        </a>
+        {/* Sol: Animasyonlu Buharlı Pembe-Kızıl Buy Me a Coffee Butonu */}
+        <BuyMeACoffeeButton variant="pill" location="home_top" />
 
         {/* Sağ: 7 Dilli Dil Seçici Dropdown ve Tam Ekran Tuşu */}
         <div className="flex items-center gap-2">
@@ -1186,7 +1160,7 @@ export function HomeScreen() {
           {t.hs_privacy}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/35">v39</span>
+        <span className="font-mono text-white/35">v40</span>
       </footer>
     </div>
   );

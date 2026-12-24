@@ -280,6 +280,78 @@
   filter: drop-shadow(0 4px 18px rgba(212, 168, 67, 0.28));
 }
 
+/* ─── Animasyonlu Buharlı Buy Me a Coffee Butonu (Ultra Pembe-Kızıl Vurgu) ─── */
+.coffee-btn-rose {
+  background: linear-gradient(135deg, #fb7185 0%, #e11d48 52%, #9f1239 100%);
+  border: 1px solid rgba(254, 205, 211, 0.65);
+  box-shadow:
+    0 3px 0 #6b0f2a,
+    0 6px 22px rgba(225, 29, 72, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.coffee-btn-rose:hover {
+  filter: brightness(1.07);
+  box-shadow:
+    0 4px 0 #6b0f2a,
+    0 10px 28px rgba(244, 63, 94, 0.58),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+.coffee-btn-rose:active {
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 0 #6b0f2a,
+    0 4px 12px rgba(225, 29, 72, 0.35);
+}
+
+@keyframes coffeeSteamRise {
+  0% {
+    opacity: 0;
+    transform: translateY(2.5px) scaleY(0.85);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-3.5px) scaleY(1.1);
+  }
+}
+
+.coffee-steam {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: coffeeSteamRise 2.1s ease-in-out infinite;
+}
+
+.coffee-steam-1 { animation-delay: 0s; }
+.coffee-steam-2 { animation-delay: 0.55s; }
+.coffee-steam-3 { animation-delay: 1.1s; }
+
+@keyframes coffeeShimmerSweep {
+  0%, 72% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  82% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.coffee-shimmer-sweep {
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 241, 242, 0.55), transparent);
+  pointer-events: none;
+  animation: coffeeShimmerSweep 4.8s ease-in-out infinite;
+}
+
 /* ─── Scrollbar ─── */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: rgba(0,0,0,0.12); }

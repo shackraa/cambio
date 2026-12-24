@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLangStore } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
 import { LanguageSelector } from './LanguageSelector';
-import { track } from '../utils/analytics';
+import { BuyMeACoffeeButton } from './BuyMeACoffeeButton';
 
 interface GameSettingsModalProps {
   open: boolean;
@@ -210,35 +210,8 @@ export function GameSettingsModal({
                 </button>
               </div>
 
-              {/* 5. Geliştiriciye Destek Kartı */}
-              <a
-                href="https://buymeacoffee.com/atakantrpct"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => track('support_clicked', { location: 'settings_modal' })}
-                className="mt-1 p-3 rounded-2xl bg-gradient-to-r from-[#fae19c]/15 via-[#d4a843]/10 to-black/35 hover:from-[#fae19c]/25 border border-[#f3d47c]/40 flex items-center justify-between gap-3 transition-all"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-b from-[#fae19c] to-[#c79531] text-[#1c1302] flex items-center justify-center shrink-0">
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-                      <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-                      <line x1="6" y1="2" x2="6" y2="4" />
-                      <line x1="10" y1="2" x2="10" y2="4" />
-                      <line x1="14" y1="2" x2="14" y2="4" />
-                    </svg>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xs font-black text-[#fae19c]">
-                      {t.hs_coffee}
-                    </span>
-                    <span className="text-[10px] text-emerald-100/70">
-                      {t.hs_coffee_sub}
-                    </span>
-                  </div>
-                </div>
-                <span className="text-[#fae19c] text-xs font-black">→</span>
-              </a>
+              {/* 5. Geliştiriciye Destek Kartı (Animasyonlu Buharlı Kahve) */}
+              <BuyMeACoffeeButton variant="card" location="settings_modal" />
             </div>
           </motion.div>
         </motion.div>
