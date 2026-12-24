@@ -1,7 +1,9 @@
+import type { Lang } from '../store/useLangStore';
+
 interface PageSEO {
   title: string;
   description: string;
-  lang: 'tr' | 'en';
+  lang: Lang;
   canonicalPath: string;
 }
 

@@ -1,5 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLangStore } from '../store/useLangStore';
+import { translations } from '../i18n/translations';
+import { LanguageSelector } from './LanguageSelector';
 import { track } from '../utils/analytics';
 
 interface GameSettingsModalProps {
@@ -24,8 +26,8 @@ export function GameSettingsModal({
   onOpenDecks,
   onOpenTutorial,
 }: GameSettingsModalProps) {
-  const langStore = useLangStore();
-  const tr = langStore.lang === 'tr';
+  const lang = useLangStore((s) => s.lang);
+  const t = translations[lang];
 
   return (
     <AnimatePresence>
@@ -64,10 +66,10 @@ export function GameSettingsModal({
                 </div>
                 <div>
                   <h2 className="text-sm font-black uppercase tracking-[0.16em] text-amber-50 font-['Cinzel']">
-                    {tr ? 'OYUN AYARLARI' : 'GAME SETTINGS'}
+                    {t.set_title}
                   </h2>
                   <p className="text-[11px] text-emerald-200/65 font-medium">
-                    {tr ? 'Dil, ses, koç ve masa görünümü' : 'Language, audio, coach & table style'}
+                    {t.set_sub}
                   </p>
                 </div>
               </div>
@@ -82,50 +84,27 @@ export function GameSettingsModal({
 
             {/* Ayar Satırları */}
             <div className="p-5 sm:p-6 flex flex-col gap-3.5">
-              {/* 1. Dil Seçimi */}
-              <div className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-black/30 border border-white/10">
-                <div className="flex flex-col">
+              {/* 1. Dil Seçimi (7 Dil) */}
+              <div className="flex flex-col gap-2.5 px-4 py-3.5 rounded-2xl bg-black/30 border border-white/10">
+                <div className="flex items-center justify-between">
                   <span className="text-[13px] font-extrabold text-white">
-                    {tr ? 'Dil / Language' : 'Language'}
+                    {t.set_lang_title}
                   </span>
                   <span className="text-[11px] text-emerald-100/60">
-                    {tr ? 'Arayüz ve kurallar dili' : 'Interface & guide language'}
+                    {t.set_lang_sub}
                   </span>
                 </div>
-                <div className="bg-black/45 p-1 rounded-xl border border-white/15 flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => langStore.setLang('en')}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-black tracking-wider transition-all cursor-pointer ${
-                      !tr
-                        ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black shadow-sm'
-                        : 'text-emerald-100/70 hover:text-white'
-                    }`}
-                  >
-                    EN
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => langStore.setLang('tr')}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-black tracking-wider transition-all cursor-pointer ${
-                      tr
-                        ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black shadow-sm'
-                        : 'text-emerald-100/70 hover:text-white'
-                    }`}
-                  >
-                    TR
-                  </button>
-                </div>
+                <LanguageSelector variant="grid" />
               </div>
 
               {/* 2. Ses Efektleri (Kayan Switch) */}
               <div className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-black/30 border border-white/10">
                 <div className="flex flex-col">
                   <span className="text-[13px] font-extrabold text-white">
-                    {tr ? 'Ses Efektleri' : 'Sound Effects'}
+                    {t.set_sound_title}
                   </span>
                   <span className="text-[11px] text-emerald-100/60">
-                    {tr ? 'Kart dağıtma, çevirme ve masa sesleri' : 'Card deal, flip & table audio'}
+                    {t.set_sound_sub}
                   </span>
                 </div>
                 <button
@@ -153,10 +132,10 @@ export function GameSettingsModal({
               <div className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-black/30 border border-white/10">
                 <div className="flex flex-col">
                   <span className="text-[13px] font-extrabold text-white">
-                    {tr ? 'Oyun İçi Taktik Koçu' : 'In-Game Tactical Coach'}
+                    {t.set_coach_title}
                   </span>
                   <span className="text-[11px] text-emerald-100/60">
-                    {tr ? 'Hamle sırasında anlık strateji ipuçları' : 'Live strategy hints during turns'}
+                    {t.set_coach_sub}
                   </span>
                 </div>
                 <button
@@ -180,7 +159,7 @@ export function GameSettingsModal({
                 </button>
               </div>
 
-              {/* 4. İki Ferah Araç Kartı (Desteler & 1 Dk Pratik — Fullscreen zaten üst barda mevcut) */}
+              {/* 4. İki Ferah Araç Kartı (Desteler & 1 Dk Pratik) */}
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <button
                   type="button"
@@ -198,10 +177,10 @@ export function GameSettingsModal({
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span className="text-xs font-black uppercase tracking-wider text-white">
-                      {tr ? 'Desteler' : 'Decks'}
+                      {t.set_decks_title}
                     </span>
                     <span className="text-[10px] text-emerald-100/70 truncate">
-                      {tr ? 'Kart sırtı & masa' : 'Card backs & felt'}
+                      {t.set_decks_sub}
                     </span>
                   </div>
                 </button>
@@ -222,10 +201,10 @@ export function GameSettingsModal({
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span className="text-xs font-black uppercase tracking-wider text-white">
-                      {tr ? '1 Dk Pratik' : '1m Guide'}
+                      {t.set_guide_title}
                     </span>
                     <span className="text-[10px] text-emerald-100/70 truncate">
-                      {tr ? 'İnteraktif öğretici' : 'Interactive demo'}
+                      {t.set_guide_sub}
                     </span>
                   </div>
                 </button>
@@ -251,10 +230,10 @@ export function GameSettingsModal({
                   </div>
                   <div className="flex flex-col">
                     <span className="text-xs font-black text-[#fae19c]">
-                      {tr ? 'Geliştiriciye Kahve Ismarla' : 'Buy Me a Coffee'}
+                      {t.hs_coffee}
                     </span>
                     <span className="text-[10px] text-emerald-100/70">
-                      {tr ? 'PlayCambio’nun ücretsiz kalmasına destek ol' : 'Help keep PlayCambio free & growing'}
+                      {t.hs_coffee_sub}
                     </span>
                   </div>
                 </div>

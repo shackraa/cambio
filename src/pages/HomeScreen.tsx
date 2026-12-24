@@ -6,6 +6,7 @@ import { useNavigate, useParams, Link } from 'react-router-dom';
 import { RulesPanel } from '../components/RulesPanel';
 import { InteractiveTutorialModal } from '../components/InteractiveTutorialModal';
 import { GameCard } from '../components/GameCard';
+import { LanguageSelector } from '../components/LanguageSelector';
 import { useLangStore } from '../store/useLangStore';
 import { useCustomizationStore, type CardBackSkin } from '../store/useCustomizationStore';
 import { translations } from '../i18n/translations';
@@ -18,32 +19,16 @@ import type { BotDifficulty, Card } from '../types/game';
 
 interface ShowcaseCardItem {
   id: string;
+  key: 'red-king' | 'joker' | 'ace' | 'numbers' | 'peek-own' | 'peek-opp' | 'blind-swap' | 'black-king';
   badge: string;
-  pointsTr: string;
-  pointsEn: string;
-  titleTr: string;
-  titleEn: string;
-  roleTr: string;
-  roleEn: string;
-  descTr: string;
-  descEn: string;
   card: Card;
 }
 
 const CAMBIO_CARD_LINEUP: ShowcaseCardItem[] = [
   {
     id: 'lineup-red-king',
+    key: 'red-king',
     badge: 'K ♥ ♦',
-    pointsTr: '-1 PUAN',
-    pointsEn: '-1 PT',
-    titleTr: 'Kırmızı Papaz (K ♥ / K ♦)',
-    titleEn: 'Red King (K ♥ / K ♦)',
-    roleTr: 'OYUNDAKİ EN DEĞERLİ KART',
-    roleEn: 'BEST CARD IN THE GAME',
-    descTr:
-      'Elindeki toplam puanı 1 puan düşürür. Elinde tutmak isteyeceğin en değerli karttır; özel gücü yoktur.',
-    descEn:
-      'Reduces your total hand score by 1 point. The most valuable card to keep in your hand; has no active power.',
     card: {
       id: 'showcase-k-hearts',
       suit: 'hearts',
@@ -55,17 +40,8 @@ const CAMBIO_CARD_LINEUP: ShowcaseCardItem[] = [
   },
   {
     id: 'lineup-joker',
+    key: 'joker',
     badge: 'JOKER',
-    pointsTr: '0 PUAN',
-    pointsEn: '0 PT',
-    titleTr: 'Joker',
-    titleEn: 'Joker',
-    roleTr: 'SIFIR YÜK',
-    roleEn: 'ZERO WEIGHT',
-    descTr:
-      'El toplamına 0 puan ekler. Yüksek kartlarla takas etmek için mükemmel bir savunma kartıdır.',
-    descEn:
-      'Adds 0 points to your hand total. Ideal for replacing high-value cards in your grid.',
     card: {
       id: 'showcase-joker',
       suit: 'joker',
@@ -77,17 +53,8 @@ const CAMBIO_CARD_LINEUP: ShowcaseCardItem[] = [
   },
   {
     id: 'lineup-ace',
+    key: 'ace',
     badge: 'A',
-    pointsTr: '1 PUAN',
-    pointsEn: '1 PT',
-    titleTr: 'As (A ♠ ♥ ♦ ♣)',
-    titleEn: 'Ace (A ♠ ♥ ♦ ♣)',
-    roleTr: 'DÜŞÜK PUAN',
-    roleEn: 'LOW SCORE CARD',
-    descTr:
-      'Sadece 1 puan değerindedir. Özel gücü yoktur; el puanını düşük tutmak için saklanır.',
-    descEn:
-      'Worth only 1 point. Has no special power; great for keeping your total score low.',
     card: {
       id: 'showcase-ace',
       suit: 'spades',
@@ -99,17 +66,8 @@ const CAMBIO_CARD_LINEUP: ShowcaseCardItem[] = [
   },
   {
     id: 'lineup-numbers',
+    key: 'numbers',
     badge: '2 – 6',
-    pointsTr: '2–6 PUAN',
-    pointsEn: '2–6 PTS',
-    titleTr: 'Sayı Kartları (2, 3, 4, 5, 6)',
-    titleEn: 'Number Cards (2, 3, 4, 5, 6)',
-    roleTr: 'STANDART KART',
-    roleEn: 'STANDARD CARD',
-    descTr:
-      'Üzerindeki sayı kadar puan değerindedir. Çöpe aynı değerde bir kart atıldığında hızla üstüne yapıştırıp elinden eksiltebilirsin.',
-    descEn:
-      'Worth their face value in points. Stick matching ranks onto the discard pile to eliminate cards from your hand.',
     card: {
       id: 'showcase-4',
       suit: 'diamonds',
@@ -121,17 +79,8 @@ const CAMBIO_CARD_LINEUP: ShowcaseCardItem[] = [
   },
   {
     id: 'lineup-7-8',
+    key: 'peek-own',
     badge: '7 & 8',
-    pointsTr: '7–8 PUAN',
-    pointsEn: '7–8 PTS',
-    titleTr: '7 ve 8 — Kendi Kartına Bak',
-    titleEn: '7 & 8 — Peek at Your Own Card',
-    roleTr: 'ÖZEL GÜÇ: GİZLİ BAKIŞ',
-    roleEn: 'POWER: PEEK OWN',
-    descTr:
-      'Desteden çekip doğrudan çöpe attığında kendi önündeki kapalı kartlardan birine gizlice bakmanı sağlar.',
-    descEn:
-      'When drawn from the deck and discarded immediately, lets you secretly peek at one of your own face-down cards.',
     card: {
       id: 'showcase-8',
       suit: 'clubs',
@@ -143,17 +92,8 @@ const CAMBIO_CARD_LINEUP: ShowcaseCardItem[] = [
   },
   {
     id: 'lineup-9-10',
+    key: 'peek-opp',
     badge: '9 & 10',
-    pointsTr: '9–10 PUAN',
-    pointsEn: '9–10 PTS',
-    titleTr: '9 ve 10 — Rakip Kartına Bak',
-    titleEn: '9 & 10 — Spy on Opponent Card',
-    roleTr: 'ÖZEL GÜÇ: CASUS BAKIŞ',
-    roleEn: 'POWER: SPY OPPONENT',
-    descTr:
-      'Desteden çekip doğrudan çöpe attığında masadaki herhangi bir rakibin 1 kartına gizlice bakmanı sağlar.',
-    descEn:
-      'When drawn from the deck and discarded immediately, lets you secretly inspect any opponent’s face-down card.',
     card: {
       id: 'showcase-10',
       suit: 'hearts',
@@ -165,17 +105,8 @@ const CAMBIO_CARD_LINEUP: ShowcaseCardItem[] = [
   },
   {
     id: 'lineup-j-q',
+    key: 'blind-swap',
     badge: 'J & Q',
-    pointsTr: '10 PUAN',
-    pointsEn: '10 PTS',
-    titleTr: 'Vale (J) ve Kız (Q) — Kör Takas',
-    titleEn: 'Jack (J) & Queen (Q) — Blind Swap',
-    roleTr: 'ÖZEL GÜÇ: KÖR TAKAS',
-    roleEn: 'POWER: BLIND SWAP',
-    descTr:
-      'Desteden çekip çöpe attığında, kartların yüzüne bakmadan kendi 1 kartınla rakibin 1 kartını yer değiştirirsin.',
-    descEn:
-      'When drawn from the deck and discarded, swap one of your cards with any opponent’s card without looking.',
     card: {
       id: 'showcase-queen',
       suit: 'spades',
@@ -187,17 +118,8 @@ const CAMBIO_CARD_LINEUP: ShowcaseCardItem[] = [
   },
   {
     id: 'lineup-black-king',
+    key: 'black-king',
     badge: 'K ♠ ♣',
-    pointsTr: '10 PUAN',
-    pointsEn: '10 PTS',
-    titleTr: 'Siyah Papaz (K ♠ / K ♣) — Gör ve Takasla',
-    titleEn: 'Black King (K ♠ / K ♣) — Look & Swap',
-    roleTr: 'ÖZEL GÜÇ: GÖR & TAKASLA',
-    roleEn: 'POWER: LOOK & SWAP',
-    descTr:
-      'Desteden çekip çöpe attığında önce rakibin 1 kartını gizlice görürsün; işine gelirse kendi kartınla takas edersin.',
-    descEn:
-      'When drawn from the deck and discarded, secretly look at an opponent’s card first, then choose whether to swap.',
     card: {
       id: 'showcase-k-spades',
       suit: 'spades',
@@ -558,54 +480,13 @@ export function HomeScreen() {
             <line x1="14" y1="2" x2="14" y2="4" />
           </svg>
           <span className="text-[11px] tracking-wide whitespace-nowrap">
-            {lang === 'tr' ? 'Kahve Ismarla' : 'Buy Me a Coffee'}
+            {t.hs_coffee}
           </span>
         </a>
 
-        {/* Sağ: Dil Seçici (EN / TR) ve Tam Ekran Tuşu */}
+        {/* Sağ: 7 Dilli Dil Seçici Dropdown ve Tam Ekran Tuşu */}
         <div className="flex items-center gap-2">
-          <div className="h-9 p-1 rounded-xl bg-black/35 border border-white/15 backdrop-blur-sm flex items-center gap-0.5">
-            <span
-              className="pl-1.5 pr-1 text-emerald-200/70 hidden sm:flex items-center"
-              title="Language / Dil"
-            >
-              <svg
-                className="w-3.5 h-3.5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M2 12h20" />
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-              </svg>
-            </span>
-            <button
-              type="button"
-              onClick={() => langStore.setLang('en')}
-              className={`h-full px-2.5 rounded-lg text-[11px] font-extrabold tracking-wider transition-all cursor-pointer ${
-                lang === 'en'
-                  ? 'bg-[#fae19c]/20 text-[#fae19c] border border-[#fae19c]/45'
-                  : 'text-emerald-100/65 hover:text-white border border-transparent'
-              }`}
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onClick={() => langStore.setLang('tr')}
-              className={`h-full px-2.5 rounded-lg text-[11px] font-extrabold tracking-wider transition-all cursor-pointer ${
-                lang === 'tr'
-                  ? 'bg-[#fae19c]/20 text-[#fae19c] border border-[#fae19c]/45'
-                  : 'text-emerald-100/65 hover:text-white border border-transparent'
-              }`}
-            >
-              TR
-            </button>
-          </div>
+          <LanguageSelector variant="dropdown" />
 
           <button
             type="button"
@@ -659,9 +540,7 @@ export function HomeScreen() {
           </div>
 
           <p className="text-emerald-100/75 text-[11px] sm:text-xs tracking-[0.24em] uppercase font-bold">
-            {lang === 'tr'
-              ? 'HAFIZA & STRATEJİ İSKAMBİL OYUNU · ÜCRETSİZ · 2–4 OYUNCU'
-              : 'MEMORY & STRATEGY CARD GAME · FREE · 2–4 PLAYERS'}
+            {t.hs_subtitle}
           </p>
         </motion.div>
 
@@ -677,18 +556,14 @@ export function HomeScreen() {
             <div className="flex items-center justify-between border-b border-white/10 pb-3 gap-3">
               <div>
                 <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.15em] text-[#f7e2ab]">
-                  {lang === 'tr'
-                    ? 'İSKAMBİL DESTESİ & KART GÜÇLERİ'
-                    : 'DECK & CARD POWERS'}
+                  {t.hs_deck_title}
                 </h2>
                 <p className="text-xs text-emerald-100/70 font-medium mt-0.5">
-                  {lang === 'tr'
-                    ? 'Puanını ve özel gücünü görmek için bir karta tıkla'
-                    : 'Select any card below to inspect its point value and power'}
+                  {t.hs_deck_sub}
                 </p>
               </div>
               <span className="shrink-0 px-3 py-1 rounded-full bg-black/35 border border-[#e8c468]/30 text-[11px] font-extrabold text-[#f7e2ab] tracking-wider">
-                54 {lang === 'tr' ? 'KART' : 'CARDS'}
+                54 {t.hs_cards_unit}
               </span>
             </div>
 
@@ -777,47 +652,39 @@ export function HomeScreen() {
                   </div>
                 </Tilt>
                 <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#f7e2ab]/70">
-                  {lang === 'tr' ? 'Çevirmek için tıkla' : 'Click to flip'}
+                  {t.hs_click_flip}
                 </span>
               </div>
 
               <div className="flex-1 flex flex-col gap-1.5 text-center sm:text-left">
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                   <span className="px-2.5 py-0.5 rounded-md bg-[#fae19c]/20 border border-[#fae19c]/50 text-[#fae19c] text-[11px] font-black uppercase tracking-wider">
-                    {lang === 'tr'
-                      ? activeShowcase.pointsTr
-                      : activeShowcase.pointsEn}
+                    {t.hs_showcase[activeShowcase.key].points}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-[10px] font-extrabold uppercase tracking-wider">
-                    {lang === 'tr'
-                      ? activeShowcase.roleTr
-                      : activeShowcase.roleEn}
+                    {t.hs_showcase[activeShowcase.key].role}
                   </span>
                 </div>
 
                 <h3 className="text-base sm:text-lg font-extrabold text-white tracking-wide">
-                  {lang === 'tr'
-                    ? activeShowcase.titleTr
-                    : activeShowcase.titleEn}
+                  {t.hs_showcase[activeShowcase.key].title}
                 </h3>
 
                 <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed font-medium">
-                  {lang === 'tr'
-                    ? activeShowcase.descTr
-                    : activeShowcase.descEn}
+                  {t.hs_showcase[activeShowcase.key].desc}
                 </p>
 
                 {/* Canlı Kart Sırtı Önizleme Seçicisi */}
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-2.5 mt-1 border-t border-white/10">
                   <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-200/65 mr-1">
-                    {lang === 'tr' ? 'Kart Sırtı:' : 'Card Back:'}
+                    {t.hs_card_back}
                   </span>
                   {(
                     [
-                      { id: 'classic_red', color: '#b91c1c', label: lang === 'tr' ? 'Kırmızı' : 'Red' },
-                      { id: 'classic_blue', color: '#1e3a8a', label: lang === 'tr' ? 'Lacivert' : 'Navy' },
-                      { id: 'royal_compass', color: '#d4a843', label: lang === 'tr' ? 'Altın' : 'Gold' },
-                      { id: 'emerald_botanical', color: '#14532d', label: lang === 'tr' ? 'Zümrüt' : 'Emerald' },
+                      { id: 'classic_red', color: '#b91c1c', label: t.hs_skin_red },
+                      { id: 'classic_blue', color: '#1e3a8a', label: t.hs_skin_navy },
+                      { id: 'royal_compass', color: '#d4a843', label: t.hs_skin_gold },
+                      { id: 'emerald_botanical', color: '#14532d', label: t.hs_skin_emerald },
                     ] as Array<{ id: CardBackSkin; color: string; label: string }>
                   ).map((skin) => (
                     <button
@@ -848,7 +715,7 @@ export function HomeScreen() {
             <div className="grid grid-cols-3 gap-2.5">
               <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200/70">
-                  {lang === 'tr' ? 'EL' : 'HANDS'}
+                  {t.hs_stat_hands}
                 </span>
                 <span className="text-base font-black text-white font-['JetBrains_Mono']">
                   {stats.gamesPlayed}
@@ -857,7 +724,7 @@ export function HomeScreen() {
 
               <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200/70">
-                  {lang === 'tr' ? 'GALİBİYET' : 'WINS'}
+                  {t.hs_stat_wins}
                 </span>
                 <span className="text-base font-black text-[#f7e2ab] font-['JetBrains_Mono']">
                   {stats.wins}
@@ -866,7 +733,7 @@ export function HomeScreen() {
 
               <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200/70">
-                  {lang === 'tr' ? 'EN İYİ' : 'BEST'}
+                  {t.hs_stat_best}
                 </span>
                 <span className="text-base font-black text-emerald-300 font-['JetBrains_Mono']">
                   {stats.bestScore !== null ? `${stats.bestScore} pt` : '—'}
@@ -886,12 +753,10 @@ export function HomeScreen() {
               {/* Panel Başlığı + Oyun Modu Sekmeleri */}
               <div className="border-b border-white/10 pb-3">
                 <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.15em] text-[#f7e2ab]">
-                  {lang === 'tr' ? 'MASAYA OTUR' : 'JOIN THE TABLE'}
+                  {t.hs_join_table_title}
                 </h2>
                 <p className="text-xs text-emerald-100/70 font-medium mt-0.5">
-                  {lang === 'tr'
-                    ? 'Botlara karşı hemen oyna veya arkadaşlarınla özel masa aç'
-                    : 'Play solo against AI or host a private table with friends'}
+                  {t.hs_join_table_sub}
                 </p>
               </div>
 
@@ -909,7 +774,7 @@ export function HomeScreen() {
                   <svg className="w-3.5 h-3.5 text-[#f7e2ab]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                     <polygon points="5 3 19 12 5 21 5 3" />
                   </svg>
-                  <span>{lang === 'tr' ? 'Botlarla Oyna' : 'Play vs Bots'}</span>
+                  <span>{t.hs_tab_bots}</span>
                 </button>
                 <button
                   type="button"
@@ -926,7 +791,7 @@ export function HomeScreen() {
                     <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
                     <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                   </svg>
-                  <span>{lang === 'tr' ? 'Arkadaşlarla' : 'With Friends'}</span>
+                  <span>{t.hs_tab_friends}</span>
                 </button>
               </div>
 
@@ -976,9 +841,7 @@ export function HomeScreen() {
                         localStorage.setItem('cambio_player_name', val.trim());
                       }
                     }}
-                    placeholder={
-                      lang === 'tr' ? 'Oyuncu adını yaz...' : 'Enter your nickname...'
-                    }
+                    placeholder={t.hs_placeholder}
                     maxLength={16}
                     className={`w-full h-11 bg-black/45 rounded-xl pl-10 pr-11 text-white placeholder-emerald-100/35 text-center focus:outline-none transition-all text-sm font-extrabold tracking-wide border ${
                       nameWarning
@@ -990,7 +853,7 @@ export function HomeScreen() {
                   <button
                     type="button"
                     onClick={handlePickRandomName}
-                    title={lang === 'tr' ? 'Rastgele İsim Öner' : 'Random Nickname'}
+                    title={t.hs_random_name}
                     className="absolute right-2 w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-[#fae19c]/20 border border-white/10 hover:border-[#fae19c]/50 text-[#f7e2ab] flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <svg
@@ -1014,9 +877,7 @@ export function HomeScreen() {
 
                 {nameWarning && (
                   <p className="text-[11px] font-bold text-amber-300 px-1">
-                    {lang === 'tr'
-                      ? 'Lütfen kendi oyuncu adını yaz (en az 2 karakter) veya zar ikonuna bas.'
-                      : 'Please enter a player nickname (min 2 chars) or tap the dice icon.'}
+                    {t.hs_name_warning}
                   </p>
                 )}
               </div>
@@ -1036,7 +897,7 @@ export function HomeScreen() {
                     <div className="flex flex-col gap-1.5 w-full">
                       <div className="flex items-center justify-between px-1">
                         <span className="text-emerald-100/80 text-[11px] font-extrabold uppercase tracking-[0.14em]">
-                          {lang === 'tr' ? 'BOT ZORLUĞU' : 'AI DIFFICULTY'}
+                          {t.hs_ai_diff_label}
                         </span>
                         <span
                           className={`text-[11px] font-bold ${
@@ -1044,30 +905,22 @@ export function HomeScreen() {
                           }`}
                         >
                           {botDifficulty === 'casual'
-                            ? lang === 'tr'
-                              ? 'Rahat Tempo'
-                              : 'Casual Pace'
+                            ? t.hs_diff_casual_tag
                             : botDifficulty === 'tactical'
-                              ? lang === 'tr'
-                                ? 'Dengeli Strateji'
-                                : 'Balanced Strategy'
+                              ? t.hs_diff_tactical_tag
                               : botDifficulty === 'grandmaster'
-                                ? lang === 'tr'
-                                  ? 'Kusursuz Hafıza'
-                                  : 'Master Memory'
-                                : lang === 'tr'
-                                  ? 'Hilesiz Turnuva Zekası'
-                                  : 'Fair Pro Card-Counting'}
+                                ? t.hs_diff_master_tag
+                                : t.hs_diff_ultra_tag}
                         </span>
                       </div>
 
                       <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/40 border border-white/15">
                         {(
                           [
-                            { id: 'casual', suit: '♣', tr: 'Rahat', en: 'Casual' },
-                            { id: 'tactical', suit: '♦', tr: 'Stratejik', en: 'Tactical' },
-                            { id: 'grandmaster', suit: '♠', tr: 'Usta', en: 'Master' },
-                            { id: 'ultra', suit: '♥', tr: 'Ultra', en: 'Ultra' },
+                            { id: 'casual', suit: '♣', label: t.hs_diff_casual },
+                            { id: 'tactical', suit: '♦', label: t.hs_diff_tactical },
+                            { id: 'grandmaster', suit: '♠', label: t.hs_diff_master },
+                            { id: 'ultra', suit: '♥', label: t.hs_diff_ultra },
                           ] as const
                         ).map((lv) => (
                           <button
@@ -1085,29 +938,21 @@ export function HomeScreen() {
                             }`}
                           >
                             <span className="text-[10px]">{lv.suit}</span>
-                            <span>{lang === 'tr' ? lv.tr : lv.en}</span>
+                            <span>{lv.label}</span>
                           </button>
                         ))}
                       </div>
                     </div>
 
-                    {/* Seçili Botun Kısa Oyun Stili Kartı (Boşluğu anlamlı doldurur) */}
+                    {/* Seçili Botun Kısa Oyun Stili Kartı */}
                     <div className="rounded-xl bg-black/30 border border-white/10 px-3.5 py-2.5 text-xs text-emerald-100/80 leading-relaxed">
                       {botDifficulty === 'casual'
-                        ? lang === 'tr'
-                          ? 'Yeni başlayanlar için ideal. Botlar bazen kartlarını unutur ve rahat tempoda oynar.'
-                          : 'Great for learning the ropes. Bots occasionally forget cards and play at a relaxed pace.'
+                        ? t.hs_diff_casual_desc
                         : botDifficulty === 'tactical'
-                          ? lang === 'tr'
-                            ? 'Dengeli hafıza ve akıllı takas kararları. Keyifli, adil bir standart masa deneyimi.'
-                            : 'Balanced memory and smart swap choices. A fun, fair standard tabletop match.'
+                          ? t.hs_diff_tactical_desc
                           : botDifficulty === 'grandmaster'
-                            ? lang === 'tr'
-                              ? 'Keskin hafıza ve hızlı yapıştırma refleksi. Hata affetmeyen güçlü rakipler.'
-                              : 'Sharp memory and quick sticking reflexes. Tough opponents who rarely miss a match.'
-                            : lang === 'tr'
-                              ? 'Sıfır hile, gerçek kart sayımı ve agresif Cambio zamanlaması. Turnuva seviyesi.'
-                              : 'Zero-cheat card counting, public table tracking, and razor-sharp Cambio timing.'}
+                            ? t.hs_diff_master_desc
+                            : t.hs_diff_ultra_desc}
                     </div>
 
                     {/* TEK ANA PARLAK ALTIN CTA */}
@@ -1123,7 +968,7 @@ export function HomeScreen() {
                       >
                         <polygon points="6 4 20 12 6 20 6 4" />
                       </svg>
-                      <span>{lang === 'tr' ? 'HEMEN OYNA (BOTLARA KARŞI)' : 'PLAY NOW VS BOTS'}</span>
+                      <span>{t.hs_play_bots_cta}</span>
                     </button>
                   </motion.div>
                 ) : (
@@ -1161,7 +1006,7 @@ export function HomeScreen() {
                     <div className="flex items-center gap-2.5 my-0.5">
                       <span className="h-[1px] flex-1 bg-white/10" />
                       <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-200/55">
-                        {lang === 'tr' ? 'VEYA ODA KODUYLA KATIL' : 'OR JOIN WITH CODE'}
+                        {t.hs_or_join_code}
                       </span>
                       <span className="h-[1px] flex-1 bg-white/10" />
                     </div>
@@ -1215,10 +1060,10 @@ export function HomeScreen() {
                     <circle cx="12" cy="12" r="10" />
                     <polygon points="10 8 16 12 10 16 10 8" />
                   </svg>
-                  <span>{lang === 'tr' ? '1 Dk Pratik' : '1m Tutorial'}</span>
+                  <span>{t.hs_tutorial_btn}</span>
                   {!tutorialCompleted && (
                     <span className="px-1.5 py-0.5 rounded-full bg-emerald-400 text-black text-[8px] font-black uppercase">
-                      {lang === 'tr' ? 'YENİ' : 'NEW'}
+                      {t.hs_new_badge}
                     </span>
                   )}
                 </button>
@@ -1240,7 +1085,7 @@ export function HomeScreen() {
                     <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
                     <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
                   </svg>
-                  <span>{lang === 'tr' ? 'Kurallar' : 'Rules'}</span>
+                  <span>{t.hs_rules}</span>
                 </button>
               </div>
 
@@ -1255,9 +1100,7 @@ export function HomeScreen() {
                   >
                     <div className="text-red-200 text-xs bg-red-500/20 border border-red-400/40 rounded-xl py-2 px-3 font-bold text-center">
                       {error.includes('fetch') || error.includes('Failed')
-                        ? langStore.lang === 'tr'
-                          ? 'Oda bağlantısı kurulamadı. Ağınızı kontrol edin veya Botlarla oynayın.'
-                          : 'Could not connect to room. Check network or play vs Bots.'
+                        ? t.hs_room_error
                         : error}
                     </div>
                   </motion.div>
@@ -1336,14 +1179,14 @@ export function HomeScreen() {
           to={lang === 'tr' ? '/puan-hesaplama' : '/score-calculator'}
           className="hover:text-[#fae19c] transition-colors"
         >
-          {lang === 'tr' ? 'Puan Hesaplama' : 'Score Tracker'}
+          {t.hs_score_tracker}
         </Link>
         <span>·</span>
         <Link to="/privacy" className="hover:text-[#fae19c] transition-colors">
-          {lang === 'tr' ? 'Gizlilik' : 'Privacy'}
+          {t.hs_privacy}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/35">v38</span>
+        <span className="font-mono text-white/35">v39</span>
       </footer>
     </div>
   );

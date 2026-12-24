@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore, type GameLogEntry, type LogAction } from '../store/useGameStore';
-import { useLangStore } from '../store/useLangStore';
+import { useLangStore, type Lang } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
 import { formatPlayerName } from '../utils/formatPlayerName';
 
@@ -96,9 +96,9 @@ function LogItem({
   entry: GameLogEntry;
   cfg: { color: string; label: string };
   isLatest: boolean;
-  lang: 'tr' | 'en';
+  lang: Lang;
 }) {
-  const detailText = lang === 'en' && entry.detailEn ? entry.detailEn : entry.detail;
+  const detailText = lang !== 'tr' && entry.detailEn ? entry.detailEn : entry.detail;
 
   return (
     <motion.div

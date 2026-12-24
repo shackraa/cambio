@@ -1,6 +1,22 @@
 import { create } from 'zustand';
 
-type Lang = 'tr' | 'en';
+export type Lang = 'en' | 'de' | 'fr' | 'es' | 'pt' | 'it' | 'tr';
+
+export interface LanguageOption {
+  code: Lang;
+  short: string;
+  nativeName: string;
+}
+
+export const SUPPORTED_LANGUAGES: LanguageOption[] = [
+  { code: 'en', short: 'EN', nativeName: 'English' },
+  { code: 'de', short: 'DE', nativeName: 'Deutsch' },
+  { code: 'fr', short: 'FR', nativeName: 'Français' },
+  { code: 'es', short: 'ES', nativeName: 'Español' },
+  { code: 'pt', short: 'PT', nativeName: 'Português' },
+  { code: 'it', short: 'IT', nativeName: 'Italiano' },
+  { code: 'tr', short: 'TR', nativeName: 'Türkçe' },
+];
 
 interface LangStore {
   lang: Lang;
@@ -22,7 +38,8 @@ export const useLangStore = create<LangStore>((set) => ({
   },
   toggleLang: () =>
     set((state) => {
-      const next: Lang = state.lang === 'tr' ? 'en' : 'tr';
+      const idx = SUPPORTED_LANGUAGES.findIndex((l) => l.code === state.lang);
+      const next = SUPPORTED_LANGUAGES[(idx + 1) % SUPPORTED_LANGUAGES.length].code;
       if (typeof document !== 'undefined') {
         document.documentElement.lang = next;
       }
