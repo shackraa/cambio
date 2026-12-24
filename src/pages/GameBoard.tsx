@@ -661,6 +661,36 @@ export function GameBoard() {
                     {t.playAgain}
                   </button>
                 </div>
+
+                {/* Rahatsız Etmeyen Geliştirici Destek Linki */}
+                <a
+                  href="https://buymeacoffee.com/atakantrpct"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => track('support_clicked', { location: 'results_modal' })}
+                  className="mt-1 py-1.5 px-3 rounded-xl text-[11px] font-bold text-[#f7e2ab]/75 hover:text-[#fae19c] hover:bg-[#fae19c]/10 transition-colors flex items-center justify-center gap-1.5"
+                >
+                  <svg
+                    className="w-3.5 h-3.5 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                    <line x1="6" y1="2" x2="6" y2="4" />
+                    <line x1="10" y1="2" x2="10" y2="4" />
+                    <line x1="14" y1="2" x2="14" y2="4" />
+                  </svg>
+                  <span>
+                    {langStore.lang === 'tr'
+                      ? 'Oyunu beğendin mi? Geliştiriciye kahve ısmarla'
+                      : 'Enjoying PlayCambio? Buy the developer a coffee'}
+                  </span>
+                </a>
               </div>
             </motion.div>
           </motion.div>

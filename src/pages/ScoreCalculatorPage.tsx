@@ -471,7 +471,7 @@ export function ScoreCalculatorPage({ forcedLang }: ScoreCalculatorPageProps) {
                   : 'Create a free instant room with friends or challenge fair pro AI bots — no signup.'}
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handlePlayBots}
@@ -485,6 +485,15 @@ export function ScoreCalculatorPage({ forcedLang }: ScoreCalculatorPageProps) {
               >
                 {tr ? 'Oda Kur' : 'Create Room'}
               </Link>
+              <a
+                href="https://buymeacoffee.com/atakantrpct"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => track('support_clicked', { location: 'score_calculator' })}
+                className="px-3.5 py-2.5 rounded-xl bg-[#fae19c]/15 hover:bg-[#fae19c]/25 border border-[#f3d47c]/50 text-[#fae19c] text-xs font-extrabold uppercase tracking-wider transition-colors"
+              >
+                {tr ? 'Destek Ol' : 'Support'}
+              </a>
             </div>
           </section>
         </main>

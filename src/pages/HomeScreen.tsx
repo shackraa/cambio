@@ -12,6 +12,7 @@ import { translations } from '../i18n/translations';
 import { getPlayerStats } from '../utils/playerStats';
 import { SoundManager } from '../utils/SoundManager';
 import { applyPageSEO } from '../utils/seo';
+import { track } from '../utils/analytics';
 import { useProportionalViewportScale } from '../hooks/useProportionalViewportScale';
 import type { BotDifficulty, Card } from '../types/game';
 
@@ -445,8 +446,36 @@ export function HomeScreen() {
         </div>
       </div>
 
-      {/* Sağ Üst: Dil Seçici (EN / TR) ve Tam Ekran Tuşu */}
-      <div className="fixed top-4 right-4 sm:top-6 sm:right-8 z-40 flex items-center gap-2.5">
+      {/* Sağ Üst: Destek Ol (Buy Me a Coffee), Dil Seçici (EN / TR) ve Tam Ekran Tuşu */}
+      <div className="fixed top-4 right-4 sm:top-6 sm:right-8 z-40 flex items-center gap-2 sm:gap-2.5">
+        <a
+          href="https://buymeacoffee.com/atakantrpct"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track('support_clicked', { location: 'home_top' })}
+          className="h-10 px-3 sm:px-3.5 rounded-xl bg-gradient-to-b from-[#fae19c]/20 to-[#c79531]/15 hover:from-[#fae19c]/30 hover:to-[#c79531]/25 border border-[#f3d47c]/55 text-[#fae19c] text-xs font-extrabold flex items-center gap-1.5 transition-all shadow-sm"
+          title={lang === 'tr' ? 'Geliştiriciye Kahve Ismarla' : 'Buy Me a Coffee — Support PlayCambio'}
+        >
+          <svg
+            className="w-3.5 h-3.5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+            <line x1="6" y1="2" x2="6" y2="4" />
+            <line x1="10" y1="2" x2="10" y2="4" />
+            <line x1="14" y1="2" x2="14" y2="4" />
+          </svg>
+          <span className="hidden sm:inline text-[11px] uppercase tracking-wider">
+            {lang === 'tr' ? 'Destek Ol' : 'Support'}
+          </span>
+        </a>
+
         <div className="luxury-panel h-10 p-1 rounded-xl flex items-center gap-1">
           <span
             className="pl-2 pr-1 text-emerald-200/80 flex items-center select-none"
@@ -1175,7 +1204,17 @@ export function HomeScreen() {
           {lang === 'tr' ? 'Puan Hesaplama' : 'Score Tracker'}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/40 select-none">v30</span>
+        <a
+          href="https://buymeacoffee.com/atakantrpct"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track('support_clicked', { location: 'home_footer' })}
+          className="text-[#fae19c]/85 hover:text-[#fae19c] transition-colors underline underline-offset-4 font-bold"
+        >
+          {lang === 'tr' ? 'Kahve Ismarla' : 'Buy Me a Coffee'}
+        </a>
+        <span>·</span>
+        <span className="font-mono text-white/40 select-none">v31</span>
       </footer>
     </div>
   );
