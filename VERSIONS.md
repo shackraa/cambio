@@ -4,7 +4,8 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
-| `v35-studio-grade-homescreen-redesign` | 2026-12-24 19:32:57 | v35: Clean tabletop frame, tabbed solo/friends lobby, zero dead void, crisp mini cards |
+| `v36-layered-tabletop-ambient-cards` | 2026-12-24 19:45:52 | v36: Realistic fanned hands, mini draw piles, depth-of-field blur, and clean card faces |
+| `v35-studio-grade-homescreen-redesign` | 2026-12-24 19:32:58 | v35: Clean tabletop frame, tabbed solo/friends lobby, zero dead void, crisp mini cards |
 | `v34-disable-global-text-caret-and-selection` | 2026-12-24 19:14:48 | v34: Global user-select:none and caret-color:transparent outside inputs |
 | `v33-clean-homescreen-donate-and-game-settings-modal` | 2026-12-24 18:45:41 | v33: Clean HomeScreen header with Buy Me a Coffee pill and GameBoard Settings modal |
 | `v32-clarity-adsense-ads-txt-and-privacy-policy` | 2026-12-24 17:37:33 | v32: Integrate Microsoft Clarity (zy494wzlmz), Google AdSense (ca-pub-1127419591179559), ads.txt, and AdSense-required /privacy policy page |

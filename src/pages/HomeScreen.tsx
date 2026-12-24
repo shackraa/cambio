@@ -209,96 +209,46 @@ const CAMBIO_CARD_LINEUP: ShowcaseCardItem[] = [
   },
 ];
 
-// Arka plandaki yeşil çuhayı zenginleştiren dekoratif masa kartları (4K vektörel keskinlikte)
-const TABLE_AMBIENT_CARDS: Array<{
-  id: string;
-  posClass: string;
-  rotate: number;
-  card: Card;
-}> = [
-  // Sol Üst Köşe Yelpazesi (tüm monitör boyutlarında aynı yüzdesel konum)
+// Gerçek masa kompozisyonu: yelpaze eller, katmanlı mini desteler ve derinlik (depth-of-field) kartları
+const AMBIENT_FAN_TOP_LEFT: Array<{ id: string; angle: number; tx: number; ty: number; card: Card }> = [
+  { id: 'fan-tl-1', angle: -26, tx: -18, ty: 10, card: { id: 'amb-tl-1', suit: 'clubs', rank: '7', value: 7, isRevealed: false, isPenalty: false } },
+  { id: 'fan-tl-2', angle: -12, tx: -4, ty: 2, card: { id: 'amb-tl-2', suit: 'spades', rank: 'A', value: 1, isRevealed: true, isPenalty: false } },
+  { id: 'fan-tl-3', angle: 2, tx: 10, ty: -2, card: { id: 'amb-tl-3', suit: 'diamonds', rank: 'Q', value: 10, isRevealed: true, isPenalty: false } },
+  { id: 'fan-tl-4', angle: 16, tx: 24, ty: 4, card: { id: 'amb-tl-4', suit: 'hearts', rank: 'K', value: -1, isRevealed: true, isPenalty: false } },
+];
+
+const AMBIENT_STACK_BOTTOM_LEFT: Array<{ id: string; angle: number; tx: number; ty: number; card: Card }> = [
+  { id: 'stk-bl-1', angle: -12, tx: 0, ty: 8, card: { id: 'amb-bl-1', suit: 'spades', rank: '8', value: 8, isRevealed: false, isPenalty: false } },
+  { id: 'stk-bl-2', angle: -8, tx: 4, ty: 4, card: { id: 'amb-bl-2', suit: 'hearts', rank: '9', value: 9, isRevealed: false, isPenalty: false } },
+  { id: 'stk-bl-3', angle: -4, tx: 8, ty: 0, card: { id: 'amb-bl-3', suit: 'clubs', rank: 'J', value: 10, isRevealed: false, isPenalty: false } },
+  { id: 'stk-bl-4', angle: 18, tx: 42, ty: 14, card: { id: 'amb-bl-4', suit: 'joker', rank: 'Joker', value: 0, isRevealed: true, isPenalty: false } },
+];
+
+const AMBIENT_STACK_TOP_RIGHT: Array<{ id: string; angle: number; tx: number; ty: number; card: Card }> = [
+  { id: 'stk-tr-1', angle: 14, tx: 8, ty: 8, card: { id: 'amb-tr-1', suit: 'clubs', rank: '6', value: 6, isRevealed: false, isPenalty: false } },
+  { id: 'stk-tr-2', angle: 10, tx: 4, ty: 4, card: { id: 'amb-tr-2', suit: 'spades', rank: '9', value: 9, isRevealed: false, isPenalty: false } },
+  { id: 'stk-tr-3', angle: 6, tx: 0, ty: 0, card: { id: 'amb-tr-3', suit: 'hearts', rank: '10', value: 10, isRevealed: false, isPenalty: false } },
+  { id: 'stk-tr-4', angle: -14, tx: -34, ty: 18, card: { id: 'amb-tr-4', suit: 'diamonds', rank: 'K', value: -1, isRevealed: true, isPenalty: false } },
+];
+
+const AMBIENT_FAN_BOTTOM_RIGHT: Array<{ id: string; angle: number; tx: number; ty: number; card: Card }> = [
+  { id: 'fan-br-1', angle: 22, tx: 16, ty: 10, card: { id: 'amb-br-1', suit: 'diamonds', rank: '7', value: 7, isRevealed: false, isPenalty: false } },
+  { id: 'fan-br-2', angle: 6, tx: 0, ty: 2, card: { id: 'amb-br-2', suit: 'hearts', rank: '10', value: 10, isRevealed: true, isPenalty: false } },
+  { id: 'fan-br-3', angle: -10, tx: -16, ty: 4, card: { id: 'amb-br-3', suit: 'clubs', rank: 'A', value: 1, isRevealed: true, isPenalty: false } },
+];
+
+const AMBIENT_FAR_CARDS: Array<{ id: string; posClass: string; rotate: number; card: Card }> = [
   {
-    id: 'amb-tl-1',
-    posClass: 'top-[4%] left-[2.5%]',
-    rotate: -18,
-    card: { id: 'amb-1', suit: 'spades', rank: 'A', value: 1, isRevealed: true, isPenalty: false },
+    id: 'far-ml',
+    posClass: 'top-[47%] left-[3.2%]',
+    rotate: -22,
+    card: { id: 'amb-far-1', suit: 'spades', rank: '8', value: 8, isRevealed: false, isPenalty: false },
   },
   {
-    id: 'amb-tl-2',
-    posClass: 'top-[5.5%] left-[6.5%]',
-    rotate: -4,
-    card: { id: 'amb-2', suit: 'hearts', rank: 'K', value: -1, isRevealed: false, isPenalty: false },
-  },
-  {
-    id: 'amb-tl-3',
-    posClass: 'top-[18%] left-[3%]',
-    rotate: 14,
-    card: { id: 'amb-3', suit: 'diamonds', rank: 'Q', value: 10, isRevealed: true, isPenalty: false },
-  },
-  // Sol Orta Kenar
-  {
-    id: 'amb-ml-1',
-    posClass: 'top-[46%] left-[2%]',
-    rotate: -12,
-    card: { id: 'amb-4', suit: 'clubs', rank: '7', value: 7, isRevealed: false, isPenalty: false },
-  },
-  {
-    id: 'amb-ml-2',
-    posClass: 'top-[54%] left-[5.5%]',
-    rotate: 9,
-    card: { id: 'amb-5', suit: 'hearts', rank: '10', value: 10, isRevealed: true, isPenalty: false },
-  },
-  // Sol Alt Köşe Yelpazesi
-  {
-    id: 'amb-bl-1',
-    posClass: 'bottom-[5%] left-[2.5%]',
-    rotate: 16,
-    card: { id: 'amb-6', suit: 'joker', rank: 'Joker', value: 0, isRevealed: true, isPenalty: false },
-  },
-  {
-    id: 'amb-bl-2',
-    posClass: 'bottom-[7%] left-[7%]',
-    rotate: -8,
-    card: { id: 'amb-7', suit: 'spades', rank: '8', value: 8, isRevealed: false, isPenalty: false },
-  },
-  // Sağ Üst Köşe Yelpazesi
-  {
-    id: 'amb-tr-1',
-    posClass: 'top-[9%] right-[2.5%]',
-    rotate: 15,
-    card: { id: 'amb-8', suit: 'diamonds', rank: 'K', value: -1, isRevealed: true, isPenalty: false },
-  },
-  {
-    id: 'amb-tr-2',
-    posClass: 'top-[11%] right-[7%]',
-    rotate: -9,
-    card: { id: 'amb-9', suit: 'clubs', rank: 'J', value: 10, isRevealed: false, isPenalty: false },
-  },
-  // Sağ Orta Kenar
-  {
-    id: 'amb-mr-1',
-    posClass: 'top-[46%] right-[2%]',
-    rotate: 11,
-    card: { id: 'amb-10', suit: 'spades', rank: 'K', value: 10, isRevealed: true, isPenalty: false },
-  },
-  {
-    id: 'amb-mr-2',
-    posClass: 'top-[54%] right-[5.5%]',
-    rotate: -14,
-    card: { id: 'amb-11', suit: 'hearts', rank: '9', value: 9, isRevealed: false, isPenalty: false },
-  },
-  // Sağ Alt Köşe Yelpazesi
-  {
-    id: 'amb-br-1',
-    posClass: 'bottom-[5%] right-[2.5%]',
-    rotate: -16,
-    card: { id: 'amb-12', suit: 'clubs', rank: 'A', value: 1, isRevealed: true, isPenalty: false },
-  },
-  {
-    id: 'amb-br-2',
-    posClass: 'bottom-[7%] right-[7%]',
-    rotate: 7,
-    card: { id: 'amb-13', suit: 'diamonds', rank: '7', value: 7, isRevealed: false, isPenalty: false },
+    id: 'far-mr',
+    posClass: 'top-[48%] right-[3.2%]',
+    rotate: 20,
+    card: { id: 'amb-far-2', suit: 'clubs', rank: '7', value: 7, isRevealed: true, isPenalty: false },
   },
 ];
 
@@ -428,23 +378,120 @@ export function HomeScreen() {
         <span className="hidden xl:block absolute bottom-8 left-9 text-4xl text-[#e8c468]/[0.06] font-serif">♣</span>
         <span className="hidden xl:block absolute bottom-8 right-9 text-4xl text-[#e8c468]/[0.06] font-serif">♦</span>
 
-        {/* Masanın dört bir yanındaki TÜM ambient iskambil kartları (yalnızca çok geniş 2XL ekranlarda) */}
+        {/* Gerçek Masa Kompozisyonu: 3 Katmanlı Derinlik (Yelpaze Eller + Mini Desteler + Uzak Flulaşmış Kartlar, yalnızca 2XL+ ekranlarda) */}
         <div className="hidden 2xl:block">
-          {TABLE_AMBIENT_CARDS.map((item, idx) => (
+          {/* Uzak Derinlik Katmanı (Hafif küçük, yumuşak blur, çuhayla bütünleşir) */}
+          {AMBIENT_FAR_CARDS.map((item, idx) => (
             <div
               key={item.id}
-              className={`absolute ${item.posClass} opacity-65 animate-ambient-card`}
+              className={`absolute ${item.posClass} scale-[0.84] opacity-[0.28] blur-[1.2px] animate-ambient-card`}
               style={
                 {
                   '--base-rot': `${item.rotate}deg`,
-                  '--float-dur': `${6.2 + (idx % 4) * 0.9}s`,
-                  '--float-delay': `${(idx * 0.45).toFixed(2)}s`,
+                  '--float-dur': `${8.4 + idx * 1.1}s`,
+                  '--float-delay': `${idx * 1.2}s`,
                 } as React.CSSProperties
               }
             >
-              <GameCard card={item.card} size="md" />
+              <GameCard card={item.card} size="md" hidePointBadge />
             </div>
           ))}
+
+          {/* Sol Üst Köşe: 4 Kartlık Gerçek Yelpaze El (Kırmızı Papaz en üstte parlar) */}
+          <div
+            className="absolute top-[10%] left-[2.8%] w-28 h-36 opacity-80 scale-105 animate-ambient-card"
+            style={
+              {
+                '--base-rot': '0deg',
+                '--float-dur': '7.6s',
+                '--float-delay': '0s',
+              } as React.CSSProperties
+            }
+          >
+            {AMBIENT_FAN_TOP_LEFT.map((c) => (
+              <div
+                key={c.id}
+                className="absolute inset-0 drop-shadow-[0_14px_22px_rgba(0,0,0,0.52)]"
+                style={{
+                  transform: `translate(${c.tx}px, ${c.ty}px) rotate(${c.angle}deg)`,
+                }}
+              >
+                <GameCard card={c.card} size="md" hidePointBadge />
+              </div>
+            ))}
+          </div>
+
+          {/* Sol Alt Köşe: Hafif Dağınık 3'lü Kapalı Deste + Yanında Joker */}
+          <div
+            className="absolute bottom-[9%] left-[2.6%] w-28 h-36 opacity-75 animate-ambient-card"
+            style={
+              {
+                '--base-rot': '0deg',
+                '--float-dur': '8.2s',
+                '--float-delay': '1.1s',
+              } as React.CSSProperties
+            }
+          >
+            {AMBIENT_STACK_BOTTOM_LEFT.map((c) => (
+              <div
+                key={c.id}
+                className="absolute inset-0 drop-shadow-[0_12px_18px_rgba(0,0,0,0.48)]"
+                style={{
+                  transform: `translate(${c.tx}px, ${c.ty}px) rotate(${c.angle}deg)`,
+                }}
+              >
+                <GameCard card={c.card} size="md" hidePointBadge />
+              </div>
+            ))}
+          </div>
+
+          {/* Sağ Üst Köşe: 3'lü Mini Kapalı Deste + Kırmızı Karo Papaz */}
+          <div
+            className="absolute top-[11%] right-[3.2%] w-28 h-36 opacity-80 animate-ambient-card"
+            style={
+              {
+                '--base-rot': '0deg',
+                '--float-dur': '7.9s',
+                '--float-delay': '0.6s',
+              } as React.CSSProperties
+            }
+          >
+            {AMBIENT_STACK_TOP_RIGHT.map((c) => (
+              <div
+                key={c.id}
+                className="absolute inset-0 drop-shadow-[0_12px_20px_rgba(0,0,0,0.5)]"
+                style={{
+                  transform: `translate(${c.tx}px, ${c.ty}px) rotate(${c.angle}deg)`,
+                }}
+              >
+                <GameCard card={c.card} size="md" hidePointBadge />
+              </div>
+            ))}
+          </div>
+
+          {/* Sağ Alt Köşe: 3 Kartlık Yelpaze El */}
+          <div
+            className="absolute bottom-[9%] right-[2.8%] w-28 h-36 opacity-80 scale-105 animate-ambient-card"
+            style={
+              {
+                '--base-rot': '0deg',
+                '--float-dur': '8.6s',
+                '--float-delay': '1.6s',
+              } as React.CSSProperties
+            }
+          >
+            {AMBIENT_FAN_BOTTOM_RIGHT.map((c) => (
+              <div
+                key={c.id}
+                className="absolute inset-0 drop-shadow-[0_14px_22px_rgba(0,0,0,0.52)]"
+                style={{
+                  transform: `translate(${c.tx}px, ${c.ty}px) rotate(${c.angle}deg)`,
+                }}
+              >
+                <GameCard card={c.card} size="md" hidePointBadge />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -1190,7 +1237,7 @@ export function HomeScreen() {
           {lang === 'tr' ? 'Gizlilik' : 'Privacy'}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/35">v35</span>
+        <span className="font-mono text-white/35">v36</span>
       </footer>
     </div>
   );
