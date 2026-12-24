@@ -62,4 +62,10 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://playcambio.com/score-calculator" />
     <xhtml:link rel="alternate" hreflang="tr" href="https://playcambio.com/puan-hesaplama" />
   </url>
+  <url>
+    <loc>https://playcambio.com/privacy</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
 </urlset>

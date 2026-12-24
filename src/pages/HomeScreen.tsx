@@ -1214,7 +1214,11 @@ export function HomeScreen() {
           {lang === 'tr' ? 'Kahve Ismarla' : 'Buy Me a Coffee'}
         </a>
         <span>·</span>
-        <span className="font-mono text-white/40 select-none">v31</span>
+        <Link to="/privacy" className="hover:text-[#fae19c] transition-colors underline underline-offset-4">
+          {lang === 'tr' ? 'Gizlilik' : 'Privacy'}
+        </Link>
+        <span>·</span>
+        <span className="font-mono text-white/40 select-none">v32</span>
       </footer>
     </div>
   );

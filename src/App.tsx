@@ -20,6 +20,9 @@ const AlternativeGamePage = lazy(() =>
 const ScoreCalculatorPage = lazy(() =>
   import('./pages/ScoreCalculatorPage').then((m) => ({ default: m.ScoreCalculatorPage }))
 );
+const PrivacyPolicyPage = lazy(() =>
+  import('./pages/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage }))
+);
 
 function RouteLoadingFallback() {
   return (
@@ -50,6 +53,7 @@ function AppLayout() {
           <Route path="/play-golf-card-game" element={<AlternativeGamePage variant="golf" />} />
           <Route path="/score-calculator" element={<ScoreCalculatorPage forcedLang="en" />} />
           <Route path="/puan-hesaplama" element={<ScoreCalculatorPage forcedLang="tr" />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/lobby/:code" element={<LobbyScreen />} />
           <Route path="/game/:code" element={<GameBoard />} />
         </Routes>

@@ -162,6 +162,20 @@ const ROUTES = [
         <nav><a href="/">Online Cambio Oyna</a> · <a href="/nasil-oynanir">Cambio Kuralları</a> · <a href="/score-calculator">English Score Tracker</a></nav>
       </main>`,
   },
+  {
+    outPath: 'privacy/index.html',
+    lang: 'en',
+    canonical: 'https://playcambio.com/privacy',
+    title: 'Privacy Policy | PlayCambio',
+    description:
+      'Privacy Policy for PlayCambio covering cookies, local storage, Google Analytics, Microsoft Clarity, and Google AdSense.',
+    bodyHtml: `
+      <main style="max-width:860px;margin:0 auto;padding:32px;color:#fdf6e3;font-family:sans-serif">
+        <h1>Privacy Policy — PlayCambio</h1>
+        <p>PlayCambio does not require account registration. We use Google Analytics, Microsoft Clarity, and Google AdSense to keep the game free and improve performance.</p>
+        <nav><a href="/">Back to PlayCambio</a></nav>
+      </main>`,
+  },
 ];
 
 function escapeAttr(str) {
