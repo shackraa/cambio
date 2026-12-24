@@ -4,7 +4,8 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
-| `v32-clarity-adsense-ads-txt-and-privacy-policy` | 2026-12-24 17:37:32 | v32: Integrate Microsoft Clarity (zy494wzlmz), Google AdSense (ca-pub-1127419591179559), ads.txt, and AdSense-required /privacy policy page |
+| `v33-clean-homescreen-donate-and-game-settings-modal` | 2026-12-24 18:45:41 | v33: Clean HomeScreen header with Buy Me a Coffee pill and GameBoard Settings modal |
+| `v32-clarity-adsense-ads-txt-and-privacy-policy` | 2026-12-24 17:37:33 | v32: Integrate Microsoft Clarity (zy494wzlmz), Google AdSense (ca-pub-1127419591179559), ads.txt, and AdSense-required /privacy policy page |
 | `v31-buy-me-a-coffee-support-integration` | 2026-12-24 17:32:14 | v31: Integrate Buy Me a Coffee (atakantrpct) support buttons with GA4 tracking across HomeScreen, Results Modal, and Score Calculator |
 | `v30-luxury-homescreen-3d-tilt-gold-hero-live-card-backs` | 2026-12-24 16:15:10 | v30: Upgrade HomeScreen with react-parallax-tilt 3D golden glare cards, metallic Cinzel shimmer hero crest, value pills, and live card-back swatch preview |
 | `v29-score-calculator-og-cover-and-legacy-cleanup` | 2026-12-24 16:04:10 | v29: Add free physical-table Score Calculator (/score-calculator & /puan-hesaplama), 1200x630 OG cover image, and clean up unused legacy files/Supabase dep |

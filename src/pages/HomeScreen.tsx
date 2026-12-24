@@ -426,12 +426,12 @@ export function HomeScreen() {
         <span className="hidden md:block absolute bottom-10 left-12 text-5xl text-[#e8c468]/[0.07] font-serif">♣</span>
         <span className="hidden md:block absolute bottom-10 right-12 text-5xl text-[#e8c468]/[0.07] font-serif">♦</span>
 
-        {/* Masanın dört bir yanındaki TÜM ambient iskambil kartları uyum içinde yumuşakça süzülür */}
-        <div className="hidden lg:block">
+        {/* Masanın dört bir yanındaki TÜM ambient iskambil kartları (yalnızca çok geniş 2XL ekranlarda gösterilir, orta/laptop ekranlarda panellerle asla çakışmaz) */}
+        <div className="hidden 2xl:block">
           {TABLE_AMBIENT_CARDS.map((item, idx) => (
             <div
               key={item.id}
-              className={`absolute ${item.posClass} opacity-80 animate-ambient-card`}
+              className={`absolute ${item.posClass} opacity-65 animate-ambient-card`}
               style={
                 {
                   '--base-rot': `${item.rotate}deg`,
@@ -446,108 +446,111 @@ export function HomeScreen() {
         </div>
       </div>
 
-      {/* Sağ Üst: Destek Ol (Buy Me a Coffee), Dil Seçici (EN / TR) ve Tam Ekran Tuşu */}
-      <div className="fixed top-4 right-4 sm:top-6 sm:right-8 z-40 flex items-center gap-2 sm:gap-2.5">
-        <a
-          href="https://buymeacoffee.com/atakantrpct"
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => track('support_clicked', { location: 'home_top' })}
-          className="h-10 px-3 sm:px-3.5 rounded-xl bg-gradient-to-b from-[#fae19c]/20 to-[#c79531]/15 hover:from-[#fae19c]/30 hover:to-[#c79531]/25 border border-[#f3d47c]/55 text-[#fae19c] text-xs font-extrabold flex items-center gap-1.5 transition-all shadow-sm"
-          title={lang === 'tr' ? 'Geliştiriciye Kahve Ismarla' : 'Buy Me a Coffee — Support PlayCambio'}
-        >
-          <svg
-            className="w-3.5 h-3.5 shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-            <line x1="6" y1="2" x2="6" y2="4" />
-            <line x1="10" y1="2" x2="10" y2="4" />
-            <line x1="14" y1="2" x2="14" y2="4" />
-          </svg>
-          <span className="hidden sm:inline text-[11px] uppercase tracking-wider">
-            {lang === 'tr' ? 'Destek Ol' : 'Support'}
-          </span>
-        </a>
-
-        <div className="luxury-panel h-10 p-1 rounded-xl flex items-center gap-1">
-          <span
-            className="pl-2 pr-1 text-emerald-200/80 flex items-center select-none"
-            title="Language / Dil"
+      {/* ─── ANA 4K WIDESCREEN İÇERİK KAPSAYICISI ─── */}
+      <div className="relative z-10 w-full max-w-[78rem] flex flex-col items-center gap-4 sm:gap-5">
+        {/* Akış İçi Üst Bar (Hiçbir ekranda başlık veya panellerle üst üste binmez!) */}
+        <div className="w-full flex items-center justify-between gap-2 px-1">
+          {/* Sol: Premium Buy Me a Coffee Destek Pulu */}
+          <a
+            href="https://buymeacoffee.com/atakantrpct"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => track('support_clicked', { location: 'home_top' })}
+            className="group h-9 sm:h-10 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-[#fae19c] via-[#e8bc50] to-[#c79531] text-[#1c1302] border border-[#fff3c4] text-xs font-black flex items-center gap-2 transition-all shadow-[0_4px_16px_rgba(212,168,67,0.32)] hover:brightness-105 hover:-translate-y-0.5"
+            title={lang === 'tr' ? 'Geliştiriciye Kahve Ismarla' : 'Buy Me a Coffee — Support PlayCambio'}
           >
             <svg
-              className="w-3.5 h-3.5"
+              className="w-4 h-4 shrink-0 transition-transform group-hover:-rotate-6"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="2.3"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M2 12h20" />
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+              <line x1="6" y1="2" x2="6" y2="4" />
+              <line x1="10" y1="2" x2="10" y2="4" />
+              <line x1="14" y1="2" x2="14" y2="4" />
             </svg>
-          </span>
-          <button
-            type="button"
-            onClick={() => langStore.setLang('en')}
-            className={`h-full px-3 rounded-lg text-xs font-extrabold tracking-wider transition-all cursor-pointer ${
-              lang === 'en'
-                ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black'
-                : 'text-emerald-100/75 hover:text-white'
-            }`}
-          >
-            EN
-          </button>
-          <button
-            type="button"
-            onClick={() => langStore.setLang('tr')}
-            className={`h-full px-3 rounded-lg text-xs font-extrabold tracking-wider transition-all cursor-pointer ${
-              lang === 'tr'
-                ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black'
-                : 'text-emerald-100/75 hover:text-white'
-            }`}
-          >
-            TR
-          </button>
+            <span className="text-[11px] uppercase tracking-wider whitespace-nowrap">
+              {lang === 'tr' ? 'Kahve Ismarla' : 'Buy Me a Coffee'}
+            </span>
+          </a>
+
+          {/* Sağ: Dil Seçici (EN / TR) ve Tam Ekran Tuşu */}
+          <div className="flex items-center gap-2">
+            <div className="luxury-panel h-9 sm:h-10 p-1 rounded-xl flex items-center gap-1">
+              <span
+                className="pl-1.5 pr-0.5 text-emerald-200/80 hidden sm:flex items-center select-none"
+                title="Language / Dil"
+              >
+                <svg
+                  className="w-3.5 h-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M2 12h20" />
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+              </span>
+              <button
+                type="button"
+                onClick={() => langStore.setLang('en')}
+                className={`h-full px-2.5 sm:px-3 rounded-lg text-xs font-extrabold tracking-wider transition-all cursor-pointer ${
+                  lang === 'en'
+                    ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black'
+                    : 'text-emerald-100/75 hover:text-white'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => langStore.setLang('tr')}
+                className={`h-full px-2.5 sm:px-3 rounded-lg text-xs font-extrabold tracking-wider transition-all cursor-pointer ${
+                  lang === 'tr'
+                    ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black'
+                    : 'text-emerald-100/75 hover:text-white'
+                }`}
+              >
+                TR
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!document.fullscreenElement) {
+                  document.documentElement.requestFullscreen?.().catch(() => {});
+                } else {
+                  document.exitFullscreen?.().catch(() => {});
+                }
+              }}
+              className="btn-emerald-3d h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+              title={t.fullScreen}
+            >
+              <svg
+                className="w-3.5 h-3.5 text-[#f7e2ab]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+              >
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+              </svg>
+              <span className="hidden sm:inline text-[11px] uppercase tracking-wider">
+                {t.fullScreen}
+              </span>
+            </button>
+          </div>
         </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            if (!document.fullscreenElement) {
-              document.documentElement.requestFullscreen?.().catch(() => {});
-            } else {
-              document.exitFullscreen?.().catch(() => {});
-            }
-          }}
-          className="btn-emerald-3d h-10 px-3.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
-          title={t.fullScreen}
-        >
-          <svg
-            className="w-3.5 h-3.5 text-[#f7e2ab]"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-          >
-            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-          </svg>
-          <span className="hidden sm:inline text-[11px] uppercase tracking-wider">
-            {t.fullScreen}
-          </span>
-        </button>
-      </div>
-
-      {/* ─── ANA 4K WIDESCREEN İÇERİK KAPSAYICISI ─── */}
-      <div className="relative z-10 w-full max-w-[78rem] flex flex-col items-center gap-5 sm:gap-6">
         {/* Üst Başlık: Monte-Carlo Altın Amblem + Değer Rozetleri */}
         <motion.div
           className="flex flex-col items-center text-center gap-2"
@@ -1218,7 +1221,7 @@ export function HomeScreen() {
           {lang === 'tr' ? 'Gizlilik' : 'Privacy'}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/40 select-none">v32</span>
+        <span className="font-mono text-white/40 select-none">v33</span>
       </footer>
     </div>
   );

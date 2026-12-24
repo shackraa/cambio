@@ -20,6 +20,7 @@ import { translations } from '../i18n/translations';
 import { useBotAI } from '../hooks/useBotAI';
 import { SoundManager } from '../utils/SoundManager';
 import { CustomizationModal } from '../components/CustomizationModal';
+import { GameSettingsModal } from '../components/GameSettingsModal';
 import { useCustomizationStore } from '../store/useCustomizationStore';
 import { StickFeedbackBanner } from '../components/StickFeedbackBanner';
 import { formatPlayerName } from '../utils/formatPlayerName';
@@ -122,6 +123,7 @@ export function GameBoard() {
   const [scoreCopied, setScoreCopied] = useState(false);
   const [isMuted, setIsMuted] = useState(() => SoundManager.getMuted());
   const [showCustomize, setShowCustomize] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
   const [showCoach, setShowCoach] = useState<boolean>(() => {
     try {
@@ -783,7 +785,7 @@ export function GameBoard() {
           </motion.div>
           )}
 
-          {/* Sağ Üst Kontroller: (Mobil Tam Ekranda Paneller Tuşu) + Desteler + Ses + TR/EN + Tam Ekran */}
+          {/* Sağ Üst Kontroller: Ferah, sade görünüm — Dil, Ses, Koç ve Desteler Ayarlar penceresinde */}
           <div className={`${isDesktop ? 'absolute right-2 top-1/2 -translate-y-1/2' : ''} z-50 flex items-center gap-1.5 sm:gap-2`}>
             {/* Mobilde Tam Ekrandayken (alt tab bar gizliyken) Panelleri Açan Kompakt Buton */}
             {!isDesktop && hideMobileTabBar && (
@@ -804,111 +806,7 @@ export function GameBoard() {
               </button>
             )}
 
-            {/* İnteraktif Kurallar / 1 Dk Öğren */}
-            <button
-              type="button"
-              onClick={() => setShowTutorial(true)}
-              className="btn-emerald-3d h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
-              title={langStore.lang === 'tr' ? '1 Dakikada İnteraktif Öğren' : '1m Playable Tutorial'}
-            >
-              <svg className="w-3.5 h-3.5 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <circle cx="12" cy="12" r="10" />
-                <polygon points="10 8 16 12 10 16 10 8" />
-              </svg>
-              <span className="hidden md:inline text-[11px] uppercase tracking-wider">
-                {langStore.lang === 'tr' ? 'Öğren' : 'Learn'}
-              </span>
-            </button>
-
-            {/* Akıllı Koç Aç / Kapat */}
-            <button
-              type="button"
-              onClick={toggleCoach}
-              className={`hidden md:flex h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-xs font-extrabold items-center gap-1.5 cursor-pointer border transition-colors ${
-                showCoach
-                  ? 'bg-[#fae19c]/20 border-[#f3d47c]/55 text-[#fae19c]'
-                  : 'btn-emerald-3d opacity-70'
-              }`}
-              title={langStore.lang === 'tr' ? 'Oyun İçi Taktik Koçu Aç/Kapat' : 'Toggle In-Game Tactical Coach'}
-            >
-              <span className="text-[11px] uppercase tracking-wider">
-                {langStore.lang === 'tr' ? (showCoach ? 'Koç: Açık' : 'Koç: Kapalı') : showCoach ? 'Coach: On' : 'Coach: Off'}
-              </span>
-            </button>
-
-            {/* Kart & Masa Kişiselleştirme Butonu */}
-            <button
-              type="button"
-              onClick={() => setShowCustomize(true)}
-              className="btn-emerald-3d h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
-              title={langStore.lang === 'tr' ? 'Kart & Masa Görünümü' : 'Customize Cards & Table'}
-            >
-              <svg className="w-3.5 h-3.5 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <rect x="4" y="3" width="12" height="16" rx="2" />
-                <path d="M8 21h10a2 2 0 0 0 2-2V7" />
-              </svg>
-              <span className="hidden sm:inline text-[11px] uppercase tracking-wider">
-                {langStore.lang === 'tr' ? 'Desteler' : 'Decks'}
-              </span>
-            </button>
-
-            {/* Ses Aç / Kapat */}
-            <button
-              type="button"
-              onClick={() => {
-                const nextMuted = SoundManager.toggleMute();
-                setIsMuted(nextMuted);
-              }}
-              className="btn-emerald-3d h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
-              title={isMuted ? (langStore.lang === 'tr' ? 'Sesi Aç' : 'Unmute') : (langStore.lang === 'tr' ? 'Sesi Kapat' : 'Mute')}
-            >
-              {isMuted ? (
-                <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M11 5L6 9H2v6h4l5 4V5z" />
-                  <line x1="23" y1="9" x2="17" y2="15" />
-                  <line x1="17" y1="9" x2="23" y2="15" />
-                </svg>
-              ) : (
-                <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                </svg>
-              )}
-              <span className="hidden sm:inline text-[11px] uppercase tracking-wider">
-                {isMuted
-                  ? langStore.lang === 'tr' ? 'Sessiz' : 'Muted'
-                  : langStore.lang === 'tr' ? 'Ses' : 'Audio'}
-              </span>
-            </button>
-
-            {/* Segmented TR | EN Dil Seçici */}
-            <div className="luxury-panel h-8 sm:h-9 p-0.5 sm:p-1 rounded-xl flex items-center">
-              <button
-                type="button"
-                onClick={() => langStore.setLang('tr')}
-                className={`h-full px-2 sm:px-2.5 rounded-lg text-[10px] sm:text-xs font-extrabold tracking-wider transition-all cursor-pointer ${
-                  langStore.lang === 'tr'
-                    ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black shadow-xs'
-                    : 'text-emerald-100/65 hover:text-white'
-                }`}
-              >
-                TR
-              </button>
-              <button
-                type="button"
-                onClick={() => langStore.setLang('en')}
-                className={`h-full px-2 sm:px-2.5 rounded-lg text-[10px] sm:text-xs font-extrabold tracking-wider transition-all cursor-pointer ${
-                  langStore.lang === 'en'
-                    ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black shadow-xs'
-                    : 'text-emerald-100/65 hover:text-white'
-                }`}
-              >
-                EN
-              </button>
-            </div>
-
-            {/* Tam Ekran */}
+            {/* Hızlı Tam Ekran İkonu */}
             <button
               type="button"
               onClick={() => {
@@ -918,11 +816,42 @@ export function GameBoard() {
                   if (document.exitFullscreen) document.exitFullscreen();
                 }
               }}
-              className="flex btn-emerald-3d h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl font-extrabold text-xs items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="flex btn-emerald-3d h-8 sm:h-9 w-8 sm:w-9 rounded-xl font-extrabold text-xs items-center justify-center cursor-pointer"
               title={t.fullScreen}
             >
-              <span className="hidden sm:inline tracking-wider uppercase text-[11px]">{t.fullScreen}</span>
-              <span className="text-sm leading-none text-[var(--gold-light)]">⛶</span>
+              <svg
+                className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--gold-light)]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+              >
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+              </svg>
+            </button>
+
+            {/* Tek Merkezli Ayarlar Butonu (Dil, Ses, Koç, Desteler, Öğren) */}
+            <button
+              type="button"
+              onClick={() => setShowSettings(true)}
+              className="btn-emerald-3d h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+              title={langStore.lang === 'tr' ? 'Ayarlar' : 'Settings'}
+            >
+              <svg
+                className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--gold-light)] shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+              <span className="hidden sm:inline text-[11px] uppercase tracking-wider">
+                {langStore.lang === 'tr' ? 'Ayarlar' : 'Settings'}
+              </span>
             </button>
           </div>
         </div>
@@ -1240,6 +1169,25 @@ export function GameBoard() {
 
       {/* Kişiselleştirme (Kart Sırtı & Masa Rengi) Modalı */}
       <CustomizationModal isOpen={showCustomize} onClose={() => setShowCustomize(false)} />
+
+      {/* Oyun İçi Ayarlar Modalı (Dil, Ses, Koç, Desteler, Öğren) */}
+      <GameSettingsModal
+        open={showSettings}
+        onClose={() => setShowSettings(false)}
+        isMuted={isMuted}
+        onToggleMute={() => setIsMuted(SoundManager.toggleMute())}
+        showCoach={showCoach}
+        onToggleCoach={toggleCoach}
+        onOpenDecks={() => setShowCustomize(true)}
+        onOpenTutorial={() => setShowTutorial(true)}
+        onToggleFullscreen={() => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else if (document.exitFullscreen) {
+            document.exitFullscreen();
+          }
+        }}
+      />
 
       {/* İnteraktif 1 Dakikalık Öğretici */}
       <InteractiveTutorialModal open={showTutorial} onClose={() => setShowTutorial(false)} />
