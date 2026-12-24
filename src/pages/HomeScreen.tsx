@@ -351,7 +351,9 @@ export function HomeScreen() {
     () => (sessionStorage.getItem('botDifficulty') as BotDifficulty) || 'tactical'
   );
   const [joinCode, setJoinCode] = useState(initialJoin);
-  const [mode, setMode] = useState<'idle' | 'join'>(initialJoin.length === 4 ? 'join' : 'idle');
+  const [lobbyTab, setLobbyTab] = useState<'bots' | 'friends'>(
+    initialJoin.length === 4 ? 'friends' : 'bots'
+  );
   const [showRules, setShowRules] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
   const [tutorialCompleted] = useState(
@@ -413,20 +415,20 @@ export function HomeScreen() {
   };
 
   return (
-    <div className="min-h-dvh w-full flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 overflow-x-hidden relative antialiased">
+    <div className="min-h-dvh w-full flex flex-col items-center justify-between px-5 sm:px-10 lg:px-12 py-6 sm:py-8 overflow-x-hidden relative antialiased">
       {/* ─── ARKA PLAN: LÜKS MONTE-CARLO ÇUHA ÇERÇEVESİ & UYUMLA SÜZÜLEN İSKAMBİL KARTLARI ─── */}
       <div className="fixed inset-0 pointer-events-none select-none overflow-hidden z-0">
-        {/* Çift Altın Masa Bordürü + İç Vinyet */}
-        <div className="absolute inset-3 sm:inset-6 rounded-[34px] border border-[#e8c468]/25 shadow-[inset_0_0_110px_rgba(0,0,0,0.45)]" />
-        <div className="absolute inset-5 sm:inset-8 rounded-[28px] border border-[#f7e2ab]/10" />
+        {/* Çift Altın Masa Bordürü + İç Vinyet (İçeriği tamamen sarar, asla kesmez) */}
+        <div className="absolute inset-2 sm:inset-4 rounded-[28px] sm:rounded-[34px] border border-[#e8c468]/25 shadow-[inset_0_0_110px_rgba(0,0,0,0.45)]" />
+        <div className="absolute inset-3.5 sm:inset-5.5 rounded-[22px] sm:rounded-[28px] border border-[#f7e2ab]/10" />
 
         {/* Köşelerde Altın Çuha Filigran Takım Sembolleri */}
-        <span className="hidden md:block absolute top-10 left-12 text-5xl text-[#e8c468]/[0.07] font-serif">♠</span>
-        <span className="hidden md:block absolute top-10 right-12 text-5xl text-[#e8c468]/[0.07] font-serif">♥</span>
-        <span className="hidden md:block absolute bottom-10 left-12 text-5xl text-[#e8c468]/[0.07] font-serif">♣</span>
-        <span className="hidden md:block absolute bottom-10 right-12 text-5xl text-[#e8c468]/[0.07] font-serif">♦</span>
+        <span className="hidden xl:block absolute top-8 left-9 text-4xl text-[#e8c468]/[0.06] font-serif">♠</span>
+        <span className="hidden xl:block absolute top-8 right-9 text-4xl text-[#e8c468]/[0.06] font-serif">♥</span>
+        <span className="hidden xl:block absolute bottom-8 left-9 text-4xl text-[#e8c468]/[0.06] font-serif">♣</span>
+        <span className="hidden xl:block absolute bottom-8 right-9 text-4xl text-[#e8c468]/[0.06] font-serif">♦</span>
 
-        {/* Masanın dört bir yanındaki TÜM ambient iskambil kartları (yalnızca çok geniş 2XL ekranlarda gösterilir, orta/laptop ekranlarda panellerle asla çakışmaz) */}
+        {/* Masanın dört bir yanındaki TÜM ambient iskambil kartları (yalnızca çok geniş 2XL ekranlarda) */}
         <div className="hidden 2xl:block">
           {TABLE_AMBIENT_CARDS.map((item, idx) => (
             <div
@@ -446,190 +448,168 @@ export function HomeScreen() {
         </div>
       </div>
 
-      {/* ─── ANA 4K WIDESCREEN İÇERİK KAPSAYICISI ─── */}
-      <div className="relative z-10 w-full max-w-[78rem] flex flex-col items-center gap-4 sm:gap-5">
-        {/* Akış İçi Üst Bar (Hiçbir ekranda başlık veya panellerle üst üste binmez!) */}
-        <div className="w-full flex items-center justify-between gap-2 px-1">
-          {/* Sol: Premium Buy Me a Coffee Destek Pulu */}
-          <a
-            href="https://buymeacoffee.com/atakantrpct"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => track('support_clicked', { location: 'home_top' })}
-            className="group h-9 sm:h-10 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-[#fae19c] via-[#e8bc50] to-[#c79531] text-[#1c1302] border border-[#fff3c4] text-xs font-black flex items-center gap-2 transition-all shadow-[0_4px_16px_rgba(212,168,67,0.32)] hover:brightness-105 hover:-translate-y-0.5"
-            title={lang === 'tr' ? 'Geliştiriciye Kahve Ismarla' : 'Buy Me a Coffee — Support PlayCambio'}
+      {/* ─── ÜST BAR: ÇERÇEVE İÇİNDE FERAH, ZARİF VE ÇAKIŞMASIZ ─── */}
+      <header className="relative z-10 w-full max-w-[78rem] flex items-center justify-between gap-3">
+        {/* Sol: Zarif Cam Efektli Destek Butonu (Ana CTA ile yarışmaz) */}
+        <a
+          href="https://buymeacoffee.com/atakantrpct"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track('support_clicked', { location: 'home_top' })}
+          className="group h-9 px-3.5 rounded-xl bg-black/35 hover:bg-[#e8c468]/15 border border-[#e8c468]/30 hover:border-[#fae19c]/60 text-[#fae19c]/90 hover:text-[#fae19c] text-xs font-bold flex items-center gap-2 transition-all backdrop-blur-sm"
+          title={lang === 'tr' ? 'Geliştiriciye Kahve Ismarla' : 'Buy Me a Coffee — Support PlayCambio'}
+        >
+          <svg
+            className="w-3.5 h-3.5 shrink-0 text-[#f3d47c] transition-transform group-hover:-rotate-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            <svg
-              className="w-4 h-4 shrink-0 transition-transform group-hover:-rotate-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-              <line x1="6" y1="2" x2="6" y2="4" />
-              <line x1="10" y1="2" x2="10" y2="4" />
-              <line x1="14" y1="2" x2="14" y2="4" />
-            </svg>
-            <span className="text-[11px] uppercase tracking-wider whitespace-nowrap">
-              {lang === 'tr' ? 'Kahve Ismarla' : 'Buy Me a Coffee'}
-            </span>
-          </a>
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+            <line x1="6" y1="2" x2="6" y2="4" />
+            <line x1="10" y1="2" x2="10" y2="4" />
+            <line x1="14" y1="2" x2="14" y2="4" />
+          </svg>
+          <span className="text-[11px] tracking-wide whitespace-nowrap">
+            {lang === 'tr' ? 'Kahve Ismarla' : 'Buy Me a Coffee'}
+          </span>
+        </a>
 
-          {/* Sağ: Dil Seçici (EN / TR) ve Tam Ekran Tuşu */}
-          <div className="flex items-center gap-2">
-            <div className="luxury-panel h-9 sm:h-10 p-1 rounded-xl flex items-center gap-1">
-              <span
-                className="pl-1.5 pr-0.5 text-emerald-200/80 hidden sm:flex items-center select-none"
-                title="Language / Dil"
-              >
-                <svg
-                  className="w-3.5 h-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M2 12h20" />
-                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                </svg>
-              </span>
-              <button
-                type="button"
-                onClick={() => langStore.setLang('en')}
-                className={`h-full px-2.5 sm:px-3 rounded-lg text-xs font-extrabold tracking-wider transition-all cursor-pointer ${
-                  lang === 'en'
-                    ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black'
-                    : 'text-emerald-100/75 hover:text-white'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => langStore.setLang('tr')}
-                className={`h-full px-2.5 sm:px-3 rounded-lg text-xs font-extrabold tracking-wider transition-all cursor-pointer ${
-                  lang === 'tr'
-                    ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black'
-                    : 'text-emerald-100/75 hover:text-white'
-                }`}
-              >
-                TR
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (!document.fullscreenElement) {
-                  document.documentElement.requestFullscreen?.().catch(() => {});
-                } else {
-                  document.exitFullscreen?.().catch(() => {});
-                }
-              }}
-              className="btn-emerald-3d h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
-              title={t.fullScreen}
+        {/* Sağ: Dil Seçici (EN / TR) ve Tam Ekran Tuşu */}
+        <div className="flex items-center gap-2">
+          <div className="h-9 p-1 rounded-xl bg-black/35 border border-white/15 backdrop-blur-sm flex items-center gap-0.5">
+            <span
+              className="pl-1.5 pr-1 text-emerald-200/70 hidden sm:flex items-center"
+              title="Language / Dil"
             >
               <svg
-                className="w-3.5 h-3.5 text-[#f7e2ab]"
+                className="w-3.5 h-3.5"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.2"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
               </svg>
-              <span className="hidden sm:inline text-[11px] uppercase tracking-wider">
-                {t.fullScreen}
-              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => langStore.setLang('en')}
+              className={`h-full px-2.5 rounded-lg text-[11px] font-extrabold tracking-wider transition-all cursor-pointer ${
+                lang === 'en'
+                  ? 'bg-[#fae19c]/20 text-[#fae19c] border border-[#fae19c]/45'
+                  : 'text-emerald-100/65 hover:text-white border border-transparent'
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => langStore.setLang('tr')}
+              className={`h-full px-2.5 rounded-lg text-[11px] font-extrabold tracking-wider transition-all cursor-pointer ${
+                lang === 'tr'
+                  ? 'bg-[#fae19c]/20 text-[#fae19c] border border-[#fae19c]/45'
+                  : 'text-emerald-100/65 hover:text-white border border-transparent'
+              }`}
+            >
+              TR
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.().catch(() => {});
+              } else {
+                document.exitFullscreen?.().catch(() => {});
+              }
+            }}
+            className="h-9 px-3 rounded-xl bg-black/35 hover:bg-white/10 border border-white/15 text-emerald-100/85 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all backdrop-blur-sm cursor-pointer"
+            title={t.fullScreen}
+          >
+            <svg
+              className="w-3.5 h-3.5 text-[#f7e2ab]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+            >
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+            </svg>
+            <span className="hidden sm:inline text-[11px] tracking-wide">
+              {t.fullScreen}
+            </span>
+          </button>
         </div>
-        {/* Üst Başlık: Monte-Carlo Altın Amblem + Değer Rozetleri */}
+      </header>
+
+      {/* ─── ANA 4K WIDESCREEN İÇERİK KAPSAYICISI ─── */}
+      <main className="relative z-10 w-full max-w-[78rem] flex flex-col items-center gap-5 sm:gap-6 my-4 sm:my-5">
+        {/* Üst Başlık: Monte-Carlo Altın Amblem */}
         <motion.div
-          className="flex flex-col items-center text-center gap-2"
+          className="flex flex-col items-center text-center gap-1.5"
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
         >
           <div className="flex items-center gap-3.5">
-            <span className="h-[1px] w-8 sm:w-14 bg-gradient-to-r from-transparent to-[#e8c468]/70" />
+            <span className="h-[1px] w-10 sm:w-16 bg-gradient-to-r from-transparent to-[#e8c468]/70" />
             <span className="text-[#e8c468] text-xs sm:text-sm tracking-[0.25em] font-black">
               ♠ ♥
             </span>
-            <h1 className="text-4xl sm:text-6xl font-black tracking-[0.22em] font-['Cinzel'] gold-shimmer-text leading-none">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-[0.22em] font-['Cinzel'] gold-shimmer-text leading-none">
               CAMBIO
             </h1>
             <span className="text-[#e8c468] text-xs sm:text-sm tracking-[0.25em] font-black">
               ♦ ♣
             </span>
-            <span className="h-[1px] w-8 sm:w-14 bg-gradient-to-l from-transparent to-[#e8c468]/70" />
+            <span className="h-[1px] w-10 sm:w-16 bg-gradient-to-l from-transparent to-[#e8c468]/70" />
           </div>
 
-          <p className="text-emerald-100/85 text-xs sm:text-sm tracking-[0.26em] uppercase font-bold">
+          <p className="text-emerald-100/75 text-[11px] sm:text-xs tracking-[0.24em] uppercase font-bold">
             {lang === 'tr'
-              ? 'HAFIZA & STRATEJİ İSKAMBİL OYUNU'
-              : 'MEMORY & STRATEGY PLAYING CARD GAME'}
+              ? 'HAFIZA & STRATEJİ İSKAMBİL OYUNU · ÜCRETSİZ · 2–4 OYUNCU'
+              : 'MEMORY & STRATEGY CARD GAME · FREE · 2–4 PLAYERS'}
           </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
-            {(lang === 'tr'
-              ? ['ÜCRETSİZ · ÜYELİKSİZ', '2–4 KİŞİ ÇEVRİMİÇİ', 'HİLESİZ ULTRA BOT']
-              : ['FREE · NO SIGNUP', '2–4 PLAYERS ONLINE', 'FAIR PRO AI']
-            ).map((pill) => (
-              <span
-                key={pill}
-                className="px-2.5 py-0.5 rounded-full bg-black/35 border border-[#e8c468]/25 text-[10px] font-extrabold tracking-[0.14em] text-emerald-100/85"
-              >
-                {pill}
-              </span>
-            ))}
-          </div>
         </motion.div>
 
-        {/* İki Sütunlu 4K Masaüstü Düzeni: Sol (Tüm Kartların Dizilimi & Açıklamaları) + Sağ (Oyuna Giriş & Lobi) */}
+        {/* İki Sütunlu Dengeli Masaüstü Düzeni: Sol (Kart Güçleri & İnceleme) + Sağ (Oyuna Giriş Lobisi) */}
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
           {/* SOL PANEL (7 Sütun): Tüm Kartların Sıralı Dizilimi ve Tıklanan Kartın Ne Yaptığı */}
           <motion.div
-            className="lg:col-span-7 luxury-panel rounded-[28px] p-5 sm:p-7 flex flex-col justify-between gap-5"
+            className="lg:col-span-7 luxury-panel rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4"
             initial={{ opacity: 0, x: -14 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3 gap-3">
               <div>
                 <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.15em] text-[#f7e2ab]">
                   {lang === 'tr'
                     ? 'İSKAMBİL DESTESİ & KART GÜÇLERİ'
-                    : 'PLAYING CARD DECK & CARD POWERS'}
+                    : 'DECK & CARD POWERS'}
                 </h2>
-                <p className="text-xs text-emerald-100/75 font-medium mt-0.5">
+                <p className="text-xs text-emerald-100/70 font-medium mt-0.5">
                   {lang === 'tr'
-                    ? 'Bir karta tıklayarak puanını ve oyundaki özel görevini inceleyin'
-                    : 'Select any card below to inspect its point value and table power'}
+                    ? 'Puanını ve özel gücünü görmek için bir karta tıkla'
+                    : 'Select any card below to inspect its point value and power'}
                 </p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setShowTutorial(true)}
-                  className="px-3 py-1.5 rounded-full bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black text-[11px] font-black uppercase tracking-wider cursor-pointer shadow hover:brightness-105 transition-all"
-                >
-                  {lang === 'tr' ? '1 Dk Pratik Masa' : '1m Playable Tutorial'}
-                </button>
-                <span className="px-3 py-1 rounded-full bg-black/35 border border-[#e8c468]/35 text-[11px] font-extrabold text-[#f7e2ab] tracking-wider">
-                  54 {lang === 'tr' ? 'KART' : 'CARDS'}
-                </span>
-              </div>
+              <span className="shrink-0 px-3 py-1 rounded-full bg-black/35 border border-[#e8c468]/30 text-[11px] font-extrabold text-[#f7e2ab] tracking-wider">
+                54 {lang === 'tr' ? 'KART' : 'CARDS'}
+              </span>
             </div>
 
-            {/* Tüm Kartların Yan Yana Sıralı Dizilimi (3D Parallax Tilt ile 8 Kart Kategorisi) */}
+            {/* Tüm Kartların Yan Yana Sıralı Dizilimi (Temiz, çakışmasız mini kartlar) */}
             <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-2.5 place-items-center py-1">
               {CAMBIO_CARD_LINEUP.map((item, idx) => {
                 const isSelected = selectedCardIdx === idx;
@@ -644,14 +624,14 @@ export function HomeScreen() {
                     key={item.id}
                     onClick={() => handleSelectShowcaseCard(idx)}
                     className={`flex flex-col items-center gap-1.5 cursor-pointer group transition-transform duration-200 ${
-                      isSelected ? '-translate-y-2' : 'hover:-translate-y-1'
+                      isSelected ? '-translate-y-1.5' : 'hover:-translate-y-1'
                     }`}
                   >
                     <Tilt
                       tiltMaxAngleX={12}
                       tiltMaxAngleY={12}
                       glareEnable
-                      glareMaxOpacity={0.22}
+                      glareMaxOpacity={0.2}
                       glareColor="#fae19c"
                       glareBorderRadius="12px"
                       perspective={800}
@@ -659,14 +639,14 @@ export function HomeScreen() {
                       transitionSpeed={350}
                       className={`p-1 rounded-xl transition-all ${
                         isSelected
-                          ? 'ring-2 ring-[#f7e2ab] bg-[#f7e2ab]/15 shadow-[0_10px_26px_rgba(0,0,0,0.5)]'
+                          ? 'ring-2 ring-[#f7e2ab] bg-[#f7e2ab]/15 shadow-[0_10px_24px_rgba(0,0,0,0.48)]'
                           : 'opacity-85 group-hover:opacity-100'
                       }`}
                     >
-                      <GameCard card={displayCard} size="sm" />
+                      <GameCard card={displayCard} size="sm" hidePointBadge />
                     </Tilt>
                     <span
-                      className={`text-[10px] font-extrabold tracking-wider px-2 py-0.5 rounded-md transition-colors ${
+                      className={`text-[10px] font-extrabold tracking-wider px-2 py-0.5 rounded-md transition-colors whitespace-nowrap ${
                         isSelected
                           ? 'bg-[#f7e2ab] text-black'
                           : 'bg-black/35 text-emerald-100/80 group-hover:text-white'
@@ -680,20 +660,20 @@ export function HomeScreen() {
             </div>
 
             {/* Seçili Kartın 3D Parallax İnceleme Sahnesi & Detay Kutusu */}
-            <div className="rounded-2xl bg-gradient-to-r from-black/50 via-[#0e2e23]/75 to-black/45 border border-[#e8c468]/40 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-5 shadow-[inset_0_1px_0_rgba(250,225,156,0.12)]">
+            <div className="rounded-2xl bg-gradient-to-r from-black/45 via-[#0e2e23]/75 to-black/40 border border-[#e8c468]/35 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-5 shadow-[inset_0_1px_0_rgba(250,225,156,0.1)]">
               <div className="flex flex-col items-center gap-1.5 shrink-0">
                 <Tilt
-                  tiltMaxAngleX={18}
-                  tiltMaxAngleY={18}
+                  tiltMaxAngleX={16}
+                  tiltMaxAngleY={16}
                   glareEnable
-                  glareMaxOpacity={0.35}
+                  glareMaxOpacity={0.32}
                   glareColor="#fae19c"
                   glarePosition="all"
                   glareBorderRadius="10px"
                   perspective={900}
-                  scale={1.06}
+                  scale={1.05}
                   transitionSpeed={350}
-                  className="cursor-pointer rounded-xl p-1 bg-radial from-[#fae19c]/15 to-transparent"
+                  className="cursor-pointer rounded-xl p-1"
                 >
                   <div
                     onClick={() => handleSelectShowcaseCard(selectedCardIdx)}
@@ -713,14 +693,14 @@ export function HomeScreen() {
                     />
                   </div>
                 </Tilt>
-                <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#f7e2ab]/75">
+                <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#f7e2ab]/70">
                   {lang === 'tr' ? 'Çevirmek için tıkla' : 'Click to flip'}
                 </span>
               </div>
 
               <div className="flex-1 flex flex-col gap-1.5 text-center sm:text-left">
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                  <span className="px-2.5 py-0.5 rounded-md bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black text-[11px] font-black uppercase tracking-wider">
+                  <span className="px-2.5 py-0.5 rounded-md bg-[#fae19c]/20 border border-[#fae19c]/50 text-[#fae19c] text-[11px] font-black uppercase tracking-wider">
                     {lang === 'tr'
                       ? activeShowcase.pointsTr
                       : activeShowcase.pointsEn}
@@ -738,23 +718,23 @@ export function HomeScreen() {
                     : activeShowcase.titleEn}
                 </h3>
 
-                <p className="text-xs sm:text-sm text-emerald-100/90 leading-relaxed font-medium">
+                <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed font-medium">
                   {lang === 'tr'
                     ? activeShowcase.descTr
                     : activeShowcase.descEn}
                 </p>
 
                 {/* Canlı Kart Sırtı Önizleme Seçicisi */}
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-2 mt-1 border-t border-white/10">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-200/70">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-2.5 mt-1 border-t border-white/10">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-200/65 mr-1">
                     {lang === 'tr' ? 'Kart Sırtı:' : 'Card Back:'}
                   </span>
                   {(
                     [
-                      { id: 'classic_red', color: '#9e1c24', label: 'Red' },
-                      { id: 'classic_blue', color: '#1b3a73', label: 'Navy' },
-                      { id: 'royal_compass', color: '#182442', label: 'Gold' },
-                      { id: 'emerald_botanical', color: '#0f4734', label: 'Emerald' },
+                      { id: 'classic_red', color: '#b91c1c', label: lang === 'tr' ? 'Kırmızı' : 'Red' },
+                      { id: 'classic_blue', color: '#1e3a8a', label: lang === 'tr' ? 'Lacivert' : 'Navy' },
+                      { id: 'royal_compass', color: '#d4a843', label: lang === 'tr' ? 'Altın' : 'Gold' },
+                      { id: 'emerald_botanical', color: '#14532d', label: lang === 'tr' ? 'Zümrüt' : 'Emerald' },
                     ] as Array<{ id: CardBackSkin; color: string; label: string }>
                   ).map((skin) => (
                     <button
@@ -764,14 +744,14 @@ export function HomeScreen() {
                         SoundManager.playCardFlip();
                         setCardBack(skin.id);
                       }}
-                      className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
+                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer ${
                         cardBack === skin.id
-                          ? 'border-[#fae19c] bg-[#fae19c]/15 text-[#fae19c]'
-                          : 'border-white/15 bg-black/30 text-white/65 hover:text-white'
+                          ? 'border-[#fae19c]/80 bg-[#fae19c]/15 text-[#fae19c]'
+                          : 'border-white/12 bg-black/30 text-white/65 hover:text-white hover:border-white/25'
                       }`}
                     >
                       <span
-                        className="w-2.5 h-2.5 rounded-full border border-white/40"
+                        className="w-2.5 h-3.5 rounded-[2px] border border-white/55 shrink-0"
                         style={{ backgroundColor: skin.color }}
                       />
                       <span>{skin.label}</span>
@@ -781,63 +761,99 @@ export function HomeScreen() {
               </div>
             </div>
 
-            {/* Alt Oyuncu İstatistik Rozetleri */}
-            <div className="grid grid-cols-3 gap-2.5 pt-1">
-              <div className="rounded-2xl bg-black/30 border border-white/10 px-3 py-2.5 flex flex-col items-center text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200/75">
-                  {lang === 'tr' ? 'OYNANAN EL' : 'HANDS PLAYED'}
+            {/* Alt Oyuncu İstatistik Şeridi (Sade & Kompakt) */}
+            <div className="grid grid-cols-3 gap-2.5">
+              <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200/70">
+                  {lang === 'tr' ? 'EL' : 'HANDS'}
                 </span>
-                <span className="text-lg font-black text-white font-['JetBrains_Mono'] mt-0.5">
+                <span className="text-base font-black text-white font-['JetBrains_Mono']">
                   {stats.gamesPlayed}
                 </span>
               </div>
 
-              <div className="rounded-2xl bg-black/30 border border-white/10 px-3 py-2.5 flex flex-col items-center text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200/75">
-                  {lang === 'tr' ? 'GALİBİYET' : 'VICTORIES'}
+              <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200/70">
+                  {lang === 'tr' ? 'GALİBİYET' : 'WINS'}
                 </span>
-                <span className="text-lg font-black text-[#f7e2ab] font-['JetBrains_Mono'] mt-0.5">
+                <span className="text-base font-black text-[#f7e2ab] font-['JetBrains_Mono']">
                   {stats.wins}
                 </span>
               </div>
 
-              <div className="rounded-2xl bg-black/30 border border-white/10 px-3 py-2.5 flex flex-col items-center text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200/75">
-                  {lang === 'tr' ? 'EN DÜŞÜK SKOR' : 'BEST LOW SCORE'}
+              <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200/70">
+                  {lang === 'tr' ? 'EN İYİ' : 'BEST'}
                 </span>
-                <span className="text-lg font-black text-emerald-300 font-['JetBrains_Mono'] mt-0.5">
+                <span className="text-base font-black text-emerald-300 font-['JetBrains_Mono']">
                   {stats.bestScore !== null ? `${stats.bestScore} pt` : '—'}
                 </span>
               </div>
             </div>
           </motion.div>
 
-          {/* SAĞ PANEL (5 Sütun): Oyuncu Girişi, Bot Zorluğu ve Masa Kurma Aksiyonları */}
+          {/* SAĞ PANEL (5 Sütun): Dengeli Oyun Lobisi (Boşluksuz, Tek Net Altın CTA) */}
           <motion.div
-            className="lg:col-span-5 luxury-panel rounded-[28px] p-5 sm:p-7 flex flex-col justify-between gap-4"
+            className="lg:col-span-5 luxury-panel rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4"
             initial={{ opacity: 0, x: 14 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.05, duration: 0.35, ease: 'easeOut' }}
           >
             <div className="flex flex-col gap-4 w-full">
+              {/* Panel Başlığı + Oyun Modu Sekmeleri */}
               <div className="border-b border-white/10 pb-3">
                 <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.15em] text-[#f7e2ab]">
                   {lang === 'tr' ? 'MASAYA OTUR' : 'JOIN THE TABLE'}
                 </h2>
-                <p className="text-xs text-emerald-100/75 font-medium mt-0.5">
+                <p className="text-xs text-emerald-100/70 font-medium mt-0.5">
                   {lang === 'tr'
-                    ? 'Arkadaşlarınla özel oda kur veya yapay zekaya karşı hemen başla'
-                    : 'Create a private room with friends or start immediately against AI'}
+                    ? 'Botlara karşı hemen oyna veya arkadaşlarınla özel masa aç'
+                    : 'Play solo against AI or host a private table with friends'}
                 </p>
+              </div>
+
+              {/* Mod Seçici: Solo vs Arkadaşlarla */}
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/40 border border-white/15">
+                <button
+                  type="button"
+                  onClick={() => setLobbyTab('bots')}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-extrabold tracking-wide transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                    lobbyTab === 'bots'
+                      ? 'bg-emerald-500/25 border border-emerald-400/50 text-white shadow-inner'
+                      : 'text-emerald-100/65 hover:text-white border border-transparent'
+                  }`}
+                >
+                  <svg className="w-3.5 h-3.5 text-[#f7e2ab]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                  </svg>
+                  <span>{lang === 'tr' ? 'Botlarla Oyna' : 'Play vs Bots'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLobbyTab('friends')}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-extrabold tracking-wide transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                    lobbyTab === 'friends'
+                      ? 'bg-emerald-500/25 border border-emerald-400/50 text-white shadow-inner'
+                      : 'text-emerald-100/65 hover:text-white border border-transparent'
+                  }`}
+                >
+                  <svg className="w-3.5 h-3.5 text-[#f7e2ab]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                  <span>{lang === 'tr' ? 'Arkadaşlarla' : 'With Friends'}</span>
+                </button>
               </div>
 
               {/* Oyuncu İsmi Girişi */}
               <div className="flex flex-col gap-1.5 w-full">
                 <div className="flex items-center justify-between px-1">
-                  <label className="text-[#f7e2ab] text-xs font-extrabold uppercase tracking-[0.15em]">
+                  <label className="text-[#f7e2ab] text-[11px] font-extrabold uppercase tracking-[0.15em]">
                     {t.hs_player_name}
                   </label>
-                  <span className="text-xs text-emerald-200/70 font-bold tracking-widest">
+                  <span className="text-[11px] text-emerald-200/60 font-bold tracking-widest">
                     ♠ ♥ ♦ ♣
                   </span>
                 </div>
@@ -848,104 +864,127 @@ export function HomeScreen() {
                   onChange={(e) => setNickname(e.target.value)}
                   placeholder={t.hs_placeholder}
                   maxLength={16}
-                  className="w-full h-12 bg-black/40 border border-white/20 rounded-2xl px-4
+                  className="w-full h-11 bg-black/40 border border-white/20 rounded-xl px-4
                              text-white placeholder-white/35 text-center focus:outline-none focus:border-[#f7e2ab]
-                             focus:ring-2 focus:ring-[#f7e2ab]/25 transition-all text-base font-extrabold tracking-wide"
+                             focus:ring-2 focus:ring-[#f7e2ab]/25 transition-all text-sm font-extrabold tracking-wide"
                 />
               </div>
 
-              {/* Bot Zorluk Seçici */}
-              <div className="flex flex-col gap-1.5 w-full">
-                <div className="flex items-center justify-between px-1">
-                  <span className="text-emerald-100/85 text-xs font-extrabold uppercase tracking-[0.14em]">
-                    {lang === 'tr' ? 'BOT ZORLUK SEVİYESİ' : 'BOT AI DIFFICULTY'}
-                  </span>
-                  <span
-                    className={`text-xs font-bold ${
-                      botDifficulty === 'ultra' ? 'text-rose-300' : 'text-[#f7e2ab]'
-                    }`}
-                  >
-                    {botDifficulty === 'casual'
-                      ? lang === 'tr'
-                        ? 'Rahat Tempo'
-                        : 'Casual Pace'
-                      : botDifficulty === 'tactical'
-                        ? lang === 'tr'
-                          ? 'Dengeli Strateji'
-                          : 'Balanced Strategy'
-                        : botDifficulty === 'grandmaster'
-                          ? lang === 'tr'
-                            ? 'Kusursuz Hafıza'
-                            : 'Master Memory'
-                          : lang === 'tr'
-                            ? 'Hilesiz Turnuva Zekası'
-                            : 'Fair Pro Card-Counting'}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-black/40 border border-white/15">
-                  {(
-                    [
-                      {
-                        id: 'casual',
-                        suit: '♣',
-                        tr: 'Rahat',
-                        en: 'Casual',
-                      },
-                      {
-                        id: 'tactical',
-                        suit: '♦',
-                        tr: 'Stratejik',
-                        en: 'Tactical',
-                      },
-                      {
-                        id: 'grandmaster',
-                        suit: '♠',
-                        tr: 'Usta',
-                        en: 'Master',
-                      },
-                      {
-                        id: 'ultra',
-                        suit: '♥',
-                        tr: 'Ultra',
-                        en: 'Ultra',
-                      },
-                    ] as const
-                  ).map((lv) => (
-                    <button
-                      key={lv.id}
-                      type="button"
-                      onClick={() => setBotDifficulty(lv.id)}
-                      className={`py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1 transition-all cursor-pointer ${
-                        botDifficulty === lv.id
-                          ? lv.id === 'ultra'
-                            ? 'bg-gradient-to-b from-[#fda4af] via-[#e11d48] to-[#9f1239] text-white shadow-[0_0_14px_rgba(225,29,72,0.5)]'
-                            : 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-[#1c1302]'
-                          : lv.id === 'ultra'
-                            ? 'text-rose-300/90 hover:text-rose-200'
-                            : 'text-emerald-100/80 hover:text-white'
-                      }`}
-                    >
-                      <span className="text-[11px]">{lv.suit}</span>
-                      <span>{lang === 'tr' ? lv.tr : lv.en}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Aksiyon Butonları */}
-            <div className="relative z-10 w-full pt-2">
+              {/* Sekmeye Göre İçerik: Bot Ayarları veya Oda Kur / Katıl */}
               <AnimatePresence mode="wait">
-                {mode === 'idle' ? (
+                {lobbyTab === 'bots' ? (
                   <motion.div
-                    key="idle"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: 10 }}
+                    key="bots-tab"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.15 }}
-                    className="flex flex-col items-center gap-2.5 w-full"
+                    className="flex flex-col gap-3 w-full"
                   >
+                    {/* Bot Zorluk Seçici */}
+                    <div className="flex flex-col gap-1.5 w-full">
+                      <div className="flex items-center justify-between px-1">
+                        <span className="text-emerald-100/80 text-[11px] font-extrabold uppercase tracking-[0.14em]">
+                          {lang === 'tr' ? 'BOT ZORLUĞU' : 'AI DIFFICULTY'}
+                        </span>
+                        <span
+                          className={`text-[11px] font-bold ${
+                            botDifficulty === 'ultra' ? 'text-rose-300' : 'text-[#f7e2ab]'
+                          }`}
+                        >
+                          {botDifficulty === 'casual'
+                            ? lang === 'tr'
+                              ? 'Rahat Tempo'
+                              : 'Casual Pace'
+                            : botDifficulty === 'tactical'
+                              ? lang === 'tr'
+                                ? 'Dengeli Strateji'
+                                : 'Balanced Strategy'
+                              : botDifficulty === 'grandmaster'
+                                ? lang === 'tr'
+                                  ? 'Kusursuz Hafıza'
+                                  : 'Master Memory'
+                                : lang === 'tr'
+                                  ? 'Hilesiz Turnuva Zekası'
+                                  : 'Fair Pro Card-Counting'}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/40 border border-white/15">
+                        {(
+                          [
+                            { id: 'casual', suit: '♣', tr: 'Rahat', en: 'Casual' },
+                            { id: 'tactical', suit: '♦', tr: 'Stratejik', en: 'Tactical' },
+                            { id: 'grandmaster', suit: '♠', tr: 'Usta', en: 'Master' },
+                            { id: 'ultra', suit: '♥', tr: 'Ultra', en: 'Ultra' },
+                          ] as const
+                        ).map((lv) => (
+                          <button
+                            key={lv.id}
+                            type="button"
+                            onClick={() => setBotDifficulty(lv.id)}
+                            className={`py-2 px-1 rounded-lg text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                              botDifficulty === lv.id
+                                ? lv.id === 'ultra'
+                                  ? 'bg-gradient-to-b from-[#fda4af] via-[#e11d48] to-[#9f1239] text-white shadow-[0_0_12px_rgba(225,29,72,0.45)]'
+                                  : 'bg-[#fae19c]/25 border border-[#fae19c]/65 text-[#fae19c]'
+                                : lv.id === 'ultra'
+                                  ? 'text-rose-300/85 hover:text-rose-200 border border-transparent'
+                                  : 'text-emerald-100/75 hover:text-white border border-transparent'
+                            }`}
+                          >
+                            <span className="text-[10px]">{lv.suit}</span>
+                            <span>{lang === 'tr' ? lv.tr : lv.en}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Seçili Botun Kısa Oyun Stili Kartı (Boşluğu anlamlı doldurur) */}
+                    <div className="rounded-xl bg-black/30 border border-white/10 px-3.5 py-2.5 text-xs text-emerald-100/80 leading-relaxed">
+                      {botDifficulty === 'casual'
+                        ? lang === 'tr'
+                          ? 'Yeni başlayanlar için ideal. Botlar bazen kartlarını unutur ve rahat tempoda oynar.'
+                          : 'Great for learning the ropes. Bots occasionally forget cards and play at a relaxed pace.'
+                        : botDifficulty === 'tactical'
+                          ? lang === 'tr'
+                            ? 'Dengeli hafıza ve akıllı takas kararları. Keyifli, adil bir standart masa deneyimi.'
+                            : 'Balanced memory and smart swap choices. A fun, fair standard tabletop match.'
+                          : botDifficulty === 'grandmaster'
+                            ? lang === 'tr'
+                              ? 'Keskin hafıza ve hızlı yapıştırma refleksi. Hata affetmeyen güçlü rakipler.'
+                              : 'Sharp memory and quick sticking reflexes. Tough opponents who rarely miss a match.'
+                            : lang === 'tr'
+                              ? 'Sıfır hile, gerçek kart sayımı ve agresif Cambio zamanlaması. Turnuva seviyesi.'
+                              : 'Zero-cheat card counting, public table tracking, and razor-sharp Cambio timing.'}
+                    </div>
+
+                    {/* TEK ANA PARLAK ALTIN CTA */}
+                    <button
+                      type="button"
+                      onClick={handlePlayWithBots}
+                      className="w-full py-3.5 rounded-2xl btn-gold-3d font-black text-xs sm:text-sm uppercase tracking-[0.14em] cursor-pointer flex items-center justify-center gap-2 mt-1"
+                    >
+                      <svg
+                        className="w-4 h-4 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                      >
+                        <polygon points="6 4 20 12 6 20 6 4" />
+                      </svg>
+                      <span>{lang === 'tr' ? 'HEMEN OYNA (BOTLARA KARŞI)' : 'PLAY NOW VS BOTS'}</span>
+                    </button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="friends-tab"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.15 }}
+                    className="flex flex-col gap-3 w-full"
+                  >
+                    {/* TEK ANA PARLAK ALTIN CTA: ODA KUR */}
                     <button
                       type="button"
                       disabled={!canProceed || loading}
@@ -967,143 +1006,33 @@ export function HomeScreen() {
                       <span>{loading ? t.hs_creating : t.hs_create_room}</span>
                     </button>
 
-                    <div className="grid grid-cols-2 gap-2.5 w-full">
-                      <button
-                        type="button"
-                        disabled={!canProceed}
-                        onClick={() => setMode('join')}
-                        className="py-3.5 rounded-2xl btn-emerald-3d font-bold text-xs tracking-wider uppercase disabled:opacity-40 disabled:pointer-events-none cursor-pointer flex items-center justify-center gap-1.5"
-                      >
-                        <svg
-                          className="w-3.5 h-3.5 text-[#f7e2ab] shrink-0"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-                          <polyline points="10 17 15 12 10 7" />
-                          <line x1="15" y1="12" x2="3" y2="12" />
-                        </svg>
-                        <span>{t.hs_join_room}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handlePlayWithBots}
-                        className="py-3.5 rounded-2xl btn-emerald-3d font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <svg
-                          className="w-3.5 h-3.5 text-[#f7e2ab] shrink-0"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <polygon points="5 3 19 12 5 21 5 3" />
-                        </svg>
-                        <span>{t.hs_with_bots}</span>
-                      </button>
+                    {/* Ayırıcı */}
+                    <div className="flex items-center gap-2.5 my-0.5">
+                      <span className="h-[1px] flex-1 bg-white/10" />
+                      <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-200/55">
+                        {lang === 'tr' ? 'VEYA ODA KODUYLA KATIL' : 'OR JOIN WITH CODE'}
+                      </span>
+                      <span className="h-[1px] flex-1 bg-white/10" />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 w-full mt-0.5">
-                      <button
-                        type="button"
-                        onClick={() => setShowTutorial(true)}
-                        className="relative py-2.5 px-2 rounded-2xl bg-[#fae19c]/15 hover:bg-[#fae19c]/25 border border-[#f3d47c]/55 text-[#fae19c] font-extrabold text-xs tracking-wide transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                      >
-                        <svg
-                          className="w-3.5 h-3.5 shrink-0"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <circle cx="12" cy="12" r="10" />
-                          <polygon points="10 8 16 12 10 16 10 8" />
-                        </svg>
-                        <span>{lang === 'tr' ? '1 Dk Öğren' : '1m Learn'}</span>
-                        {!tutorialCompleted && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-emerald-400 text-black text-[8px] font-black uppercase">
-                            {lang === 'tr' ? 'YENİ' : 'NEW'}
-                          </span>
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setShowRules(true)}
-                        className="py-2.5 px-2 rounded-2xl bg-white/[0.07] hover:bg-white/[0.13] border border-white/15 text-white font-bold text-xs tracking-wide transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-                      >
-                        <svg
-                          className="w-3.5 h-3.5 text-[#f7e2ab] shrink-0"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.1"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                        </svg>
-                        <span>
-                          {lang === 'tr' ? 'Kurallar' : 'Rules'}
-                        </span>
-                      </button>
-                    </div>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="join"
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -10 }}
-                    transition={{ duration: 0.15 }}
-                    className="flex flex-col items-center gap-3.5 w-full"
-                  >
-                    <div className="flex flex-col items-center gap-1.5 w-full mx-auto">
-                      <label className="text-white/75 text-xs font-bold uppercase tracking-[0.15em] text-center w-full">
-                        {t.hs_join_code}
-                      </label>
+                    {/* Oda Kodu + Katıl Satırı */}
+                    <div className="flex gap-2 w-full">
                       <input
                         type="text"
                         value={joinCode}
-                        onChange={(e) =>
-                          setJoinCode(e.target.value.toUpperCase())
-                        }
+                        onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                         placeholder="XXXX"
                         maxLength={4}
-                        className="w-full bg-black/40 border border-white/20 rounded-2xl px-5 py-3
-                                   text-[#f7e2ab] placeholder-white/20 text-center tracking-[0.5em]
-                                   text-2xl font-black focus:outline-none focus:border-[#f7e2ab]
+                        className="w-32 bg-black/40 border border-white/20 rounded-xl px-3 py-2.5
+                                   text-[#f7e2ab] placeholder-white/25 text-center tracking-[0.35em]
+                                   text-lg font-black focus:outline-none focus:border-[#f7e2ab]
                                    focus:ring-2 focus:ring-[#f7e2ab]/20 transition-all uppercase font-['JetBrains_Mono']"
                       />
-                    </div>
-
-                    <div className="flex gap-2.5 justify-center w-full">
                       <button
                         type="button"
-                        onClick={() => {
-                          setMode('idle');
-                          setJoinCode('');
-                        }}
-                        className="py-3.5 px-6 rounded-2xl btn-emerald-3d text-xs font-bold tracking-wide cursor-pointer"
-                      >
-                        {t.hs_cancel}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={
-                          !canProceed || joinCode.length < 4 || loading
-                        }
+                        disabled={!canProceed || joinCode.length < 4 || loading}
                         onClick={handleJoinRoom}
-                        className="flex-1 py-3.5 rounded-2xl btn-gold-3d font-black text-xs uppercase tracking-wider disabled:opacity-45 cursor-pointer"
+                        className="flex-1 py-2.5 px-4 rounded-xl btn-emerald-3d font-extrabold text-xs uppercase tracking-wider disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
                       >
                         {loading ? t.hs_joining : t.hs_sit_table}
                       </button>
@@ -1113,28 +1042,78 @@ export function HomeScreen() {
               </AnimatePresence>
             </div>
 
-            {/* Hata Mesajı */}
-            <AnimatePresence>
-              {error && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="w-full"
+            {/* Alt Yardımcı Bar: 1 Dk Öğren & Kurallar (Tekil, tekrarsız) */}
+            <div className="flex flex-col gap-2.5 w-full pt-3 border-t border-white/10">
+              <div className="grid grid-cols-2 gap-2.5 w-full">
+                <button
+                  type="button"
+                  onClick={() => setShowTutorial(true)}
+                  className="py-2.5 px-3 rounded-xl bg-[#fae19c]/12 hover:bg-[#fae19c]/20 border border-[#f3d47c]/40 text-[#fae19c] font-bold text-xs tracking-wide transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                  <div className="text-red-200 text-xs bg-red-500/20 border border-red-400/40 rounded-xl py-2.5 px-4 font-bold text-center">
-                    {error.includes('fetch') || error.includes('Failed')
-                      ? langStore.lang === 'tr'
-                        ? 'Oda bağlantısı kurulamadı. Lütfen ağınızı kontrol edin veya "Botlarla" seçeneğini seçin.'
-                        : 'Could not connect to room. Please check network or play with Bots.'
-                      : error}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  <svg
+                    className="w-3.5 h-3.5 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <polygon points="10 8 16 12 10 16 10 8" />
+                  </svg>
+                  <span>{lang === 'tr' ? '1 Dk Pratik' : '1m Tutorial'}</span>
+                  {!tutorialCompleted && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-emerald-400 text-black text-[8px] font-black uppercase">
+                      {lang === 'tr' ? 'YENİ' : 'NEW'}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowRules(true)}
+                  className="py-2.5 px-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-white/90 font-bold text-xs tracking-wide transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <svg
+                    className="w-3.5 h-3.5 text-[#f7e2ab] shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                  </svg>
+                  <span>{lang === 'tr' ? 'Kurallar' : 'Rules'}</span>
+                </button>
+              </div>
+
+              {/* Hata Mesajı */}
+              <AnimatePresence>
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="w-full"
+                  >
+                    <div className="text-red-200 text-xs bg-red-500/20 border border-red-400/40 rounded-xl py-2 px-3 font-bold text-center">
+                      {error.includes('fetch') || error.includes('Failed')
+                        ? langStore.lang === 'tr'
+                          ? 'Oda bağlantısı kurulamadı. Ağınızı kontrol edin veya Botlarla oynayın.'
+                          : 'Could not connect to room. Check network or play vs Bots.'
+                        : error}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </motion.div>
         </div>
-      </div>
+      </main>
 
       {/* Rules Modal */}
       <AnimatePresence>
@@ -1178,50 +1157,40 @@ export function HomeScreen() {
         onStartPracticeMatch={handlePlayWithBots}
       />
 
-      {/* SEO İç Linkler (Tarayıcılar ve Googlebot için Kurallar & Alternatif Oyun Rehberleri) + Sürüm */}
-      <footer className="relative z-20 mt-4 flex flex-wrap items-center justify-center gap-3 text-[11px] text-emerald-100/55">
-        <Link to="/rules" className="hover:text-[#fae19c] transition-colors underline underline-offset-4">
+      {/* SEO İç Linkler + Sürüm (Çerçeve içinde sade tek satır) */}
+      <footer className="relative z-10 w-full max-w-[78rem] pt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-emerald-100/50">
+        <Link to="/rules" className="hover:text-[#fae19c] transition-colors">
           Rules (EN)
         </Link>
         <span>·</span>
-        <Link to="/nasil-oynanir" className="hover:text-[#fae19c] transition-colors underline underline-offset-4">
+        <Link to="/nasil-oynanir" className="hover:text-[#fae19c] transition-colors">
           Kurallar (TR)
         </Link>
         <span>·</span>
-        <Link to="/play-cabo-online" className="hover:text-[#fae19c] transition-colors underline underline-offset-4">
+        <Link to="/play-cabo-online" className="hover:text-[#fae19c] transition-colors">
           Cabo Online
         </Link>
         <span>·</span>
-        <Link to="/play-dutch-online" className="hover:text-[#fae19c] transition-colors underline underline-offset-4">
+        <Link to="/play-dutch-online" className="hover:text-[#fae19c] transition-colors">
           Dutch / Tamalou
         </Link>
         <span>·</span>
-        <Link to="/play-golf-card-game" className="hover:text-[#fae19c] transition-colors underline underline-offset-4">
+        <Link to="/play-golf-card-game" className="hover:text-[#fae19c] transition-colors">
           4-Card Golf
         </Link>
         <span>·</span>
         <Link
           to={lang === 'tr' ? '/puan-hesaplama' : '/score-calculator'}
-          className="hover:text-[#fae19c] transition-colors underline underline-offset-4"
+          className="hover:text-[#fae19c] transition-colors"
         >
           {lang === 'tr' ? 'Puan Hesaplama' : 'Score Tracker'}
         </Link>
         <span>·</span>
-        <a
-          href="https://buymeacoffee.com/atakantrpct"
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => track('support_clicked', { location: 'home_footer' })}
-          className="text-[#fae19c]/85 hover:text-[#fae19c] transition-colors underline underline-offset-4 font-bold"
-        >
-          {lang === 'tr' ? 'Kahve Ismarla' : 'Buy Me a Coffee'}
-        </a>
-        <span>·</span>
-        <Link to="/privacy" className="hover:text-[#fae19c] transition-colors underline underline-offset-4">
+        <Link to="/privacy" className="hover:text-[#fae19c] transition-colors">
           {lang === 'tr' ? 'Gizlilik' : 'Privacy'}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/40 select-none">v33</span>
+        <span className="font-mono text-white/35">v35</span>
       </footer>
     </div>
   );

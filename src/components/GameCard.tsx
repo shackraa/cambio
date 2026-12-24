@@ -22,6 +22,7 @@ export interface CardProps
   style?: React.CSSProperties;
   overrideBackSkin?: CardBackSkin;
   overrideFrontStyle?: CardFrontStyle;
+  hidePointBadge?: boolean;
 }
 
 const SUIT_SYMBOL: Record<string, string> = {
@@ -165,6 +166,7 @@ export const GameCard = memo(function GameCard({
   style,
   overrideBackSkin,
   overrideFrontStyle,
+  hidePointBadge = false,
   ...motionProps
 }: CardProps) {
   const cardBack = useCustomizationStore((s) => s.cardBack);
@@ -364,7 +366,12 @@ export const GameCard = memo(function GameCard({
               overflow: 'hidden',
             }}
           >
-            <CardFrontContent card={card} isRed={isRed} sizes={sizes} />
+            <CardFrontContent
+              card={card}
+              isRed={isRed}
+              sizes={sizes}
+              hidePointBadge={hidePointBadge}
+            />
           </div>
         </motion.div>
       </div>
@@ -376,10 +383,12 @@ function CardFrontContent({
   card,
   isRed,
   sizes,
+  hidePointBadge = false,
 }: {
   card: CardType;
   isRed: boolean;
   sizes: { text: string; corner: string };
+  hidePointBadge?: boolean;
 }) {
   const suitColor = isRed ? 'text-[#d91b24]' : 'text-[#111827]';
   const isRedKing = card.rank === 'K' && isRed;
@@ -400,9 +409,11 @@ function CardFrontContent({
           JOKER
         </span>
         {/* Sol Alt Mini Puan Etiketi */}
-        <div className="absolute bottom-1 left-1 px-1 py-[1px] rounded-[3px] bg-emerald-600/15 border border-emerald-600/30 text-[6.5px] sm:text-[7.5px] font-black text-emerald-900 leading-none">
-          0 pt
-        </div>
+        {!hidePointBadge && (
+          <div className="absolute bottom-1 left-1 px-1 py-[1px] rounded-[3px] bg-emerald-600/15 border border-emerald-600/30 text-[6.5px] sm:text-[7.5px] font-black text-emerald-900 leading-none">
+            0 pt
+          </div>
+        )}
         <div className="absolute bottom-1 right-1.5 rotate-180 leading-none flex flex-col items-center text-[#d91b24]">
           <span className={`font-extrabold tracking-tighter ${sizes.corner}`}>★</span>
         </div>
@@ -430,15 +441,17 @@ function CardFrontContent({
       </div>
 
       {/* Sol Alt Köşe: Küçük ve Zarif Puan Hatırlatıcı Etiketi (-1 pt, 10 pt vb.) */}
-      <div
-        className={`absolute bottom-1 left-1 px-1 py-[1px] rounded-[3px] text-[6.5px] sm:text-[7.5px] font-extrabold leading-none ${
-          isRedKing
-            ? 'bg-amber-500/25 border border-amber-600/45 text-amber-950 font-black'
-            : 'bg-slate-900/[0.06] text-slate-600/90'
-        }`}
-      >
-        {card.value} pt
-      </div>
+      {!hidePointBadge && (
+        <div
+          className={`absolute bottom-1 left-1 px-1 py-[1px] rounded-[3px] text-[6.5px] sm:text-[7.5px] font-extrabold leading-none ${
+            isRedKing
+              ? 'bg-amber-500/25 border border-amber-600/45 text-amber-950 font-black'
+              : 'bg-slate-900/[0.06] text-slate-600/90'
+          }`}
+        >
+          {card.value} pt
+        </div>
+      )}
 
       {/* Sağ Alt Ters Klasik İskambil Köşe İndeksi */}
       <div
