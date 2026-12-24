@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Tilt from 'react-parallax-tilt';
 import { useRoom } from '../hooks/useRoom';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { RulesPanel } from '../components/RulesPanel';
 import { InteractiveTutorialModal } from '../components/InteractiveTutorialModal';
 import { GameCard } from '../components/GameCard';
 import { useLangStore } from '../store/useLangStore';
+import { useCustomizationStore, type CardBackSkin } from '../store/useCustomizationStore';
 import { translations } from '../i18n/translations';
 import { getPlayerStats } from '../utils/playerStats';
 import { SoundManager } from '../utils/SoundManager';
@@ -357,6 +359,8 @@ export function HomeScreen() {
   const [selectedCardIdx, setSelectedCardIdx] = useState<number>(0);
   const [flippedCardIds, setFlippedCardIds] = useState<Record<string, boolean>>({});
   const [stats] = useState(() => getPlayerStats());
+  const cardBack = useCustomizationStore((s) => s.cardBack);
+  const setCardBack = useCustomizationStore((s) => s.setCardBack);
 
   const { loading, error, createRoom, joinRoom } = useRoom();
   const navigate = useNavigate();
@@ -515,29 +519,46 @@ export function HomeScreen() {
 
       {/* ─── ANA 4K WIDESCREEN İÇERİK KAPSAYICISI ─── */}
       <div className="relative z-10 w-full max-w-[78rem] flex flex-col items-center gap-5 sm:gap-6">
-        {/* Üst Başlık */}
+        {/* Üst Başlık: Monte-Carlo Altın Amblem + Değer Rozetleri */}
         <motion.div
-          className="flex flex-col items-center text-center gap-1.5"
+          className="flex flex-col items-center text-center gap-2"
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
         >
-          <div className="flex items-center gap-3">
-            <span className="text-[#e8c468] text-sm tracking-[0.25em] font-black">
+          <div className="flex items-center gap-3.5">
+            <span className="h-[1px] w-8 sm:w-14 bg-gradient-to-r from-transparent to-[#e8c468]/70" />
+            <span className="text-[#e8c468] text-xs sm:text-sm tracking-[0.25em] font-black">
               ♠ ♥
             </span>
-            <h1 className="text-4xl sm:text-6xl font-black tracking-[0.2em] text-[#fdf6e3] leading-none">
+            <h1 className="text-4xl sm:text-6xl font-black tracking-[0.22em] font-['Cinzel'] gold-shimmer-text leading-none">
               CAMBIO
             </h1>
-            <span className="text-[#e8c468] text-sm tracking-[0.25em] font-black">
+            <span className="text-[#e8c468] text-xs sm:text-sm tracking-[0.25em] font-black">
               ♦ ♣
             </span>
+            <span className="h-[1px] w-8 sm:w-14 bg-gradient-to-l from-transparent to-[#e8c468]/70" />
           </div>
-          <p className="text-emerald-100/85 text-xs sm:text-sm tracking-[0.24em] uppercase font-bold">
+
+          <p className="text-emerald-100/85 text-xs sm:text-sm tracking-[0.26em] uppercase font-bold">
             {lang === 'tr'
               ? 'HAFIZA & STRATEJİ İSKAMBİL OYUNU'
               : 'MEMORY & STRATEGY PLAYING CARD GAME'}
           </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+            {(lang === 'tr'
+              ? ['ÜCRETSİZ · ÜYELİKSİZ', '2–4 KİŞİ ÇEVRİMİÇİ', 'HİLESİZ ULTRA BOT']
+              : ['FREE · NO SIGNUP', '2–4 PLAYERS ONLINE', 'FAIR PRO AI']
+            ).map((pill) => (
+              <span
+                key={pill}
+                className="px-2.5 py-0.5 rounded-full bg-black/35 border border-[#e8c468]/25 text-[10px] font-extrabold tracking-[0.14em] text-emerald-100/85"
+              >
+                {pill}
+              </span>
+            ))}
+          </div>
         </motion.div>
 
         {/* İki Sütunlu 4K Masaüstü Düzeni: Sol (Tüm Kartların Dizilimi & Açıklamaları) + Sağ (Oyuna Giriş & Lobi) */}
@@ -576,7 +597,7 @@ export function HomeScreen() {
               </div>
             </div>
 
-            {/* Tüm Kartların Yan Yana Sıralı Dizilimi (8 Kart Kategorisi) */}
+            {/* Tüm Kartların Yan Yana Sıralı Dizilimi (3D Parallax Tilt ile 8 Kart Kategorisi) */}
             <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-2.5 place-items-center py-1">
               {CAMBIO_CARD_LINEUP.map((item, idx) => {
                 const isSelected = selectedCardIdx === idx;
@@ -594,15 +615,24 @@ export function HomeScreen() {
                       isSelected ? '-translate-y-2' : 'hover:-translate-y-1'
                     }`}
                   >
-                    <div
+                    <Tilt
+                      tiltMaxAngleX={12}
+                      tiltMaxAngleY={12}
+                      glareEnable
+                      glareMaxOpacity={0.22}
+                      glareColor="#fae19c"
+                      glareBorderRadius="12px"
+                      perspective={800}
+                      scale={isSelected ? 1.04 : 1.02}
+                      transitionSpeed={350}
                       className={`p-1 rounded-xl transition-all ${
                         isSelected
-                          ? 'ring-2 ring-[#f7e2ab] bg-[#f7e2ab]/15 shadow-[0_8px_24px_rgba(0,0,0,0.45)]'
+                          ? 'ring-2 ring-[#f7e2ab] bg-[#f7e2ab]/15 shadow-[0_10px_26px_rgba(0,0,0,0.5)]'
                           : 'opacity-85 group-hover:opacity-100'
                       }`}
                     >
                       <GameCard card={displayCard} size="sm" />
-                    </div>
+                    </Tilt>
                     <span
                       className={`text-[10px] font-extrabold tracking-wider px-2 py-0.5 rounded-md transition-colors ${
                         isSelected
@@ -617,25 +647,43 @@ export function HomeScreen() {
               })}
             </div>
 
-            {/* Seçili Kartın Detaylı Görev & Puan Açıklama Kutusu (4K Keskin Okunabilirlik) */}
-            <div className="rounded-2xl bg-black/40 border border-[#e8c468]/35 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4">
-              <div
-                onClick={() => handleSelectShowcaseCard(selectedCardIdx)}
-                className="shrink-0 cursor-pointer"
-                title={
-                  lang === 'tr'
-                    ? 'Kartın arka yüzünü görmek için tıkla'
-                    : 'Click to flip card back/front'
-                }
-              >
-                <GameCard
-                  card={{
-                    ...activeShowcase.card,
-                    id: `${activeShowcase.card.id}-detail`,
-                    isRevealed: !flippedCardIds[activeShowcase.id],
-                  }}
-                  size="md"
-                />
+            {/* Seçili Kartın 3D Parallax İnceleme Sahnesi & Detay Kutusu */}
+            <div className="rounded-2xl bg-gradient-to-r from-black/50 via-[#0e2e23]/75 to-black/45 border border-[#e8c468]/40 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-5 shadow-[inset_0_1px_0_rgba(250,225,156,0.12)]">
+              <div className="flex flex-col items-center gap-1.5 shrink-0">
+                <Tilt
+                  tiltMaxAngleX={18}
+                  tiltMaxAngleY={18}
+                  glareEnable
+                  glareMaxOpacity={0.35}
+                  glareColor="#fae19c"
+                  glarePosition="all"
+                  glareBorderRadius="10px"
+                  perspective={900}
+                  scale={1.06}
+                  transitionSpeed={350}
+                  className="cursor-pointer rounded-xl p-1 bg-radial from-[#fae19c]/15 to-transparent"
+                >
+                  <div
+                    onClick={() => handleSelectShowcaseCard(selectedCardIdx)}
+                    title={
+                      lang === 'tr'
+                        ? 'Kartın arka yüzünü görmek için tıkla'
+                        : 'Click to flip card back/front'
+                    }
+                  >
+                    <GameCard
+                      card={{
+                        ...activeShowcase.card,
+                        id: `${activeShowcase.card.id}-detail`,
+                        isRevealed: !flippedCardIds[activeShowcase.id],
+                      }}
+                      size="lg"
+                    />
+                  </div>
+                </Tilt>
+                <span className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#f7e2ab]/75">
+                  {lang === 'tr' ? 'Çevirmek için tıkla' : 'Click to flip'}
+                </span>
               </div>
 
               <div className="flex-1 flex flex-col gap-1.5 text-center sm:text-left">
@@ -663,6 +711,41 @@ export function HomeScreen() {
                     ? activeShowcase.descTr
                     : activeShowcase.descEn}
                 </p>
+
+                {/* Canlı Kart Sırtı Önizleme Seçicisi */}
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-2 mt-1 border-t border-white/10">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-200/70">
+                    {lang === 'tr' ? 'Kart Sırtı:' : 'Card Back:'}
+                  </span>
+                  {(
+                    [
+                      { id: 'classic_red', color: '#9e1c24', label: 'Red' },
+                      { id: 'classic_blue', color: '#1b3a73', label: 'Navy' },
+                      { id: 'royal_compass', color: '#182442', label: 'Gold' },
+                      { id: 'emerald_botanical', color: '#0f4734', label: 'Emerald' },
+                    ] as Array<{ id: CardBackSkin; color: string; label: string }>
+                  ).map((skin) => (
+                    <button
+                      key={skin.id}
+                      type="button"
+                      onClick={() => {
+                        SoundManager.playCardFlip();
+                        setCardBack(skin.id);
+                      }}
+                      className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold border transition-all cursor-pointer ${
+                        cardBack === skin.id
+                          ? 'border-[#fae19c] bg-[#fae19c]/15 text-[#fae19c]'
+                          : 'border-white/15 bg-black/30 text-white/65 hover:text-white'
+                      }`}
+                    >
+                      <span
+                        className="w-2.5 h-2.5 rounded-full border border-white/40"
+                        style={{ backgroundColor: skin.color }}
+                      />
+                      <span>{skin.label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -1092,7 +1175,7 @@ export function HomeScreen() {
           {lang === 'tr' ? 'Puan Hesaplama' : 'Score Tracker'}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/40 select-none">v29</span>
+        <span className="font-mono text-white/40 select-none">v30</span>
       </footer>
     </div>
   );

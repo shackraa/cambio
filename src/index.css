@@ -242,6 +242,22 @@
   will-change: transform;
 }
 
+@keyframes goldTitleShimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gold-shimmer-text {
+  background: linear-gradient(110deg, #f3d47c 0%, #fff8dc 32%, #d4a843 55%, #fae19c 78%, #f3d47c 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldTitleShimmer 6s ease-in-out infinite;
+  filter: drop-shadow(0 4px 18px rgba(212, 168, 67, 0.28));
+}
+
 /* ─── Scrollbar ─── */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: rgba(0,0,0,0.12); }

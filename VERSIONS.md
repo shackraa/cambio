@@ -4,6 +4,7 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
+| `v30-luxury-homescreen-3d-tilt-gold-hero-live-card-backs` | 2026-12-24 16:15:10 | v30: Upgrade HomeScreen with react-parallax-tilt 3D golden glare cards, metallic Cinzel shimmer hero crest, value pills, and live card-back swatch preview |
 | `v29-score-calculator-og-cover-and-legacy-cleanup` | 2026-12-24 16:04:10 | v29: Add free physical-table Score Calculator (/score-calculator & /puan-hesaplama), 1200x630 OG cover image, and clean up unused legacy files/Supabase dep |
 | `v28-random-localized-bots-badges-code-split-and-seo-perf` | 2026-12-24 15:59:21 | v28: Random localized TR/EN bot names with BOT emblem badges, React.lazy + vendor code splitting, non-blocking font preconnect, Netlify cache/security headers, and stale closure/nickname bug fixes |
 | `v27-cambio-caller-wins-ties-no-false-penalty` | 2026-12-01 20:59:26 | v27: Fix Cambio tie scoring so caller wins ties (-10 bonus) and only gets +10 penalty when strictly beaten |
