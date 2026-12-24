@@ -23,6 +23,7 @@ import { CustomizationModal } from '../components/CustomizationModal';
 import { useCustomizationStore } from '../store/useCustomizationStore';
 import { StickFeedbackBanner } from '../components/StickFeedbackBanner';
 import { formatPlayerName } from '../utils/formatPlayerName';
+import { pickRandomBotNames, isBotPlayerRecord } from '../utils/botNames';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
 import { useProportionalViewportScale } from '../hooks/useProportionalViewportScale';
 import { track } from '../utils/analytics';
@@ -233,12 +234,21 @@ export function GameBoard() {
     }
   }, [cambioCaller]);
 
+  const [localBotNames] = useState<string[]>(() => {
+    const savedNick = sessionStorage.getItem('nickname') || (langStore.lang === 'tr' ? 'Sen' : 'You');
+    return pickRandomBotNames(langStore.lang, 3, [savedNick]);
+  });
+
+  const getLocalNick = useCallback(
+    () => sessionStorage.getItem('nickname') || (langStore.lang === 'tr' ? 'Sen' : 'You'),
+    [langStore.lang]
+  );
+
   useEffect(() => {
     if (isOnlineMode) {
       loadGameState();
     } else {
-      const savedNick = sessionStorage.getItem('nickname') || (langStore.lang === 'tr' ? 'Sen' : 'You');
-      initGame(savedNick, ['Ahmet', 'Zeliha', 'Mehmet']);
+      initGame(getLocalNick(), localBotNames);
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -409,7 +419,7 @@ export function GameBoard() {
         }
       }
     }
-  }, [phase, activePower, myTurn, lobbyInfo.seat, powerSelection, handleUsePower, doAction, discardPile, stickCard, giveCardToOpponent, swapCard, isOnlineMode, sendAction]);
+  }, [phase, activePower, myTurn, lobbyInfo.seat, powerSelection, handleUsePower, doAction, discardPile, stickCard, giveCardToOpponent, swapCard, isOnlineMode, sendAction, cambioCaller, langStore.lang]);
 
   const getSwapHighlightsForSeat = (seat: number) =>
     lastSwappedPositions.filter(p => p.seat === seat).map(p => p.pos);
@@ -540,7 +550,12 @@ export function GameBoard() {
                           }`}>
                             {idx + 1}
                           </span>
-                          <span className="font-bold text-sm">{p?.nickname ?? `Oyuncu ${fs.seat}`}</span>
+                          <span className="font-bold text-sm">{formatPlayerName(p?.nickname ?? `Player ${fs.seat}`, langStore.lang)}</span>
+                          {p && isBotPlayerRecord(p) && (
+                            <span className="px-1.5 py-[1px] rounded bg-sky-400/15 border border-sky-300/30 text-[9px] font-black tracking-wider text-sky-200 uppercase">
+                              BOT
+                            </span>
+                          )}
                           {fs.calledCambio && (
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
                               fs.cambioModifier === -10
@@ -637,7 +652,7 @@ export function GameBoard() {
                       if (isOnlineMode) {
                         initGameInDB().then(() => loadGameState());
                       } else {
-                        initGame(langStore.lang === 'tr' ? 'Sen' : 'You', ['Ahmet', 'Zeliha', 'Mehmet']);
+                        initGame(getLocalNick(), localBotNames);
                       }
                     }}
                     className="flex-1 py-3 rounded-xl font-black text-black text-xs uppercase tracking-wider shadow-lg transition-transform hover:scale-[1.02] cursor-pointer"
@@ -1134,7 +1149,7 @@ export function GameBoard() {
                     if (isOnlineMode) {
                       initGameInDB().then(() => loadGameState());
                     } else {
-                      initGame(sessionStorage.getItem('nickname') || 'Sen', ['Ahmet', 'Zeliha', 'Mehmet']);
+                      initGame(getLocalNick(), localBotNames);
                     }
                   } else {
                     setResetCountdown(count);
@@ -1146,7 +1161,7 @@ export function GameBoard() {
                 if (isOnlineMode) {
                   initGameInDB().then(() => loadGameState());
                 } else {
-                  useGameStore.getState().initGame(sessionStorage.getItem('nickname') || 'Sen', ['Ahmet', 'Zeliha', 'Mehmet']);
+                  useGameStore.getState().initGame(getLocalNick(), localBotNames);
                 }
               }}
             />

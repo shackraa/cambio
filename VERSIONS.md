@@ -4,7 +4,8 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
-| `v27-cambio-caller-wins-ties-no-false-penalty` | 2026-12-01 20:59:25 | v27: Fix Cambio tie scoring so caller wins ties (-10 bonus) and only gets +10 penalty when strictly beaten |
+| `v28-random-localized-bots-badges-code-split-and-seo-perf` | 2026-12-24 15:59:20 | v28: Random localized TR/EN bot names with BOT emblem badges, React.lazy + vendor code splitting, non-blocking font preconnect, Netlify cache/security headers, and stale closure/nickname bug fixes |
+| `v27-cambio-caller-wins-ties-no-false-penalty` | 2026-12-01 20:59:26 | v27: Fix Cambio tie scoring so caller wins ties (-10 bonus) and only gets +10 penalty when strictly beaten |
 | `v26-instant-end-on-empty-hand-no-cambio-bonus` | 2026-12-01 20:57:26 | v26: End round immediately with no Cambio bonus/penalty when any player empties their hand to 0 cards |
 | `v25-in-game-home-button` | 2026-12-01 20:54:40 | v25: Add Home button to GameBoard top bar (desktop & mobile) and results modal |
 | `v24-ultra-bot-difficulty-fair-pro-ai` | 2026-12-01 20:51:25 | v24: Add zero-cheat Ultra bot difficulty with card counting, public table memory, offensive opponent sticking, and dynamic Cambio timing |

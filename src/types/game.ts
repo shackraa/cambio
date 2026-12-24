@@ -19,6 +19,7 @@ export interface Player {
   score: number;
   isOnline: boolean;
   isCurrentTurn: boolean;
+  isBot?: boolean;
   cards: Card[];
 }
 

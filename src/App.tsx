@@ -1,12 +1,33 @@
 import './index.css';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { HomeScreen } from './pages/HomeScreen';
-import { LobbyScreen } from './pages/LobbyScreen';
-import { GameBoard } from './pages/GameBoard';
-import { RulesGuidePage } from './pages/RulesGuidePage';
-import { AlternativeGamePage } from './pages/AlternativeGamePage';
 import { ToastContainer } from './components/ToastContainer';
 import { GlobalBackground } from './components/GlobalBackground';
+
+const LobbyScreen = lazy(() =>
+  import('./pages/LobbyScreen').then((m) => ({ default: m.LobbyScreen }))
+);
+const GameBoard = lazy(() =>
+  import('./pages/GameBoard').then((m) => ({ default: m.GameBoard }))
+);
+const RulesGuidePage = lazy(() =>
+  import('./pages/RulesGuidePage').then((m) => ({ default: m.RulesGuidePage }))
+);
+const AlternativeGamePage = lazy(() =>
+  import('./pages/AlternativeGamePage').then((m) => ({ default: m.AlternativeGamePage }))
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div className="min-h-dvh w-full flex items-center justify-center bg-[#082e1f]">
+      <div className="flex items-center gap-3 px-5 py-3 rounded-2xl border border-[#e8c468]/35 bg-[#0e2a20]/90 text-[#f7e2ab] text-xs font-extrabold uppercase tracking-[0.2em]">
+        <span className="w-2.5 h-2.5 rounded-full bg-[#fae19c] animate-pulse" />
+        <span>CAMBIO</span>
+      </div>
+    </div>
+  );
+}
 
 function AppLayout() {
   const location = useLocation();
@@ -15,17 +36,19 @@ function AppLayout() {
   return (
     <>
       <ToastContainer />
-      <Routes>
-        <Route path="/" element={<HomeScreen />} />
-        <Route path="/join/:inviteCode" element={<HomeScreen />} />
-        <Route path="/rules" element={<RulesGuidePage forcedLang="en" />} />
-        <Route path="/nasil-oynanir" element={<RulesGuidePage forcedLang="tr" />} />
-        <Route path="/play-cabo-online" element={<AlternativeGamePage variant="cabo" />} />
-        <Route path="/play-dutch-online" element={<AlternativeGamePage variant="dutch" />} />
-        <Route path="/play-golf-card-game" element={<AlternativeGamePage variant="golf" />} />
-        <Route path="/lobby/:code" element={<LobbyScreen />} />
-        <Route path="/game/:code" element={<GameBoard />} />
-      </Routes>
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Routes>
+          <Route path="/" element={<HomeScreen />} />
+          <Route path="/join/:inviteCode" element={<HomeScreen />} />
+          <Route path="/rules" element={<RulesGuidePage forcedLang="en" />} />
+          <Route path="/nasil-oynanir" element={<RulesGuidePage forcedLang="tr" />} />
+          <Route path="/play-cabo-online" element={<AlternativeGamePage variant="cabo" />} />
+          <Route path="/play-dutch-online" element={<AlternativeGamePage variant="dutch" />} />
+          <Route path="/play-golf-card-game" element={<AlternativeGamePage variant="golf" />} />
+          <Route path="/lobby/:code" element={<LobbyScreen />} />
+          <Route path="/game/:code" element={<GameBoard />} />
+        </Routes>
+      </Suspense>
       {/* Oyun sırasında arka planda gereksiz GPU/CPU harcamaması için GlobalBackground yalnızca ana ekranda ve lobide çalışır */}
       {!isInGame && <GlobalBackground />}
     </>

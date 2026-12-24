@@ -4,7 +4,6 @@ import type { Card, GamePhase, Player } from '../types/game';
 import {
   createDeck,
   shuffleDeck,
-  dealCards,
   getPower,
   calculateHandScore,
   resolveWinner,
@@ -129,14 +128,15 @@ function nextTurn(current: number, players: Player[]): number {
 
 function makePlayers(myNickname: string, opponents: string[], startSeat = 0): Player[] {
   const nicks = [myNickname, ...opponents.slice(0, 3)];
-  while (nicks.length < 4) nicks.push(`Oyuncu ${nicks.length + 1}`);
+  while (nicks.length < 4) nicks.push(`Bot ${nicks.length}`);
   return nicks.map((nickname, seat) => ({
-    id: `player-${seat}`,
+    id: seat === 0 ? 'player-0' : `bot-${seat}`,
     nickname,
     seat,
     score: 0,
     isOnline: true,
     isCurrentTurn: seat === startSeat,
+    isBot: seat !== 0,
     cards: [],
   }));
 }

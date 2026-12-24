@@ -1,4 +1,3 @@
-import { motion, AnimatePresence } from 'framer-motion';
 import { memo } from 'react';
 import type { GamePhase } from '../types/game';
 import { useLangStore } from '../store/useLangStore';

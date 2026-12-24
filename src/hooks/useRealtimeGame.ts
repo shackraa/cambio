@@ -5,6 +5,8 @@ import { createDeck, shuffleDeck, dealCards } from '../engine/gameEngine';
 import { SoundManager } from '../utils/SoundManager';
 import { p2pRoomManager } from '../lib/p2pRoomEngine';
 import { track } from '../utils/analytics';
+import { pickRandomBotNames } from '../utils/botNames';
+import { useLangStore } from '../store/useLangStore';
 
 // ─── Broadcast event tipleri ─────────────────────────────────
 export type GameEvent =
@@ -131,11 +133,14 @@ export function useRealtimeGame({
     if (!roomCode || roomCode === 'local') return null;
 
     const room = p2pRoomManager.getStoredRoom(roomCode);
+    const activeLang = useLangStore.getState().lang;
+    const hostNick = sessionStorage.getItem('nickname') || (activeLang === 'tr' ? 'Sen' : 'You');
+    const fallbackNames = pickRandomBotNames(activeLang, 3, [hostNick]);
     const defaultBots = [
-      { seat: 0, name: sessionStorage.getItem('nickname') || 'You', id: myPlayerId || 'player-0' },
-      { seat: 1, name: 'Ahmet', id: 'bot-1' },
-      { seat: 2, name: 'Zeliha', id: 'bot-2' },
-      { seat: 3, name: 'Mehmet', id: 'bot-3' },
+      { seat: 0, name: hostNick, id: myPlayerId || 'player-0', isBot: false },
+      { seat: 1, name: fallbackNames[0] || 'Bot 1', id: 'bot-1', isBot: true },
+      { seat: 2, name: fallbackNames[1] || 'Bot 2', id: 'bot-2', isBot: true },
+      { seat: 3, name: fallbackNames[2] || 'Bot 3', id: 'bot-3', isBot: true },
     ];
 
     const seatPlayers = [0, 1, 2, 3].map((seatIdx) => {
@@ -146,6 +151,7 @@ export function useRealtimeGame({
           nickname: found.nickname,
           seat: seatIdx,
           isOnline: found.is_online,
+          isBot: Boolean(found.is_bot || found.id.startsWith('bot-')),
         };
       }
       const fallback = defaultBots[seatIdx];
@@ -154,6 +160,7 @@ export function useRealtimeGame({
         nickname: fallback.name,
         seat: seatIdx,
         isOnline: true,
+        isBot: fallback.isBot,
       };
     });
 
@@ -162,7 +169,7 @@ export function useRealtimeGame({
     const randomStartSeat = Math.floor(Math.random() * 4);
     track('game_started', {
       mode: 'online',
-      humans: seatPlayers.filter((p) => !p.id.startsWith('bot-')).length,
+      humans: seatPlayers.filter((p) => !p.isBot).length,
     });
 
     const players = seatPlayers.map((p, idx) => ({
@@ -172,6 +179,7 @@ export function useRealtimeGame({
       score: 0,
       isOnline: p.isOnline,
       isCurrentTurn: p.seat === randomStartSeat,
+      isBot: p.isBot,
       cards: playerHands[idx] ?? [],
     }));
 

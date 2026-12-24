@@ -7,6 +7,7 @@ import { useGameStore } from '../store/useGameStore';
 import { useLangStore } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
 import { formatPlayerName } from '../utils/formatPlayerName';
+import { isBotPlayerRecord } from '../utils/botNames';
 
 // ─── Çekilen kartı önce kapalı (veya çöptense açık) uçurup getir, sonra çevir ───
 function DrawnCardDisplay({
@@ -234,6 +235,32 @@ export const PlayerArea = memo(function PlayerArea({
             }`}
           />
           <span>{formatPlayerName(player.nickname, lang)}</span>
+          {!isMe && isBotPlayerRecord(player) && (
+            <span
+              className={`inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded-md text-[8px] sm:text-[9px] font-black tracking-wider uppercase border ${
+                player.isCurrentTurn
+                  ? 'bg-black/15 border-black/25 text-[#261a05]'
+                  : 'bg-sky-400/15 border-sky-300/35 text-sky-200'
+              }`}
+              title={lang === 'tr' ? 'Yapay Zeka Bot' : 'AI Bot'}
+            >
+              <svg
+                className="w-2.5 h-2.5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="4" y="8" width="16" height="12" rx="3" />
+                <path d="M12 4v4" />
+                <circle cx="9" cy="14" r="1.2" fill="currentColor" />
+                <circle cx="15" cy="14" r="1.2" fill="currentColor" />
+              </svg>
+              <span>BOT</span>
+            </span>
+          )}
           {!isMe && (
             <span
               className={`text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${

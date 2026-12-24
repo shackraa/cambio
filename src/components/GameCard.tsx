@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useEffect, useState, useRef, memo } from 'react';
+import { useEffect, useRef, memo } from 'react';
 import type { Card as CardType } from '../types/game';
 import { CARD_TRANSITION } from '../utils/cardTransition';
 import { SoundManager } from '../utils/SoundManager';

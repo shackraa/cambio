@@ -1,6 +1,8 @@
 import Peer, { type DataConnection } from 'peerjs';
 import type { GameEvent } from '../hooks/useRealtimeGame';
 import type { BotDifficulty } from '../types/game';
+import { pickRandomBotNames } from '../utils/botNames';
+import { useLangStore } from '../store/useLangStore';
 
 export interface RoomPlayer {
   id: string;
@@ -34,10 +36,10 @@ type P2PMessage =
 const STORAGE_PREFIX = 'cambio_room_v6_';
 const PEER_PREFIX = 'playcambio-v6-room-';
 
-const BOT_PROFILES = [
-  { seat: 1, name: 'Ahmet', avatar: '🎩' },
-  { seat: 2, name: 'Zeliha', avatar: '👑' },
-  { seat: 3, name: 'Mehmet', avatar: '🦁' },
+const BOT_SEATS = [
+  { seat: 1, avatar: '♠' },
+  { seat: 2, avatar: '♥' },
+  { seat: 3, avatar: '♦' },
 ];
 
 class P2PRoomManager {
@@ -222,7 +224,9 @@ class P2PRoomManager {
     this.isHost = true;
     this.setupBroadcastChannel(cleanCode);
 
-    // Varsayılan olarak Koltuk 0 = Host, Koltuk 1-3 = Botlar (Host lobide istediği botu çıkarıp arkadaşını bekleyebilir veya arkadaş katılınca bot otomatik yerini verir)
+    // Varsayılan olarak Koltuk 0 = Host, Koltuk 1-3 = Rastgele yerelleştirilmiş Botlar
+    const activeLang = useLangStore.getState().lang;
+    const randomBotNames = pickRandomBotNames(activeLang, 3, [hostPlayer.nickname]);
     const initialRoom: RoomData = {
       id: `room-${cleanCode}`,
       code: cleanCode,
@@ -233,15 +237,15 @@ class P2PRoomManager {
         {
           id: hostPlayer.id,
           nickname: hostPlayer.nickname,
-          avatar: hostPlayer.avatar || '👑',
+          avatar: hostPlayer.avatar || '♠',
           seat: 0,
           is_ready: true,
           is_online: true,
           is_bot: false,
         },
-        ...BOT_PROFILES.map((b) => ({
+        ...BOT_SEATS.map((b, idx) => ({
           id: `bot-${b.seat}`,
-          nickname: b.name,
+          nickname: randomBotNames[idx] || `Bot ${b.seat}`,
           avatar: b.avatar,
           seat: b.seat,
           is_ready: true,
@@ -409,16 +413,18 @@ class P2PRoomManager {
       // Botu kaldır (Koltuk boşalsın)
       room.players = room.players.filter((p) => p.seat !== seat);
     } else {
-      // Koltuğa bot ekle
-      const botMeta = BOT_PROFILES.find((b) => b.seat === seat) || {
+      // Koltuğa rastgele yerelleştirilmiş bot ekle
+      const activeLang = useLangStore.getState().lang;
+      const usedNames = room.players.map((p) => p.nickname);
+      const [pickedName] = pickRandomBotNames(activeLang, 1, usedNames);
+      const seatMeta = BOT_SEATS.find((b) => b.seat === seat) || {
         seat,
-        name: `Bot ${seat}`,
-        avatar: '🤖',
+        avatar: '♣',
       };
       room.players.push({
         id: `bot-${seat}`,
-        nickname: botMeta.name,
-        avatar: botMeta.avatar,
+        nickname: pickedName || `Bot ${seat}`,
+        avatar: seatMeta.avatar,
         seat,
         is_ready: true,
         is_online: true,
@@ -443,12 +449,15 @@ class P2PRoomManager {
     const room = this.getStoredRoom(code);
     if (!room) return;
 
-    // Boş kalan koltuk varsa 4 kişiye tamamlamak için bot ekle
-    for (const b of BOT_PROFILES) {
+    // Boş kalan koltuk varsa 4 kişiye tamamlamak için rastgele bot ekle
+    const activeLang = useLangStore.getState().lang;
+    for (const b of BOT_SEATS) {
       if (!room.players.some((p) => p.seat === b.seat)) {
+        const usedNames = room.players.map((p) => p.nickname);
+        const [pickedName] = pickRandomBotNames(activeLang, 1, usedNames);
         room.players.push({
           id: `bot-${b.seat}`,
-          nickname: b.name,
+          nickname: pickedName || `Bot ${b.seat}`,
           avatar: b.avatar,
           seat: b.seat,
           is_ready: true,

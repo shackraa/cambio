@@ -3,6 +3,7 @@ import { useGameStore } from '../store/useGameStore';
 import { useLangStore } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
 import { formatPlayerName } from '../utils/formatPlayerName';
+import { isBotPlayerRecord } from '../utils/botNames';
 
 const RANK_STYLES = [
   {
@@ -113,10 +114,15 @@ export function Leaderboard() {
                     {index + 1}
                   </div>
 
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-white font-bold text-xs truncate">
                       {formatPlayerName(entry.nickname, lang)}
                     </span>
+                    {isBotPlayerRecord({ id: entry.playerId, isBot: playerState?.isBot }) && (
+                      <span className="px-1.5 py-[1px] rounded bg-sky-400/15 border border-sky-300/30 text-[8px] font-black tracking-wider text-sky-200 uppercase shrink-0">
+                        BOT
+                      </span>
+                    )}
                     {playerState?.isCurrentTurn && (
                       <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--gold)]/20 border border-[var(--gold)]/45 text-[9px] font-extrabold text-[var(--gold-light)] uppercase shrink-0">
                         <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold-light)] animate-pulse" />
