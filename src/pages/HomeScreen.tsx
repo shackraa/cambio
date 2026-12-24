@@ -1085,7 +1085,14 @@ export function HomeScreen() {
           4-Card Golf
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/40 select-none">v28</span>
+        <Link
+          to={lang === 'tr' ? '/puan-hesaplama' : '/score-calculator'}
+          className="hover:text-[#fae19c] transition-colors underline underline-offset-4"
+        >
+          {lang === 'tr' ? 'Puan Hesaplama' : 'Score Tracker'}
+        </Link>
+        <span>·</span>
+        <span className="font-mono text-white/40 select-none">v29</span>
       </footer>
     </div>
   );

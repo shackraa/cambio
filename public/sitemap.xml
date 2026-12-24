@@ -42,8 +42,24 @@
   </url>
   <url>
     <loc>https://playcambio.com/play-golf-card-game</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://playcambio.com/score-calculator</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://playcambio.com/score-calculator" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://playcambio.com/puan-hesaplama" />
+  </url>
+  <url>
+    <loc>https://playcambio.com/puan-hesaplama</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://playcambio.com/score-calculator" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://playcambio.com/puan-hesaplama" />
   </url>
 </urlset>

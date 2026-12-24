@@ -17,6 +17,9 @@ const RulesGuidePage = lazy(() =>
 const AlternativeGamePage = lazy(() =>
   import('./pages/AlternativeGamePage').then((m) => ({ default: m.AlternativeGamePage }))
 );
+const ScoreCalculatorPage = lazy(() =>
+  import('./pages/ScoreCalculatorPage').then((m) => ({ default: m.ScoreCalculatorPage }))
+);
 
 function RouteLoadingFallback() {
   return (
@@ -45,6 +48,8 @@ function AppLayout() {
           <Route path="/play-cabo-online" element={<AlternativeGamePage variant="cabo" />} />
           <Route path="/play-dutch-online" element={<AlternativeGamePage variant="dutch" />} />
           <Route path="/play-golf-card-game" element={<AlternativeGamePage variant="golf" />} />
+          <Route path="/score-calculator" element={<ScoreCalculatorPage forcedLang="en" />} />
+          <Route path="/puan-hesaplama" element={<ScoreCalculatorPage forcedLang="tr" />} />
           <Route path="/lobby/:code" element={<LobbyScreen />} />
           <Route path="/game/:code" element={<GameBoard />} />
         </Routes>

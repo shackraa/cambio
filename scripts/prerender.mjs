@@ -30,6 +30,8 @@ const ROUTES = [
         <nav>
           <a href="/rules">How to Play Cambio (Full English Rules)</a> |
           <a href="/nasil-oynanir">Cambio Nasıl Oynanır? (Türkçe Kurallar)</a> |
+          <a href="/score-calculator">Free Cambio Score Tracker</a> |
+          <a href="/puan-hesaplama">Cambio Puan Hesaplama</a> |
           <a href="/play-cabo-online">Play Cabo Online</a> |
           <a href="/play-dutch-online">Play Dutch / Tamalou Online</a> |
           <a href="/play-golf-card-game">Play 4-Card Golf Online</a>
@@ -130,6 +132,34 @@ const ROUTES = [
         <h1>Love 4-Card Golf? Play Cambio Free Online With Special Powers</h1>
         <p>Take 4-Card Golf to the next level with special peeking/swapping card powers and real-time sticking on PlayCambio.</p>
         <nav><a href="/">Play Now Free</a> · <a href="/rules">Full Rules</a></nav>
+      </main>`,
+  },
+  {
+    outPath: 'score-calculator/index.html',
+    lang: 'en',
+    canonical: 'https://playcambio.com/score-calculator',
+    title: 'Free Cambio Score Tracker & Calculator — Live Card Point Counter | PlayCambio',
+    description:
+      'Track scores for your physical Cambio card game night! Tap cards to auto-sum Red King (-1), Joker (0), and automatic Cambio (-10 / +10) bonuses on mobile or desktop.',
+    bodyHtml: `
+      <main style="max-width:860px;margin:0 auto;padding:32px;color:#fdf6e3;font-family:sans-serif">
+        <h1>Free Cambio Score Calculator &amp; Live Point Tracker</h1>
+        <p>Track rounds for 2–6 players during your physical Cambio card game. Tap cards to auto-sum Red King (-1), Joker (0), Aces (1), and automatic Cambio -10/+10 bonuses.</p>
+        <nav><a href="/">Play Cambio Online Free</a> · <a href="/rules">Official Rules</a> · <a href="/puan-hesaplama">Türkçe Puan Hesaplama</a></nav>
+      </main>`,
+  },
+  {
+    outPath: 'puan-hesaplama/index.html',
+    lang: 'tr',
+    canonical: 'https://playcambio.com/puan-hesaplama',
+    title: 'Cambio Puan Hesaplama & Skor Tablosu (Ücretsiz) | PlayCambio',
+    description:
+      'Gerçek iskambil kağıdıyla Cambio oynarken puan tut! Kırmızı Papaz (-1), Joker (0) ve otomatik Cambio (-10/+10) bonusu hesaplayan ücretsiz skor takipçisi.',
+    bodyHtml: `
+      <main style="max-width:860px;margin:0 auto;padding:32px;color:#fdf6e3;font-family:sans-serif">
+        <h1>Ücretsiz Cambio Puan Hesaplama &amp; Skor Tablosu</h1>
+        <p>Arkadaşlarınla gerçek iskambil kağıtlarıyla Cambio oynarken puanları kolayca tut. Kırmızı Papaz (-1), Joker (0) ve otomatik Cambio (-10 / +10) bonusu anında hesaplanır.</p>
+        <nav><a href="/">Online Cambio Oyna</a> · <a href="/nasil-oynanir">Cambio Kuralları</a> · <a href="/score-calculator">English Score Tracker</a></nav>
       </main>`,
   },
 ];
