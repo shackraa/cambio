@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Tilt from 'react-parallax-tilt';
 import { useRoom } from '../hooks/useRoom';
@@ -252,6 +252,21 @@ const AMBIENT_FAR_CARDS: Array<{ id: string; posClass: string; rotate: number; c
   },
 ];
 
+const RANDOM_NICKNAMES_EN = [
+  'RedKing', 'AceHunter', 'VelvetFox', 'RoyalFlush', 'CardShark',
+  'LuckySeven', 'GoldSpade', 'ShadowAce', 'DiamondPro', 'ClubMaster',
+];
+
+const RANDOM_NICKNAMES_TR = [
+  'KırmızıPapaz', 'AsAvcısı', 'KartUstası', 'KupaBeyi', 'MaçaKralı',
+  'ŞanslıYedi', 'KaroAsı', 'AltınDeste', 'SinekUstası', 'JokerAvcısı',
+];
+
+function isReservedDefaultName(raw: string): boolean {
+  const n = raw.trim().toLowerCase();
+  return n === 'you' || n === 'sen';
+}
+
 export function HomeScreen() {
   useProportionalViewportScale(true);
   const langStore = useLangStore();
@@ -259,12 +274,17 @@ export function HomeScreen() {
   const t = translations[lang];
 
   const [nickname, setNickname] = useState(() => {
-    const saved = sessionStorage.getItem('nickname');
-    if (!saved || saved === 'You' || saved === 'Sen') {
-      return lang === 'tr' ? 'Sen' : 'You';
+    const saved =
+      localStorage.getItem('cambio_player_name') ||
+      sessionStorage.getItem('nickname') ||
+      '';
+    if (!saved || isReservedDefaultName(saved)) {
+      return '';
     }
     return saved;
   });
+  const [nameWarning, setNameWarning] = useState(false);
+  const nicknameInputRef = useRef<HTMLInputElement | null>(null);
 
   const { inviteCode } = useParams<{ inviteCode?: string }>();
   const urlJoinParam =
@@ -286,14 +306,6 @@ export function HomeScreen() {
         lang === 'tr'
           ? 'Arkadaşlarınla veya yapay zekaya karşı ücretsiz online Cambio kart oyunu oyna! Kuralları 1 dakikada öğren, hafızanı test et ve en düşük puanla kazan.'
           : 'Play the Cambio card game online free with friends or AI bots directly in your browser — no download or signup required. Learn rules in 1 minute!',
-    });
-    setNickname((prev) => {
-      if (!prev || prev === 'You' || prev === 'Sen') {
-        const next = lang === 'tr' ? 'Sen' : 'You';
-        sessionStorage.setItem('nickname', next);
-        return next;
-      }
-      return prev;
     });
   }, [lang]);
 
@@ -318,12 +330,36 @@ export function HomeScreen() {
   const { loading, error, createRoom, joinRoom } = useRoom();
   const navigate = useNavigate();
 
-  const canProceed = nickname.trim().length >= 2;
+  const canProceed =
+    nickname.trim().length >= 2 && !isReservedDefaultName(nickname);
   const activeShowcase = CAMBIO_CARD_LINEUP[selectedCardIdx] ?? CAMBIO_CARD_LINEUP[0];
 
-  const handlePlayWithBots = async () => {
-    const cleanNick = nickname.trim() || (lang === 'tr' ? 'Sen' : 'You');
+  const requireValidNickname = (): string | null => {
+    const cleanNick = nickname.trim();
+    if (cleanNick.length < 2 || isReservedDefaultName(cleanNick)) {
+      setNameWarning(true);
+      nicknameInputRef.current?.focus();
+      return null;
+    }
+    setNameWarning(false);
+    localStorage.setItem('cambio_player_name', cleanNick);
     sessionStorage.setItem('nickname', cleanNick);
+    return cleanNick;
+  };
+
+  const handlePickRandomName = () => {
+    const pool = lang === 'tr' ? RANDOM_NICKNAMES_TR : RANDOM_NICKNAMES_EN;
+    const filtered = pool.filter((n) => n !== nickname.trim());
+    const next = filtered[Math.floor(Math.random() * filtered.length)] || pool[0];
+    setNickname(next);
+    setNameWarning(false);
+    localStorage.setItem('cambio_player_name', next);
+    sessionStorage.setItem('nickname', next);
+  };
+
+  const handlePlayWithBots = async () => {
+    const cleanNick = requireValidNickname();
+    if (!cleanNick) return;
     sessionStorage.setItem('avatar', '♠');
     sessionStorage.setItem('botDifficulty', botDifficulty);
     sessionStorage.removeItem('roomId');
@@ -334,18 +370,18 @@ export function HomeScreen() {
   };
 
   const handleCreateRoom = async () => {
-    if (!canProceed || loading) return;
-    const cleanNick = nickname.trim();
-    sessionStorage.setItem('nickname', cleanNick);
+    if (loading) return;
+    const cleanNick = requireValidNickname();
+    if (!cleanNick) return;
     sessionStorage.setItem('avatar', '♠');
     sessionStorage.setItem('botDifficulty', botDifficulty);
     await createRoom(cleanNick, '♠', botDifficulty);
   };
 
   const handleJoinRoom = async () => {
-    if (!canProceed || joinCode.length < 4 || loading) return;
-    const cleanNick = nickname.trim();
-    sessionStorage.setItem('nickname', cleanNick);
+    if (joinCode.length < 4 || loading) return;
+    const cleanNick = requireValidNickname();
+    if (!cleanNick) return;
     sessionStorage.setItem('avatar', '♠');
     await joinRoom(joinCode, cleanNick, '♠');
   };
@@ -897,7 +933,10 @@ export function HomeScreen() {
               {/* Oyuncu İsmi Girişi */}
               <div className="flex flex-col gap-1.5 w-full">
                 <div className="flex items-center justify-between px-1">
-                  <label className="text-[#f7e2ab] text-[11px] font-extrabold uppercase tracking-[0.15em]">
+                  <label
+                    htmlFor="player-nickname-input"
+                    className="text-[#f7e2ab] text-[11px] font-extrabold uppercase tracking-[0.15em]"
+                  >
                     {t.hs_player_name}
                   </label>
                   <span className="text-[11px] text-emerald-200/60 font-bold tracking-widest">
@@ -905,16 +944,81 @@ export function HomeScreen() {
                   </span>
                 </div>
 
-                <input
-                  type="text"
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
-                  placeholder={t.hs_placeholder}
-                  maxLength={16}
-                  className="w-full h-11 bg-black/40 border border-white/20 rounded-xl px-4
-                             text-white placeholder-white/35 text-center focus:outline-none focus:border-[#f7e2ab]
-                             focus:ring-2 focus:ring-[#f7e2ab]/25 transition-all text-sm font-extrabold tracking-wide"
-                />
+                <div className="relative w-full flex items-center">
+                  <span
+                    className="pointer-events-none absolute left-3.5 text-emerald-200/45"
+                    aria-hidden="true"
+                  >
+                    <svg
+                      className="w-4 h-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                  </span>
+
+                  <input
+                    id="player-nickname-input"
+                    ref={nicknameInputRef}
+                    type="text"
+                    value={nickname}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setNickname(val);
+                      if (val.trim().length >= 2 && !isReservedDefaultName(val)) {
+                        setNameWarning(false);
+                        localStorage.setItem('cambio_player_name', val.trim());
+                      }
+                    }}
+                    placeholder={
+                      lang === 'tr' ? 'Oyuncu adını yaz...' : 'Enter your nickname...'
+                    }
+                    maxLength={16}
+                    className={`w-full h-11 bg-black/45 rounded-xl pl-10 pr-11 text-white placeholder-emerald-100/35 text-center focus:outline-none transition-all text-sm font-extrabold tracking-wide border ${
+                      nameWarning
+                        ? 'border-amber-400 ring-2 ring-amber-400/35'
+                        : 'border-white/20 focus:border-[#f7e2ab] focus:ring-2 focus:ring-[#f7e2ab]/25'
+                    }`}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={handlePickRandomName}
+                    title={lang === 'tr' ? 'Rastgele İsim Öner' : 'Random Nickname'}
+                    className="absolute right-2 w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-[#fae19c]/20 border border-white/10 hover:border-[#fae19c]/50 text-[#f7e2ab] flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <svg
+                      className="w-4 h-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="3" />
+                      <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" />
+                      <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" />
+                      <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+                      <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" />
+                      <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" />
+                    </svg>
+                  </button>
+                </div>
+
+                {nameWarning && (
+                  <p className="text-[11px] font-bold text-amber-300 px-1">
+                    {lang === 'tr'
+                      ? 'Lütfen kendi oyuncu adını yaz (en az 2 karakter) veya zar ikonuna bas.'
+                      : 'Please enter a player nickname (min 2 chars) or tap the dice icon.'}
+                  </p>
+                )}
               </div>
 
               {/* Sekmeye Göre İçerik: Bot Ayarları veya Oda Kur / Katıl */}
@@ -1034,7 +1138,7 @@ export function HomeScreen() {
                     {/* TEK ANA PARLAK ALTIN CTA: ODA KUR */}
                     <button
                       type="button"
-                      disabled={!canProceed || loading}
+                      disabled={loading}
                       onClick={handleCreateRoom}
                       className="w-full py-3.5 rounded-2xl btn-gold-3d font-black text-xs sm:text-sm uppercase tracking-[0.14em] disabled:opacity-45 disabled:pointer-events-none cursor-pointer flex items-center justify-center gap-2"
                     >
@@ -1077,9 +1181,11 @@ export function HomeScreen() {
                       />
                       <button
                         type="button"
-                        disabled={!canProceed || joinCode.length < 4 || loading}
+                        disabled={joinCode.length < 4 || loading}
                         onClick={handleJoinRoom}
-                        className="flex-1 py-2.5 px-4 rounded-xl btn-emerald-3d font-extrabold text-xs uppercase tracking-wider disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+                        className={`flex-1 py-2.5 px-4 rounded-xl btn-emerald-3d font-extrabold text-xs uppercase tracking-wider disabled:opacity-40 disabled:pointer-events-none cursor-pointer ${
+                          canProceed ? '' : 'opacity-85'
+                        }`}
                       >
                         {loading ? t.hs_joining : t.hs_sit_table}
                       </button>
@@ -1237,7 +1343,7 @@ export function HomeScreen() {
           {lang === 'tr' ? 'Gizlilik' : 'Privacy'}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/35">v37</span>
+        <span className="font-mono text-white/35">v38</span>
       </footer>
     </div>
   );

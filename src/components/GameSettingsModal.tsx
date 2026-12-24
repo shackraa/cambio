@@ -11,7 +11,7 @@ interface GameSettingsModalProps {
   onToggleCoach: () => void;
   onOpenDecks: () => void;
   onOpenTutorial: () => void;
-  onToggleFullscreen: () => void;
+  onToggleFullscreen?: () => void;
 }
 
 export function GameSettingsModal({
@@ -23,7 +23,6 @@ export function GameSettingsModal({
   onToggleCoach,
   onOpenDecks,
   onOpenTutorial,
-  onToggleFullscreen,
 }: GameSettingsModalProps) {
   const langStore = useLangStore();
   const tr = langStore.lang === 'tr';
@@ -44,7 +43,7 @@ export function GameSettingsModal({
             exit={{ scale: 0.95, opacity: 0, y: 8 }}
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md luxury-panel rounded-[26px] border border-[var(--gold)]/45 shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col"
+            className="w-full max-w-[30rem] luxury-panel rounded-[28px] border border-[var(--gold)]/45 shadow-[0_24px_80px_rgba(0,0,0,0.68)] overflow-hidden flex flex-col"
           >
             {/* Başlık */}
             <div className="luxury-panel-header flex items-center justify-between px-5 py-4">
@@ -82,11 +81,11 @@ export function GameSettingsModal({
             </div>
 
             {/* Ayar Satırları */}
-            <div className="p-5 flex flex-col gap-3">
+            <div className="p-5 sm:p-6 flex flex-col gap-3.5">
               {/* 1. Dil Seçimi */}
-              <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-black/30 border border-white/10">
+              <div className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-black/30 border border-white/10">
                 <div className="flex flex-col">
-                  <span className="text-xs font-extrabold text-white">
+                  <span className="text-[13px] font-extrabold text-white">
                     {tr ? 'Dil / Language' : 'Language'}
                   </span>
                   <span className="text-[11px] text-emerald-100/60">
@@ -97,9 +96,9 @@ export function GameSettingsModal({
                   <button
                     type="button"
                     onClick={() => langStore.setLang('en')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-black tracking-wider transition-all cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-black tracking-wider transition-all cursor-pointer ${
                       !tr
-                        ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black'
+                        ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black shadow-sm'
                         : 'text-emerald-100/70 hover:text-white'
                     }`}
                   >
@@ -108,9 +107,9 @@ export function GameSettingsModal({
                   <button
                     type="button"
                     onClick={() => langStore.setLang('tr')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-black tracking-wider transition-all cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-black tracking-wider transition-all cursor-pointer ${
                       tr
-                        ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black'
+                        ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black shadow-sm'
                         : 'text-emerald-100/70 hover:text-white'
                     }`}
                   >
@@ -119,10 +118,10 @@ export function GameSettingsModal({
                 </div>
               </div>
 
-              {/* 2. Ses Efektleri */}
-              <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-black/30 border border-white/10">
+              {/* 2. Ses Efektleri (Kayan Switch) */}
+              <div className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-black/30 border border-white/10">
                 <div className="flex flex-col">
-                  <span className="text-xs font-extrabold text-white">
+                  <span className="text-[13px] font-extrabold text-white">
                     {tr ? 'Ses Efektleri' : 'Sound Effects'}
                   </span>
                   <span className="text-[11px] text-emerald-100/60">
@@ -131,21 +130,29 @@ export function GameSettingsModal({
                 </div>
                 <button
                   type="button"
+                  role="switch"
+                  aria-checked={!isMuted}
                   onClick={onToggleMute}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border transition-colors cursor-pointer ${
+                  className={`relative w-14 h-8 rounded-full border transition-colors cursor-pointer shrink-0 ${
                     !isMuted
-                      ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
-                      : 'bg-red-500/15 border-red-400/40 text-red-200'
+                      ? 'bg-emerald-500/35 border-emerald-400/70'
+                      : 'bg-black/50 border-white/20'
                   }`}
                 >
-                  {!isMuted ? (tr ? 'Açık' : 'On') : tr ? 'Sessiz' : 'Muted'}
+                  <span
+                    className={`absolute top-1 left-1 w-6 h-6 rounded-full shadow-md transition-transform duration-200 ${
+                      !isMuted
+                        ? 'translate-x-6 bg-emerald-300'
+                        : 'translate-x-0 bg-white/55'
+                    }`}
+                  />
                 </button>
               </div>
 
-              {/* 3. Oyun İçi Akıllı Koç */}
-              <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-black/30 border border-white/10">
+              {/* 3. Oyun İçi Taktik Koçu (Kayan Switch) */}
+              <div className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl bg-black/30 border border-white/10">
                 <div className="flex flex-col">
-                  <span className="text-xs font-extrabold text-white">
+                  <span className="text-[13px] font-extrabold text-white">
                     {tr ? 'Oyun İçi Taktik Koçu' : 'In-Game Tactical Coach'}
                   </span>
                   <span className="text-[11px] text-emerald-100/60">
@@ -154,32 +161,49 @@ export function GameSettingsModal({
                 </div>
                 <button
                   type="button"
+                  role="switch"
+                  aria-checked={showCoach}
                   onClick={onToggleCoach}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider border transition-colors cursor-pointer ${
+                  className={`relative w-14 h-8 rounded-full border transition-colors cursor-pointer shrink-0 ${
                     showCoach
-                      ? 'bg-[#fae19c]/20 border-[#f3d47c]/55 text-[#fae19c]'
-                      : 'bg-white/5 border-white/15 text-white/60'
+                      ? 'bg-[#fae19c]/30 border-[#f3d47c]/75'
+                      : 'bg-black/50 border-white/20'
                   }`}
                 >
-                  {showCoach ? (tr ? 'Açık' : 'On') : tr ? 'Kapalı' : 'Off'}
+                  <span
+                    className={`absolute top-1 left-1 w-6 h-6 rounded-full shadow-md transition-transform duration-200 ${
+                      showCoach
+                        ? 'translate-x-6 bg-[#fae19c]'
+                        : 'translate-x-0 bg-white/55'
+                    }`}
+                  />
                 </button>
               </div>
 
-              {/* 4. Hızlı Araç Butonları: Desteler, 1 Dk Öğren, Tam Ekran */}
-              <div className="grid grid-cols-3 gap-2 pt-1">
+              {/* 4. İki Ferah Araç Kartı (Desteler & 1 Dk Pratik — Fullscreen zaten üst barda mevcut) */}
+              <div className="grid grid-cols-2 gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => {
                     onClose();
                     onOpenDecks();
                   }}
-                  className="btn-emerald-3d py-2.5 px-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider flex flex-col items-center justify-center gap-1 cursor-pointer"
+                  className="btn-emerald-3d p-3.5 rounded-2xl flex items-center gap-3 text-left cursor-pointer"
                 >
-                  <svg className="w-4 h-4 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-                    <rect x="4" y="3" width="12" height="16" rx="2" />
-                    <path d="M8 21h10a2 2 0 0 0 2-2V7" />
-                  </svg>
-                  <span>{tr ? 'Desteler' : 'Decks'}</span>
+                  <div className="w-10 h-10 rounded-xl bg-black/30 border border-[#f3d47c]/35 flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                      <rect x="4" y="3" width="12" height="16" rx="2" />
+                      <path d="M8 21h10a2 2 0 0 0 2-2V7" />
+                    </svg>
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-xs font-black uppercase tracking-wider text-white">
+                      {tr ? 'Desteler' : 'Decks'}
+                    </span>
+                    <span className="text-[10px] text-emerald-100/70 truncate">
+                      {tr ? 'Kart sırtı & masa' : 'Card backs & felt'}
+                    </span>
+                  </div>
                 </button>
 
                 <button
@@ -188,27 +212,22 @@ export function GameSettingsModal({
                     onClose();
                     onOpenTutorial();
                   }}
-                  className="btn-emerald-3d py-2.5 px-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider flex flex-col items-center justify-center gap-1 cursor-pointer"
+                  className="btn-emerald-3d p-3.5 rounded-2xl flex items-center gap-3 text-left cursor-pointer"
                 >
-                  <svg className="w-4 h-4 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-                    <circle cx="12" cy="12" r="10" />
-                    <polygon points="10 8 16 12 10 16 10 8" />
-                  </svg>
-                  <span>{tr ? 'Öğren' : 'Learn'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    onToggleFullscreen();
-                    onClose();
-                  }}
-                  className="btn-emerald-3d py-2.5 px-2 rounded-xl text-[11px] font-extrabold uppercase tracking-wider flex flex-col items-center justify-center gap-1 cursor-pointer"
-                >
-                  <svg className="w-4 h-4 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
-                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-                  </svg>
-                  <span>{tr ? 'Tam Ekran' : 'Fullscreen'}</span>
+                  <div className="w-10 h-10 rounded-xl bg-black/30 border border-[#f3d47c]/35 flex items-center justify-center shrink-0">
+                    <svg className="w-5 h-5 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                      <circle cx="12" cy="12" r="10" />
+                      <polygon points="10 8 16 12 10 16 10 8" />
+                    </svg>
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-xs font-black uppercase tracking-wider text-white">
+                      {tr ? '1 Dk Pratik' : '1m Guide'}
+                    </span>
+                    <span className="text-[10px] text-emerald-100/70 truncate">
+                      {tr ? 'İnteraktif öğretici' : 'Interactive demo'}
+                    </span>
+                  </div>
                 </button>
               </div>
 
