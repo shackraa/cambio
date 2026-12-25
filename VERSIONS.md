@@ -4,7 +4,8 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
-| `v40-animated-steaming-rose-coffee-button` | 2026-12-24 20:01:30 | v40: Animated steaming heart-cup Buy Me a Coffee button in Ultra rose-crimson style |
+| `v41-fix-lang-dropdown-and-auto-region-detect` | 2026-12-25 22:42:48 | v41: Floating language dropdown overlay + instant region/browser language auto-detection |
+| `v40-animated-steaming-rose-coffee-button` | 2026-12-24 20:01:31 | v40: Animated steaming heart-cup Buy Me a Coffee button in Ultra rose-crimson style |
 | `v39-7-languages-global-i18n-and-dropdown` | 2026-12-24 19:59:48 | v39: 7 high-RPM global languages (EN/DE/FR/ES/PT/IT/TR) with dropdown selector and native card terminology |
 | `v38-custom-nickname-and-tactile-settings-modal` | 2026-12-24 19:51:27 | v38: Custom nickname input with randomizer + tactile sliding switches in Settings modal |
 | `v37-remove-prerender-text-flash-add-splash` | 2026-12-24 19:47:44 | v37: Eliminate raw HTML flash on load with instant CAMBIO splash screen |

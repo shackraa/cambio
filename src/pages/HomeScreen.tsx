@@ -454,7 +454,7 @@ export function HomeScreen() {
       </div>
 
       {/* ─── ÜST BAR: ÇERÇEVE İÇİNDE FERAH, ZARİF VE ÇAKIŞMASIZ ─── */}
-      <header className="relative z-10 w-full max-w-[78rem] flex items-center justify-between gap-3">
+      <header className="relative z-30 w-full max-w-[78rem] flex items-center justify-between gap-3">
         {/* Sol: Animasyonlu Buharlı Pembe-Kızıl Buy Me a Coffee Butonu */}
         <BuyMeACoffeeButton variant="pill" location="home_top" />
 
@@ -1160,7 +1160,7 @@ export function HomeScreen() {
           {t.hs_privacy}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/35">v40</span>
+        <span className="font-mono text-white/35">v41</span>
       </footer>
     </div>
   );

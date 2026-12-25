@@ -108,7 +108,8 @@ export function LanguageSelector({ variant = 'dropdown' }: LanguageSelectorProps
             exit={{ opacity: 0, y: -6, scale: 0.96 }}
             transition={{ duration: 0.14 }}
             role="listbox"
-            className="absolute right-0 mt-2 w-44 rounded-2xl luxury-panel border border-[#e8c468]/40 shadow-[0_18px_48px_rgba(0,0,0,0.65)] p-1.5 z-50 flex flex-col gap-0.5"
+            style={{ position: 'absolute' }}
+            className="right-0 top-full mt-2 w-44 rounded-2xl bg-[#0c261d]/95 backdrop-blur-xl border border-[#e8c468]/40 shadow-[0_18px_48px_rgba(0,0,0,0.72)] p-1.5 z-[120] flex flex-col gap-0.5"
           >
             {SUPPORTED_LANGUAGES.map((item) => {
               const active = item.code === lang;
