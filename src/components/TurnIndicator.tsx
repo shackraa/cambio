@@ -102,11 +102,13 @@ export const TurnIndicator = memo(function TurnIndicator({
     dot: '#94a3b8',
   };
 
+  const showCambioBtn = myTurn && phase === 'draw' && cambioCaller === null;
+
   // SABİT YÜKSEKLİK (rem birimiyle tüm masaüstü monitörlerde orantılı):
   // Hiçbir hamlede, kart atılışında veya sayaç çıkışında alt barın yüksekliği 1 piksel bile değişmez;
   // böylece üstteki yeşil masa asla küçülüp büyümez!
   return (
-    <div className="flex flex-nowrap items-center justify-between w-full px-1.5 sm:px-4 h-[2.75rem] sm:h-[3.125rem] gap-1.5 sm:gap-3 overflow-hidden select-none">
+    <div className="flex flex-nowrap items-center justify-between w-full px-1 sm:px-4 h-[2.75rem] sm:h-[3.125rem] gap-1 sm:gap-3 overflow-hidden select-none">
       {/* ─── SOL: OYUNCU SIRASI MADALYONU ─── */}
       <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0">
         <div
@@ -150,7 +152,7 @@ export const TurnIndicator = memo(function TurnIndicator({
               {t.turn}
             </span>
             <span
-              className={`font-extrabold text-xs sm:text-sm truncate max-w-[5.5rem] sm:max-w-[9rem] ${
+              className={`font-extrabold text-[11px] sm:text-sm truncate max-w-[4.8rem] sm:max-w-[9rem] ${
                 myTurn ? 'text-[#fae19c]' : 'text-white/90'
               }`}
             >
@@ -161,10 +163,10 @@ export const TurnIndicator = memo(function TurnIndicator({
       </div>
 
       {/* ─── ORTA: OYUN FAZI KAPSÜLÜ, CANLI SÜRE HALKASI VE TUR ROZETİ ─── */}
-      <div className="flex items-center gap-1.5 sm:gap-2.5 justify-center min-w-0 shrink">
+      <div className="flex items-center gap-1 sm:gap-2.5 justify-center min-w-0 shrink">
         {/* Faz Kapsülü */}
         <div
-          className="flex items-center gap-1.5 sm:gap-2 h-8 sm:h-10 px-2.5 sm:px-3.5 rounded-xl shrink-0"
+          className="flex items-center gap-1 sm:gap-2 h-8 sm:h-10 px-2 sm:px-3.5 rounded-xl min-w-0 max-w-full"
           style={{
             background: pStyle.bg,
             border: `1px solid ${pStyle.border}`,
@@ -177,12 +179,12 @@ export const TurnIndicator = memo(function TurnIndicator({
               boxShadow: `0 0 8px ${pStyle.dot}`,
             }}
           />
-          <div className="flex flex-col leading-none">
+          <div className="flex flex-col leading-none min-w-0">
             <span className="hidden md:inline text-[8px] uppercase tracking-[0.18em] text-white/50 font-bold mb-0.5">
               {t.phase}
             </span>
             <span
-              className="text-xs font-extrabold tracking-wide whitespace-nowrap"
+              className="text-[11px] sm:text-xs font-extrabold tracking-wide whitespace-nowrap truncate"
               style={{ color: pStyle.text }}
             >
               {PHASE_LABELS[phase]}
@@ -253,10 +255,10 @@ export const TurnIndicator = memo(function TurnIndicator({
           </button>
         )}
 
-        {myTurn && phase === 'draw' && cambioCaller === null && (
+        {showCambioBtn && (
           <button
             type="button"
-            className="btn-crimson-3d h-9 sm:h-10 px-3 sm:px-4 rounded-xl font-black text-xs tracking-wider uppercase cursor-pointer flex items-center gap-1.5 shrink-0"
+            className="btn-crimson-3d h-8 sm:h-10 px-2.5 sm:px-4 rounded-xl font-black text-[11px] sm:text-xs tracking-wider uppercase cursor-pointer flex items-center gap-1 sm:gap-1.5 shrink-0"
             onClick={onCallCambio}
           >
             <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-300" />
@@ -264,17 +266,19 @@ export const TurnIndicator = memo(function TurnIndicator({
           </button>
         )}
 
-        {/* Yeni El / Sıfırla Butonu */}
+        {/* Yeni El / Sıfırla Butonu (Mobilde CAMBIO! açıkken kompakt ikon butonu olarak çakışmayı sıfırlar) */}
         <button
           type="button"
-          className={`flex items-center gap-1 sm:gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl text-xs font-extrabold cursor-pointer shrink-0 ${
+          className={`flex items-center justify-center gap-1 sm:gap-1.5 h-8 sm:h-10 ${
+            showCambioBtn ? 'w-8 sm:w-auto sm:px-3.5' : 'px-2.5 sm:px-3.5'
+          } rounded-xl text-xs font-extrabold cursor-pointer shrink-0 ${
             resetCountdown !== null ? 'btn-crimson-3d' : 'btn-emerald-3d'
           }`}
           onClick={onReset}
           title={lang === 'tr' ? 'Yeni el dağıt' : 'Deal new hand'}
         >
           <svg
-            className={`w-3 h-3 sm:w-3.5 sm:h-3.5 text-[var(--gold-light)] ${
+            className={`w-3.5 h-3.5 text-[var(--gold-light)] shrink-0 ${
               resetCountdown !== null ? 'animate-spin' : ''
             }`}
             viewBox="0 0 24 24"
@@ -285,7 +289,11 @@ export const TurnIndicator = memo(function TurnIndicator({
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
             <path d="M3 3v5h5" />
           </svg>
-          <span className="tracking-wide whitespace-nowrap">
+          <span
+            className={`tracking-wide whitespace-nowrap ${
+              showCambioBtn && resetCountdown === null ? 'hidden sm:inline' : ''
+            }`}
+          >
             {resetCountdown !== null
               ? `${resetCountdown}s`
               : lang === 'tr'

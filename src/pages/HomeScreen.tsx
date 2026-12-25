@@ -1,18 +1,13 @@
-import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Tilt from 'react-parallax-tilt';
 import { useRoom } from '../hooks/useRoom';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { RulesPanel } from '../components/RulesPanel';
+import { GUIDED_ONBOARDING_KEY } from '../components/GuidedOnboardingOverlay';
 import { GameCard } from '../components/GameCard';
 import { LanguageSelector } from '../components/LanguageSelector';
 import { BuyMeACoffeeButton } from '../components/BuyMeACoffeeButton';
-
-const InteractiveTutorialModal = lazy(() =>
-  import('../components/InteractiveTutorialModal').then((m) => ({
-    default: m.InteractiveTutorialModal,
-  }))
-);
 import { useLangStore } from '../store/useLangStore';
 import { useCustomizationStore, type CardBackSkin } from '../store/useCustomizationStore';
 import { translations } from '../i18n/translations';
@@ -245,10 +240,9 @@ export function HomeScreen() {
     initialJoin.length === 4 ? 'friends' : 'bots'
   );
   const [showRules, setShowRules] = useState(false);
-  const [showTutorial, setShowTutorial] = useState(false);
   const [showMobileDeck, setShowMobileDeck] = useState(false);
   const [tutorialCompleted] = useState(
-    () => localStorage.getItem('cambio_tutorial_completed') === 'true'
+    () => localStorage.getItem(GUIDED_ONBOARDING_KEY) === 'true'
   );
   const [selectedCardIdx, setSelectedCardIdx] = useState<number>(0);
   const [flippedCardIds, setFlippedCardIds] = useState<Record<string, boolean>>({});
@@ -302,6 +296,27 @@ export function HomeScreen() {
     sessionStorage.setItem('seat', '0');
     sessionStorage.setItem('isHost', 'true');
     navigate('/game/local');
+  };
+
+  // Tek tıkla doğrudan canlı Clash-of-Clans tarzı rehberli demo masasına başlatır
+  const handleStartGuidedDemo = () => {
+    let cleanNick = nickname.trim();
+    if (cleanNick.length < 2 || isReservedDefaultName(cleanNick)) {
+      const pool = lang === 'tr' ? RANDOM_NICKNAMES_TR : RANDOM_NICKNAMES_EN;
+      cleanNick = pool[Math.floor(Math.random() * pool.length)] || 'AcePlayer';
+      setNickname(cleanNick);
+      setNameWarning(false);
+    }
+    localStorage.setItem('cambio_player_name', cleanNick);
+    sessionStorage.setItem('nickname', cleanNick);
+    tryMobileFullscreen();
+    sessionStorage.setItem('avatar', '♠');
+    sessionStorage.setItem('botDifficulty', 'casual');
+    sessionStorage.removeItem('roomId');
+    sessionStorage.setItem('playerId', 'local');
+    sessionStorage.setItem('seat', '0');
+    sessionStorage.setItem('isHost', 'true');
+    navigate('/game/local?guided=1');
   };
 
   const handleCreateRoom = async () => {
@@ -1080,12 +1095,12 @@ export function HomeScreen() {
               </AnimatePresence>
             </div>
 
-            {/* Alt Yardımcı Bar: 1 Dk Öğren & Kurallar (Tekil, tekrarsız) */}
+            {/* Alt Yardımcı Bar: Canlı Rehberli Demo & Kurallar (Tekil, tekrarsız) */}
             <div className="flex flex-col gap-2.5 w-full pt-3 border-t border-white/10">
               <div className="grid grid-cols-2 gap-2.5 w-full">
                 <button
                   type="button"
-                  onClick={() => setShowTutorial(true)}
+                  onClick={handleStartGuidedDemo}
                   className="py-2.5 px-3 rounded-xl bg-[#fae19c]/12 hover:bg-[#fae19c]/20 border border-[#f3d47c]/40 text-[#fae19c] font-bold text-xs tracking-wide transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <svg
@@ -1176,26 +1191,15 @@ export function HomeScreen() {
                 ✕
               </button>
               <RulesPanel
-                onStartTutorial={() => {
+                onStartGuidedDemo={() => {
                   setShowRules(false);
-                  setShowTutorial(true);
+                  handleStartGuidedDemo();
                 }}
               />
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* İnteraktif 1 Dakikalık Öğren & Oyna Simülasyonu (Lazy-loaded — açılmadıkça 0 KB) */}
-      {showTutorial && (
-        <Suspense fallback={null}>
-          <InteractiveTutorialModal
-            open={showTutorial}
-            onClose={() => setShowTutorial(false)}
-            onStartPracticeMatch={handlePlayWithBots}
-          />
-        </Suspense>
-      )}
 
       {/* Sade Tek Satır Footer (Diğer SEO sayfaları sitemap.xml, prerender ve /rules içinde bağlantılı) */}
       <footer className="relative z-10 w-full max-w-[78rem] pt-1 flex items-center justify-center gap-3 text-[11px] text-emerald-100/55">
@@ -1217,7 +1221,7 @@ export function HomeScreen() {
           {t.hs_privacy}
         </Link>
         <span className="opacity-50">·</span>
-        <span className="font-mono text-white/35">v50</span>
+        <span className="font-mono text-white/35">v51</span>
       </footer>
     </div>
   );

@@ -1,5 +1,5 @@
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
-import { useEffect, useCallback, useState, useLayoutEffect, useMemo, lazy, Suspense } from 'react';
+import { useEffect, useCallback, useState, useLayoutEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGameStore, advanceTurn } from '../store/useGameStore';
 import { useRealtimeGame } from '../hooks/useRealtimeGame';
@@ -10,6 +10,10 @@ import { ChatPanel } from '../components/ChatPanel';
 import { GameLog } from '../components/GameLog';
 import { RulesPanel } from '../components/RulesPanel';
 import { SmartCoachBanner } from '../components/SmartCoachBanner';
+import {
+  GuidedOnboardingOverlay,
+  GUIDED_ONBOARDING_KEY,
+} from '../components/GuidedOnboardingOverlay';
 import { GameBackgroundOverlay } from '../components/GameBackgroundOverlay';
 import { Leaderboard } from '../components/Leaderboard';
 import { useToastStore } from '../store/useToastStore';
@@ -27,12 +31,6 @@ import { pickRandomBotNames, isBotPlayerRecord } from '../utils/botNames';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
 import { useProportionalViewportScale } from '../hooks/useProportionalViewportScale';
 import { track } from '../utils/analytics';
-
-const InteractiveTutorialModal = lazy(() =>
-  import('../components/InteractiveTutorialModal').then((m) => ({
-    default: m.InteractiveTutorialModal,
-  }))
-);
 
 const EMPTY_POSITIONS: number[] = [];
 
@@ -186,7 +184,20 @@ export function GameBoard() {
   const [isMuted, setIsMuted] = useState(() => SoundManager.getMuted());
   const [showCustomize, setShowCustomize] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [showTutorial, setShowTutorial] = useState(false);
+  const [guidedRunId, setGuidedRunId] = useState(0);
+  const [showGuided, setShowGuided] = useState<boolean>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('guided') === '1') return true;
+      if (lobbyInfo.roomId !== '') return false;
+      return localStorage.getItem(GUIDED_ONBOARDING_KEY) !== 'true';
+    } catch {
+      return false;
+    }
+  });
+  const handleCompleteGuided = useCallback(() => {
+    setShowGuided(false);
+  }, []);
   const [showCoach, setShowCoach] = useState<boolean>(() => {
     try {
       return localStorage.getItem('cambio_coach_enabled') !== 'false';
@@ -597,7 +608,15 @@ export function GameBoard() {
   const handleCloseSettings = useCallback(() => setShowSettings(false), []);
   const handleToggleMute = useCallback(() => setIsMuted(SoundManager.toggleMute()), []);
   const handleOpenDecks = useCallback(() => setShowCustomize(true), []);
-  const handleOpenTutorial = useCallback(() => setShowTutorial(true), []);
+  const handleStartGuidedDemo = useCallback(() => {
+    setShowSettings(false);
+    setActiveMobilePanel(null);
+    setGuidedRunId((n) => n + 1);
+    setShowGuided(true);
+    if (!isOnlineMode) {
+      initGame(getLocalNick(), localBotNames);
+    }
+  }, [isOnlineMode, initGame, getLocalNick, localBotNames]);
 
   const handlePlayAgain = useCallback(() => {
     if (isOnlineMode) {
@@ -1084,12 +1103,23 @@ export function GameBoard() {
             {!isMobilePortrait && (
               <div className="absolute bottom-2.5 left-3 z-30 pointer-events-auto">
                 <SmartCoachBanner
-                  visible={showCoach}
+                  visible={showCoach && !showGuided}
                   mySeat={lobbyInfo.seat}
                   onDismiss={toggleCoach}
                 />
               </div>
             )}
+
+            {/* Clash-of-Clans Tarzı Oyun İçi Canlı Rehber — Boş yeşil çuha şeridine oturur (0 çakışma) */}
+            <GuidedOnboardingOverlay
+              key={guidedRunId}
+              active={showGuided}
+              mySeat={lobbyInfo.seat}
+              myPlayerId={me?.id ?? lobbyInfo.playerId}
+              isMobilePortrait={isMobilePortrait}
+              isShortPortrait={isShortPortrait}
+              onComplete={handleCompleteGuided}
+            />
 
             {/* ─── Birleşik Klasik 3×3 Masa Düzeni: Üst & Alt Oyuncular col-span-3 (Asla sağa taşmaz!) ─── */}
             <div
@@ -1149,7 +1179,7 @@ export function GameBoard() {
                 {isMobilePortrait && showMobileCoach && (
                   <div className="z-30 pointer-events-auto -mt-2 mb-1 max-w-full">
                     <SmartCoachBanner
-                      visible={showCoach}
+                      visible={showCoach && !showGuided}
                       mySeat={lobbyInfo.seat}
                       onDismiss={toggleCoach}
                     />
@@ -1159,7 +1189,9 @@ export function GameBoard() {
                 <div className="relative flex flex-col items-center">
                   <div className="absolute bottom-[calc(100%+16px)] sm:bottom-[calc(100%+18px)] left-1/2 -translate-x-1/2 w-[min(86vw,360px)] sm:w-max sm:max-w-[90vw] flex flex-col items-center gap-1.5 sm:gap-2 justify-center z-[100] pointer-events-none">
                     <StickFeedbackBanner />
-                    <GameBackgroundOverlay myPlayerId={me?.id ?? lobbyInfo.playerId} />
+                    {!(showGuided && phase === 'peek' && peekState === 'select') && (
+                      <GameBackgroundOverlay myPlayerId={me?.id ?? lobbyInfo.playerId} />
+                    )}
                   </div>
 
                   <CenterArea 
@@ -1339,7 +1371,7 @@ export function GameBoard() {
         {/* SAĞ PANEL: Yalnızca Masaüstünde (isDesktop) mount edilir */}
         {isDesktop && (
           <div className="flex w-[19.5rem] shrink-0 flex-col gap-3 z-50 min-h-0">
-            <RulesPanel onStartTutorial={() => setShowTutorial(true)} />
+            <RulesPanel onStartGuidedDemo={handleStartGuidedDemo} />
             <Leaderboard />
           </div>
         )}
@@ -1357,15 +1389,8 @@ export function GameBoard() {
         showCoach={showCoach}
         onToggleCoach={toggleCoach}
         onOpenDecks={handleOpenDecks}
-        onOpenTutorial={handleOpenTutorial}
+        onOpenTutorial={handleStartGuidedDemo}
       />
-
-      {/* İnteraktif 1 Dakikalık Öğretici (Lazy-loaded) */}
-      {showTutorial && (
-        <Suspense fallback={null}>
-          <InteractiveTutorialModal open={showTutorial} onClose={() => setShowTutorial(false)} />
-        </Suspense>
-      )}
 
       {/* MOBİL ÇEKMECE (BOTTOM SHEET) MODALI — Hızlı GPU geçişi (sıfır lag) */}
       <AnimatePresence>
@@ -1434,12 +1459,7 @@ export function GameBoard() {
                   />
                 )}
                 {activeMobilePanel === 'rules' && (
-                  <RulesPanel
-                    onStartTutorial={() => {
-                      setActiveMobilePanel(null);
-                      setShowTutorial(true);
-                    }}
-                  />
+                  <RulesPanel onStartGuidedDemo={handleStartGuidedDemo} />
                 )}
                 {activeMobilePanel === 'leaderboard' && <Leaderboard />}
               </div>

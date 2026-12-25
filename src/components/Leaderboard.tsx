@@ -100,8 +100,8 @@ export function Leaderboard() {
                     : 'bg-black/25 border-white/[0.06] hover:bg-black/35'
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-3 min-w-0">
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
                   {/* Madalyon Sıra Rozeti */}
                   <div
                     className="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black font-['JetBrains_Mono'] shrink-0 shadow-sm"
@@ -114,39 +114,37 @@ export function Leaderboard() {
                     {index + 1}
                   </div>
 
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-white font-bold text-xs truncate">
+                  <div className="flex items-center gap-1 min-w-0 flex-1">
+                    <span className="text-white font-bold text-xs truncate min-w-[2.5rem]">
                       {formatPlayerName(entry.nickname, lang)}
                     </span>
                     {isBotPlayerRecord({ id: entry.playerId, isBot: playerState?.isBot }) && (
-                      <span className="px-1.5 py-[1px] rounded bg-sky-400/15 border border-sky-300/30 text-[8px] font-black tracking-wider text-sky-200 uppercase shrink-0">
+                      <span className="px-1 py-[1px] rounded bg-sky-400/15 border border-sky-300/30 text-[8px] font-black tracking-wider text-sky-200 uppercase shrink-0">
                         BOT
                       </span>
                     )}
                     {playerState?.isCurrentTurn && (
-                      <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--gold)]/20 border border-[var(--gold)]/45 text-[9px] font-extrabold text-[var(--gold-light)] uppercase shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold-light)] animate-pulse" />
-                        {lang === 'tr' ? 'Sırada' : 'Turn'}
-                      </span>
+                      <span
+                        className="w-2 h-2 rounded-full bg-[var(--gold-light)] animate-pulse shrink-0"
+                        title={lang === 'tr' ? 'Sırada' : 'Current Turn'}
+                      />
                     )}
                   </div>
                 </div>
 
                 {/* Orta: Eldeki kart adedi minyatür göstergesi */}
-                <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-white/[0.03] border border-white/[0.05]" title={t.cardCount(playerState?.cards.length ?? 4)}>
-                  <div className="flex items-center gap-0.5">
-                    {Array.from({ length: Math.min(6, playerState?.cards.length ?? 4) }).map((_, ci) => (
-                      <div
-                        key={ci}
-                        className="w-2.5 h-3.5 rounded-[2px] bg-gradient-to-b from-[#29407c] to-[#121e42] border border-[var(--gold)]/60"
-                      />
-                    ))}
-                  </div>
+                <div className="flex items-center gap-0.5 px-1.5 py-1 rounded-lg bg-white/[0.03] border border-white/[0.05] shrink-0" title={t.cardCount(playerState?.cards.length ?? 4)}>
+                  {Array.from({ length: Math.min(6, playerState?.cards.length ?? 4) }).map((_, ci) => (
+                    <div
+                      key={ci}
+                      className="w-2 h-3 rounded-[2px] bg-gradient-to-b from-[#29407c] to-[#121e42] border border-[var(--gold)]/60"
+                    />
+                  ))}
                 </div>
 
                 {/* Sağ: Toplam Puan */}
                 <span
-                  className={`font-black text-xs font-['JetBrains_Mono'] px-3 py-1 rounded-xl border shrink-0 ${
+                  className={`font-black text-xs font-['JetBrains_Mono'] px-2.5 py-1 rounded-xl border shrink-0 ${
                     isFirst
                       ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black border-amber-100 shadow-xs'
                       : 'bg-black/40 text-[var(--gold-light)] border-[var(--gold)]/25'

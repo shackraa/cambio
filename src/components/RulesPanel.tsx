@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '../store/useGameStore';
 import { useLangStore } from '../store/useLangStore';
@@ -6,15 +6,81 @@ import { translations } from '../i18n/translations';
 
 interface RulesPanelProps {
   onStartTutorial?: () => void;
+  onStartGuidedDemo?: () => void;
 }
 
-export function RulesPanel({ onStartTutorial }: RulesPanelProps = {}) {
+const DEMO_LABELS = {
+  en: {
+    btn: 'Live Demo',
+    ctaTitle: 'Learn in a Live Guided Match',
+    ctaSub: 'Step-by-step arrows right on the real table (30s)',
+    ctaBadge: 'PLAY',
+    headerSub: 'How to Play & Card Powers',
+    guideTitle: 'GAME GUIDE',
+  },
+  tr: {
+    btn: 'Canlı Demo',
+    ctaTitle: 'Canlı Rehberli Maçta Öğren',
+    ctaSub: 'Gerçek masada adım adım oklarla oyna (30 sn)',
+    ctaBadge: 'BAŞLA',
+    headerSub: 'Nasıl Oynanır & Kart Güçleri',
+    guideTitle: 'OYUN REHBERİ',
+  },
+  de: {
+    btn: 'Live-Demo',
+    ctaTitle: 'Im geführten Live-Match lernen',
+    ctaSub: 'Schritt-für-Schritt-Pfeile direkt am Spieltisch (30s)',
+    ctaBadge: 'START',
+    headerSub: 'Spielanleitung & Kartenkräfte',
+    guideTitle: 'SPIELANLEITUNG',
+  },
+  fr: {
+    btn: 'Démo Live',
+    ctaTitle: 'Apprendre en partie guidée',
+    ctaSub: 'Flèches étape par étape sur la vraie table (30s)',
+    ctaBadge: 'JOUER',
+    headerSub: 'Comment jouer & Pouvoirs',
+    guideTitle: 'GUIDE DU JEU',
+  },
+  es: {
+    btn: 'Demo Viva',
+    ctaTitle: 'Aprende en partida guiada',
+    ctaSub: 'Flechas paso a paso en la mesa real (30s)',
+    ctaBadge: 'JUGAR',
+    headerSub: 'Cómo jugar y Poderes',
+    guideTitle: 'GUÍA DEL JUEGO',
+  },
+  pt: {
+    btn: 'Demo Viva',
+    ctaTitle: 'Aprenda em partida guiada',
+    ctaSub: 'Setas passo a passo direto na mesa real (30s)',
+    ctaBadge: 'JOGAR',
+    headerSub: 'Como Jogar e Poderes',
+    guideTitle: 'GUIA DO JOGO',
+  },
+  it: {
+    btn: 'Demo Live',
+    ctaTitle: 'Impara con partita guidata',
+    ctaSub: 'Frecce passo dopo passo sul vero tavolo (30s)',
+    ctaBadge: 'GIOCA',
+    headerSub: 'Come giocare e Poteri',
+    guideTitle: 'GUIDA AL GIOCO',
+  },
+} as const;
+
+export const RulesPanel = memo(function RulesPanel({
+  onStartTutorial,
+  onStartGuidedDemo,
+}: RulesPanelProps = {}) {
   const lang = useLangStore((s) => s.lang);
   const t = translations[lang];
+  const demoCopy = DEMO_LABELS[lang] ?? DEMO_LABELS.en;
+  const startDemoHandler = onStartGuidedDemo ?? onStartTutorial;
   const activePower = useGameStore(s => s.activePower);
   const phase = useGameStore(s => s.phase);
 
-  const [activeTab, setActiveTab] = useState<'powers' | 'rules'>('powers');
+  // Önce "Nasıl Oynanır" açılır, sonra "Kart Güçleri" gelir
+  const [activeTab, setActiveTab] = useState<'rules' | 'powers'>('rules');
 
   const CARD_POWERS = [
     {
@@ -108,37 +174,29 @@ export function RulesPanel({ onStartTutorial }: RulesPanelProps = {}) {
             </div>
             <div className="flex flex-col">
               <h3 className="text-amber-50 font-extrabold text-xs uppercase tracking-[0.16em] font-['Cinzel']">
-                {lang === 'tr' ? 'OYUN REHBERİ' : 'GAME GUIDE'}
+                {demoCopy.guideTitle}
               </h3>
               <span className="text-[10px] text-emerald-200/55 font-medium mt-0.5">
-                {lang === 'tr' ? 'Kart Güçleri & Kurallar' : 'Powers & Rules'}
+                {demoCopy.headerSub}
               </span>
             </div>
           </div>
-          {onStartTutorial && (
+          {startDemoHandler && (
             <button
               type="button"
-              onClick={onStartTutorial}
-              className="btn-gold-3d px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider cursor-pointer shrink-0"
+              onClick={startDemoHandler}
+              className="btn-gold-3d px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider cursor-pointer shrink-0 flex items-center gap-1"
             >
-              {lang === 'tr' ? '1 Dk Pratik' : '1m Tutorial'}
+              <svg className="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              <span>{demoCopy.btn}</span>
             </button>
           )}
         </div>
 
-        {/* Geniş, Ferah Sekme Anahtarı */}
+        {/* Geniş, Ferah Sekme Anahtarı: Önce Nasıl Oynanır, sonra Kart Güçleri */}
         <div className="grid grid-cols-2 bg-black/40 p-1 rounded-xl border border-[var(--gold)]/25 shadow-inner gap-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab('powers')}
-            className={`py-1.5 px-3 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
-              activeTab === 'powers'
-                ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black shadow-sm'
-                : 'text-emerald-100/70 hover:text-white'
-            }`}
-          >
-            {t.powersSubtitle}
-          </button>
           <button
             type="button"
             onClick={() => setActiveTab('rules')}
@@ -149,6 +207,17 @@ export function RulesPanel({ onStartTutorial }: RulesPanelProps = {}) {
             }`}
           >
             {t.howToPlaySubtitle}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('powers')}
+            className={`py-1.5 px-3 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              activeTab === 'powers'
+                ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-black shadow-sm'
+                : 'text-emerald-100/70 hover:text-white'
+            }`}
+          >
+            {t.powersSubtitle}
           </button>
         </div>
       </div>
@@ -237,6 +306,32 @@ export function RulesPanel({ onStartTutorial }: RulesPanelProps = {}) {
               transition={{ duration: 0.2 }}
               className="space-y-2"
             >
+              {/* Clash-of-Clans Tarzı Canlı Rehberli Maç Başlatıcı */}
+              {startDemoHandler && (
+                <button
+                  type="button"
+                  onClick={startDemoHandler}
+                  className="w-full text-left flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-[#fae19c]/20 via-[#d4a843]/14 to-emerald-900/40 hover:from-[#fae19c]/28 hover:to-emerald-800/45 border border-[#fae19c]/55 transition-all cursor-pointer group"
+                >
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-[#fae19c] to-[#c79531] text-[#1c1302] flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform">
+                    <svg className="w-4 h-4 translate-x-[1px]" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="6 4 20 12 6 20 6 4" />
+                    </svg>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs font-extrabold text-[#fae19c] leading-tight">
+                      {demoCopy.ctaTitle}
+                    </div>
+                    <p className="text-[11px] text-emerald-100/80 leading-snug mt-0.5 font-medium">
+                      {demoCopy.ctaSub}
+                    </p>
+                  </div>
+                  <span className="px-2 py-1 rounded-lg bg-[#fae19c] text-[#1c1302] text-[10px] font-black uppercase tracking-wider shrink-0">
+                    {demoCopy.ctaBadge}
+                  </span>
+                </button>
+              )}
+
               {/* Görsel Tur Akışı Özeti (1 Bakışta Oyun Döngüsü) */}
               <div className="grid grid-cols-4 gap-1 p-2 rounded-2xl bg-black/35 border border-[var(--gold)]/25 text-center">
                 {(lang === 'tr'
@@ -287,4 +382,4 @@ export function RulesPanel({ onStartTutorial }: RulesPanelProps = {}) {
       </div>
     </div>
   );
-}
+});
