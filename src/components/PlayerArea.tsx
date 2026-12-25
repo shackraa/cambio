@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect, memo } from 'react';
+import { useState, useEffect, useMemo, memo } from 'react';
 import type { Player, Card } from '../types/game';
 import { CardGrid } from './CardGrid';
 import { GameCard } from './GameCard';
@@ -96,6 +96,7 @@ interface PlayerAreaProps {
   isMe?: boolean;
   compact?: boolean;
   ultraCompact?: boolean;
+  grid2x2?: boolean;
   size?: 'xs' | 'sm' | 'md' | 'lg';
   canInteract?: boolean;
   onCardClick?: (position: number) => void;
@@ -105,17 +106,20 @@ interface PlayerAreaProps {
   onDiscardDrawn?: () => void;
 }
 
+const EMPTY_POSITIONS: number[] = [];
+
 export const PlayerArea = memo(function PlayerArea({
   player,
   position,
   isMe,
   compact = false,
   ultraCompact = false,
+  grid2x2 = false,
   size,
   canInteract = true,
   onCardClick,
-  highlightPositions = [],
-  swapHighlightPositions = [],
+  highlightPositions = EMPTY_POSITIONS,
+  swapHighlightPositions = EMPTY_POSITIONS,
   drawnCard,
   onDiscardDrawn,
 }: PlayerAreaProps) {
@@ -150,65 +154,64 @@ export const PlayerArea = memo(function PlayerArea({
 
   const peekSelectedPositions = useGameStore((s) => s.peekSelectedPositions);
 
-  const mergedHighlightPositions = [...highlightPositions];
-
-  // Peek fazında seçilen kartlar activePeekPositions üzerinden yumuşak aurayla gösterilir
-  const activePeekPositions: number[] = [];
-  if (phase === 'peek') {
-    const selections = peekSelectedPositions.filter(
-      (p) => p.playerId === player.id
-    );
-    selections.forEach((s) => {
-      activePeekPositions.push(s.pos);
-    });
-  }
-  if (peekTarget && peekTarget.playerId === player.id) {
-    if (peekTarget.cardId) {
-      const idx = player.cards.findIndex(c => c.id === peekTarget.cardId);
-      if (idx !== -1) {
-        activePeekPositions.push(idx);
-      }
-    } else {
-      activePeekPositions.push(peekTarget.position);
-    }
-  }
-
-  const processedCards = player.cards.map((card, idx) => {
-    if (card.isRevealed) {
-      return card;
-    }
-
-    // GLITCH FIX: Bilinen kart yalnızca tam aynı kart ID'si ile eşleşir.
-    // Kart eksildiğinde komşu kartların yanlışlıkla açılması veya başkasının rank'ını alması kesinlikle önlenir.
-    const known = knownCards.find(
-      (k) => (k.cardId ? k.cardId === card.id : k.card.id === card.id)
-    );
-    const isActive =
-      known && (!known.expiresAt || known.expiresAt > Date.now());
-    if (isActive && known.card.id === card.id) {
-      return {
-        ...card,
-        rank: known.card.rank,
-        suit: known.card.suit,
-        value: known.card.value,
-        isRevealed: true,
-      };
-    }
-
-    // PEEK - REVEAL FAZI İÇİN (Sadece kendi kartlarını kendin gör)
-    if (phase === 'peek' && peekState === 'reveal' && isMe) {
-      if (activePeekPositions.includes(idx)) {
-        return { ...card, isRevealed: true };
+  const activePeekPositions = useMemo(() => {
+    const out: number[] = [];
+    if (phase === 'peek') {
+      for (const p of peekSelectedPositions) {
+        if (p.playerId === player.id) out.push(p.pos);
       }
     }
-
-    // GÜVENLİK KALKANI: Diğer durumlarda kapalı
-    if (phase !== 'peek' && phase !== 'results') {
-      return { ...card, isRevealed: false };
+    if (peekTarget && peekTarget.playerId === player.id) {
+      if (peekTarget.cardId) {
+        const idx = player.cards.findIndex((c) => c.id === peekTarget.cardId);
+        if (idx !== -1) out.push(idx);
+      } else {
+        out.push(peekTarget.position);
+      }
     }
+    return out;
+  }, [phase, peekSelectedPositions, player.id, player.cards, peekTarget]);
 
-    return card;
-  });
+  const processedCards = useMemo(
+    () =>
+      player.cards.map((card, idx) => {
+        if (card.isRevealed) {
+          return card;
+        }
+
+        // GLITCH FIX: Bilinen kart yalnızca tam aynı kart ID'si ile eşleşir.
+        // Kart eksildiğinde komşu kartların yanlışlıkla açılması veya başkasının rank'ını alması kesinlikle önlenir.
+        const known = knownCards.find((k) =>
+          k.cardId ? k.cardId === card.id : k.card.id === card.id
+        );
+        const isActive =
+          known && (!known.expiresAt || known.expiresAt > Date.now());
+        if (isActive && known.card.id === card.id) {
+          return {
+            ...card,
+            rank: known.card.rank,
+            suit: known.card.suit,
+            value: known.card.value,
+            isRevealed: true,
+          };
+        }
+
+        // PEEK - REVEAL FAZI İÇİN (Sadece kendi kartlarını kendin gör)
+        if (phase === 'peek' && peekState === 'reveal' && isMe) {
+          if (activePeekPositions.includes(idx)) {
+            return { ...card, isRevealed: true };
+          }
+        }
+
+        // GÜVENLİK KALKANI: Diğer durumlarda kapalı
+        if (phase !== 'peek' && phase !== 'results') {
+          return { ...card, isRevealed: false };
+        }
+
+        return card;
+      }),
+    [player.cards, knownCards, phase, peekState, isMe, activePeekPositions]
+  );
 
   return (
     <div
@@ -316,13 +319,17 @@ export const PlayerArea = memo(function PlayerArea({
       {player.isCurrentTurn && phase === 'action' && drawnCard && (
         <div
           className={`absolute flex items-center gap-2 sm:gap-3 z-50 ${
-            isVertical
+            grid2x2
               ? position === 'left'
-                ? 'left-full ml-2 sm:ml-5'
-                : 'right-full mr-2 sm:mr-5'
-              : position === 'top'
-                ? 'top-full mt-1.5 sm:mt-3 left-1/2 -translate-x-1/2'
-                : 'bottom-full mb-1.5 sm:mb-3 left-1/2 -translate-x-1/2'
+                ? 'left-full ml-2 top-1/2 -translate-y-1/2'
+                : 'right-full mr-2 top-1/2 -translate-y-1/2'
+              : isVertical
+                ? position === 'left'
+                  ? 'left-full ml-2 sm:ml-5'
+                  : 'right-full mr-2 sm:mr-5'
+                : position === 'top'
+                  ? 'top-full mt-1.5 sm:mt-3 left-1/2 -translate-x-1/2'
+                  : 'bottom-full mb-1.5 sm:mb-3 left-1/2 -translate-x-1/2'
           }`}
         >
           <DrawnCardDisplay
@@ -340,10 +347,10 @@ export const PlayerArea = memo(function PlayerArea({
         <CardGrid
           cards={processedCards}
           size={cardSize}
-          direction={isVertical ? 'vertical' : 'horizontal'}
+          direction={grid2x2 ? 'grid2x2' : isVertical ? 'vertical' : 'horizontal'}
           canInteract={canInteract && !!onCardClick}
           onCardClick={onCardClick}
-          highlightPositions={mergedHighlightPositions}
+          highlightPositions={highlightPositions}
           swapHighlightPositions={swapHighlightPositions}
           peekPositions={activePeekPositions}
           isDealing={phase === 'peek' && peekState === 'dealing'}

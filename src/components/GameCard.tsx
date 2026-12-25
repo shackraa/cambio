@@ -327,6 +327,7 @@ export const GameCard = memo(function GameCard({
             height: '100%',
             position: 'relative',
             transformStyle: 'preserve-3d',
+            willChange: 'transform',
           }}
           initial={false}
           animate={{

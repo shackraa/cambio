@@ -1,13 +1,18 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Tilt from 'react-parallax-tilt';
 import { useRoom } from '../hooks/useRoom';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { RulesPanel } from '../components/RulesPanel';
-import { InteractiveTutorialModal } from '../components/InteractiveTutorialModal';
 import { GameCard } from '../components/GameCard';
 import { LanguageSelector } from '../components/LanguageSelector';
 import { BuyMeACoffeeButton } from '../components/BuyMeACoffeeButton';
+
+const InteractiveTutorialModal = lazy(() =>
+  import('../components/InteractiveTutorialModal').then((m) => ({
+    default: m.InteractiveTutorialModal,
+  }))
+);
 import { useLangStore } from '../store/useLangStore';
 import { useCustomizationStore, type CardBackSkin } from '../store/useCustomizationStore';
 import { translations } from '../i18n/translations';
@@ -1129,12 +1134,16 @@ export function HomeScreen() {
         )}
       </AnimatePresence>
 
-      {/* İnteraktif 1 Dakikalık Öğren & Oyna Simülasyonu */}
-      <InteractiveTutorialModal
-        open={showTutorial}
-        onClose={() => setShowTutorial(false)}
-        onStartPracticeMatch={handlePlayWithBots}
-      />
+      {/* İnteraktif 1 Dakikalık Öğren & Oyna Simülasyonu (Lazy-loaded — açılmadıkça 0 KB) */}
+      {showTutorial && (
+        <Suspense fallback={null}>
+          <InteractiveTutorialModal
+            open={showTutorial}
+            onClose={() => setShowTutorial(false)}
+            onStartPracticeMatch={handlePlayWithBots}
+          />
+        </Suspense>
+      )}
 
       {/* SEO İç Linkler + Sürüm (Çerçeve içinde sade tek satır) */}
       <footer className="relative z-10 w-full max-w-[78rem] pt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-emerald-100/50">
@@ -1169,7 +1178,7 @@ export function HomeScreen() {
           {t.hs_privacy}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/35">v42</span>
+        <span className="font-mono text-white/35">v43</span>
       </footer>
     </div>
   );

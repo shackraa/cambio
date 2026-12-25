@@ -1,5 +1,5 @@
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
-import { useEffect, useCallback, useState, useLayoutEffect } from 'react';
+import { useEffect, useCallback, useState, useLayoutEffect, useMemo, lazy, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useGameStore, advanceTurn } from '../store/useGameStore';
 import { useRealtimeGame } from '../hooks/useRealtimeGame';
@@ -9,11 +9,9 @@ import { TurnIndicator } from '../components/TurnIndicator';
 import { ChatPanel } from '../components/ChatPanel';
 import { GameLog } from '../components/GameLog';
 import { RulesPanel } from '../components/RulesPanel';
-import { InteractiveTutorialModal } from '../components/InteractiveTutorialModal';
 import { SmartCoachBanner } from '../components/SmartCoachBanner';
 import { GameBackgroundOverlay } from '../components/GameBackgroundOverlay';
 import { Leaderboard } from '../components/Leaderboard';
-import { ToastContainer } from '../components/ToastContainer';
 import { useToastStore } from '../store/useToastStore';
 import { useLangStore } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
@@ -30,24 +28,78 @@ import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
 import { useProportionalViewportScale } from '../hooks/useProportionalViewportScale';
 import { track } from '../utils/analytics';
 
+const InteractiveTutorialModal = lazy(() =>
+  import('../components/InteractiveTutorialModal').then((m) => ({
+    default: m.InteractiveTutorialModal,
+  }))
+);
+
+const EMPTY_POSITIONS: number[] = [];
+
+const TABLE_THEME_GRADIENTS = {
+  emerald: 'radial-gradient(ellipse at center, #2b7a60 0%, #1b5643 62%, #123b2e 100%)',
+  ocean: 'radial-gradient(ellipse at center, #24608a 0%, #164060 62%, #0e2a40 100%)',
+  burgundy: 'radial-gradient(ellipse at center, #73293b 0%, #4d1a27 62%, #331019 100%)',
+};
+
 function computeLayoutMetrics() {
   const w = typeof window !== 'undefined' ? window.innerWidth : 1480;
   const h = typeof window !== 'undefined' ? window.innerHeight : 820;
   const isFs = typeof document !== 'undefined' && Boolean(document.fullscreenElement);
-  // 15 inç laptop (1280x610, 1366x660, 1536x740) ve büyük monitörler aynı masaüstü mizanpajını kullanır;
-  // root rem ölçeklemesi tüm öğeleri birebir aynı oranda tutar!
-  const isDesktop = w >= 900 && h >= 500;
-  // Normal dikey telefonlarda (w >= 360 ve h >= 640) kartları %60 daha büyük & rahat 'sm' boyutunda göster;
-  // yalnızca gerçekten basık/dar ekranlarda 'xs' kullan.
-  const isUltraCompact = !isDesktop && (h < 560 || w < 360);
+  const isPortrait = h > w;
+  const isTouchPhone =
+    typeof navigator !== 'undefined' &&
+    navigator.maxTouchPoints > 0 &&
+    Math.min(window.screen.width, window.screen.height) <= 520;
+
+  // Dikey telefonlarda veya dokunmatik telefonlarda ASLA 3 sütunlu masaüstü yan panelleri açılmaz!
+  const isDesktop = !isPortrait && !isTouchPhone && w >= 1024 && h >= 520;
+  const isMobilePortrait = !isDesktop && isPortrait;
+  const isUltraCompact = !isDesktop && !isMobilePortrait && h < 520;
   const isCompact = !isDesktop && !isUltraCompact;
-  const cardSize: 'xs' | 'sm' | 'md' | 'lg' = isDesktop ? 'lg' : isUltraCompact ? 'xs' : 'sm';
+
+  const cardSize: 'xs' | 'sm' | 'md' | 'lg' = isDesktop
+    ? 'lg'
+    : isMobilePortrait
+      ? w >= 360
+        ? 'md'
+        : 'sm'
+      : isUltraCompact
+        ? 'xs'
+        : 'sm';
+
+  const opponentCardSize: 'xs' | 'sm' | 'md' | 'lg' = isDesktop
+    ? 'lg'
+    : isMobilePortrait
+      ? 'xs'
+      : cardSize;
+
+  const myCardSize: 'xs' | 'sm' | 'md' | 'lg' = isDesktop
+    ? 'lg'
+    : isMobilePortrait
+      ? w >= 360
+        ? 'md'
+        : 'sm'
+      : cardSize;
+
+  const centerCardSize: 'xs' | 'sm' | 'md' | 'lg' = isDesktop
+    ? 'lg'
+    : isMobilePortrait
+      ? w >= 360
+        ? 'md'
+        : 'sm'
+      : cardSize;
+
   return {
     isDesktop,
+    isMobilePortrait,
     isCompact,
     isUltraCompact,
     cardSize,
-    hideMobileTabBar: isFs || h < 540,
+    opponentCardSize,
+    myCardSize,
+    centerCardSize,
+    hideMobileTabBar: isFs || (!isMobilePortrait && h < 540),
   };
 }
 
@@ -149,12 +201,6 @@ export function GameBoard() {
   const [activeMobilePanel, setActiveMobilePanel] = useState<'log' | 'chat' | 'rules' | 'leaderboard' | null>(null);
   const tableTheme = useCustomizationStore(s => s.tableTheme);
 
-  const TABLE_THEME_GRADIENTS = {
-    emerald:  'radial-gradient(ellipse at center, #2b7a60 0%, #1b5643 62%, #123b2e 100%)',
-    ocean:    'radial-gradient(ellipse at center, #24608a 0%, #164060 62%, #0e2a40 100%)',
-    burgundy: 'radial-gradient(ellipse at center, #73293b 0%, #4d1a27 62%, #331019 100%)',
-  };
-
   // Masaüstü (tüm inçler eşit oran) / Mobil sığdırma tespiti
   const [layoutMetrics, setLayoutMetrics] = useState(computeLayoutMetrics);
 
@@ -171,7 +217,17 @@ export function GameBoard() {
     };
   }, []);
 
-  const { isDesktop, isCompact, isUltraCompact, cardSize, hideMobileTabBar } = layoutMetrics;
+  const {
+    isDesktop,
+    isMobilePortrait,
+    isCompact,
+    isUltraCompact,
+    cardSize,
+    opponentCardSize,
+    myCardSize,
+    centerCardSize,
+    hideMobileTabBar,
+  } = layoutMetrics;
 
   const transitionPeekState = useGameStore(s => s.transitionPeekState);
   const peekSelectedPositions = useGameStore(s => s.peekSelectedPositions);
@@ -428,14 +484,113 @@ export function GameBoard() {
     }
   }, [phase, activePower, myTurn, lobbyInfo.seat, powerSelection, handleUsePower, doAction, discardPile, stickCard, giveCardToOpponent, swapCard, isOnlineMode, sendAction, cambioCaller, langStore.lang]);
 
-  const getSwapHighlightsForSeat = (seat: number) =>
-    lastSwappedPositions.filter(p => p.seat === seat).map(p => p.pos);
-
   const topPlayer = players.find(p => (p.seat - lobbyInfo.seat + 4) % 4 === 2);
   const leftPlayer = players.find(p => (p.seat - lobbyInfo.seat + 4) % 4 === 1);
   const rightPlayer = players.find(p => (p.seat - lobbyInfo.seat + 4) % 4 === 3);
   const winnerPlayer = winner !== null ? players.find(p => p.seat === winner) : null;
   const cambioCallerPlayer = cambioCaller !== null ? players.find(p => p.seat === cambioCaller) : null;
+
+  // React.memo performans koruması: Her render'da yeni dizi/fonksiyon üretmemek için stabil referanslar
+  const swapHighlightsBySeat = useMemo(() => {
+    const map: Record<number, number[]> = {};
+    for (const item of lastSwappedPositions) {
+      if (!map[item.seat]) map[item.seat] = [];
+      map[item.seat].push(item.pos);
+    }
+    return map;
+  }, [lastSwappedPositions]);
+
+  const powerHighlightBySeat = useMemo(() => {
+    const map: Record<number, number[]> = {};
+    if (powerSelection) {
+      map[powerSelection.seat] = [powerSelection.pos];
+    }
+    return map;
+  }, [powerSelection]);
+
+  const myHighlightPositions = useMemo(() => {
+    if (phase === 'give_card' && me) {
+      return me.cards.map((_, i) => i);
+    }
+    if (me && powerHighlightBySeat[me.seat]) {
+      return powerHighlightBySeat[me.seat];
+    }
+    return EMPTY_POSITIONS;
+  }, [phase, me, powerHighlightBySeat]);
+
+  const topSeat = topPlayer?.seat;
+  const leftSeat = leftPlayer?.seat;
+  const rightSeat = rightPlayer?.seat;
+  const mySeat = me?.seat;
+
+  const handleTopCardClick = useCallback(
+    (pos: number) => {
+      if (topSeat !== undefined) handleCardClick(topSeat, pos);
+    },
+    [topSeat, handleCardClick]
+  );
+  const handleLeftCardClick = useCallback(
+    (pos: number) => {
+      if (leftSeat !== undefined) handleCardClick(leftSeat, pos);
+    },
+    [leftSeat, handleCardClick]
+  );
+  const handleRightCardClick = useCallback(
+    (pos: number) => {
+      if (rightSeat !== undefined) handleCardClick(rightSeat, pos);
+    },
+    [rightSeat, handleCardClick]
+  );
+  const handleMyCardClick = useCallback(
+    (pos: number) => {
+      if (mySeat !== undefined) handleCardClick(mySeat, pos);
+    },
+    [mySeat, handleCardClick]
+  );
+
+  const handleDrawFromDeck = useCallback(
+    () => doAction(() => drawFromDeck(), { type: 'DRAW_FROM_DECK' }),
+    [doAction, drawFromDeck]
+  );
+  const handleDrawFromDiscard = useCallback(
+    () => doAction(() => drawFromDiscard(), { type: 'DRAW_FROM_DISCARD' }),
+    [doAction, drawFromDiscard]
+  );
+  const handleDiscardDrawn = useCallback(
+    () => doAction(discardDrawn, { type: 'DISCARD_DRAWN' }),
+    [doAction, discardDrawn]
+  );
+  const handleCallCambio = useCallback(
+    () => doAction(callCambio, { type: 'CALL_CAMBIO', seat: lobbyInfo.seat }),
+    [doAction, callCambio, lobbyInfo.seat]
+  );
+  const handleResetGame = useCallback(async () => {
+    if (resetCountdown !== null) return;
+    let count = 3;
+    setResetCountdown(count);
+    const interval = setInterval(() => {
+      count--;
+      if (count <= 0) {
+        clearInterval(interval);
+        setResetCountdown(null);
+        if (isOnlineMode) {
+          initGameInDB().then(() => loadGameState());
+        } else {
+          initGame(getLocalNick(), localBotNames);
+        }
+      } else {
+        setResetCountdown(count);
+      }
+    }, 1000);
+  }, [resetCountdown, isOnlineMode, initGameInDB, loadGameState, initGame, getLocalNick, localBotNames]);
+
+  const handlePlayAgain = useCallback(() => {
+    if (isOnlineMode) {
+      initGameInDB().then(() => loadGameState());
+    } else {
+      useGameStore.getState().initGame(getLocalNick(), localBotNames);
+    }
+  }, [isOnlineMode, initGameInDB, loadGameState, getLocalNick, localBotNames]);
 
   return (
     <div
@@ -444,9 +599,6 @@ export function GameBoard() {
         background: 'radial-gradient(ellipse at 50% 50%, #1d5744 0%, #11362a 62%, #0b241c 100%)',
       }}
     >
-      <ToastContainer />
-
-
       <AnimatePresence>
         {cambioFlash && (
           <motion.div
@@ -900,16 +1052,192 @@ export function GameBoard() {
               minHeight: '12rem',
             }}
           >
-            {/* Oyun İçi Akıllı Koç Rozeti (Masa sol üst köşesinde, grid yüksekliğini etkilemez) */}
-            <div className="absolute top-2.5 left-3 z-30 pointer-events-auto">
-              <SmartCoachBanner
-                visible={showCoach}
-                mySeat={lobbyInfo.seat}
-                onDismiss={toggleCoach}
-              />
-            </div>
+            {/* Masaüstü Akıllı Koç Rozeti: Sol alt boş köşede (Üstteki oyuncunun kartlarını ASLA kapatmaz!) */}
+            {!isMobilePortrait && (
+              <div className="absolute bottom-2.5 left-3 z-30 pointer-events-auto">
+                <SmartCoachBanner
+                  visible={showCoach}
+                  mySeat={lobbyInfo.seat}
+                  onDismiss={toggleCoach}
+                />
+              </div>
+            )}
 
-            {/* ─── Grid Layout: 3 satır × 3 sütun ─── */}
+            {/* ─── NATIVE MOBİL DİKEY MASA DÜZENİ (Üst Kemer 2x2 Rakipler + Geniş Merkez + Büyük Başparmak Kartları) ─── */}
+            {isMobilePortrait ? (
+              <div className="flex-1 min-h-0 flex flex-col justify-between px-2.5 py-2.5 gap-2">
+                {/* 1. ÜST KEMER: Karşı Rakip + Sol/Sağ Gerçek Cambio 2x2 Kare Rakipler */}
+                <div className="flex flex-col items-center gap-2 shrink-0">
+                  {topPlayer && (
+                    <PlayerArea
+                      player={topPlayer}
+                      position="top"
+                      compact
+                      size={opponentCardSize}
+                      canInteract={canInteractWithSeat(topPlayer.seat)}
+                      onCardClick={handleTopCardClick}
+                      highlightPositions={powerHighlightBySeat[topPlayer.seat] ?? EMPTY_POSITIONS}
+                      swapHighlightPositions={swapHighlightsBySeat[topPlayer.seat] ?? EMPTY_POSITIONS}
+                      drawnCard={drawnCard}
+                    />
+                  )}
+
+                  {(leftPlayer || rightPlayer) && (
+                    <div className="w-full flex items-start justify-between px-1 gap-2">
+                      <div>
+                        {leftPlayer && (
+                          <PlayerArea
+                            player={leftPlayer}
+                            position="left"
+                            compact
+                            grid2x2
+                            size={opponentCardSize}
+                            canInteract={canInteractWithSeat(leftPlayer.seat)}
+                            onCardClick={handleLeftCardClick}
+                            highlightPositions={powerHighlightBySeat[leftPlayer.seat] ?? EMPTY_POSITIONS}
+                            swapHighlightPositions={swapHighlightsBySeat[leftPlayer.seat] ?? EMPTY_POSITIONS}
+                            drawnCard={drawnCard}
+                          />
+                        )}
+                      </div>
+                      <div>
+                        {rightPlayer && (
+                          <PlayerArea
+                            player={rightPlayer}
+                            position="right"
+                            compact
+                            grid2x2
+                            size={opponentCardSize}
+                            canInteract={canInteractWithSeat(rightPlayer.seat)}
+                            onCardClick={handleRightCardClick}
+                            highlightPositions={powerHighlightBySeat[rightPlayer.seat] ?? EMPTY_POSITIONS}
+                            swapHighlightPositions={swapHighlightsBySeat[rightPlayer.seat] ?? EMPTY_POSITIONS}
+                            drawnCard={drawnCard}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* 2. ORTA ALAN: İnce Koç İpucu + Büyük Dokunulabilir Deste & Çöp */}
+                <div className="flex-1 min-h-0 flex flex-col items-center justify-center relative gap-2">
+                  <div className="z-30 pointer-events-auto">
+                    <SmartCoachBanner
+                      visible={showCoach}
+                      mySeat={lobbyInfo.seat}
+                      onDismiss={toggleCoach}
+                    />
+                  </div>
+
+                  <div className="relative flex flex-col items-center">
+                    <div className="absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 w-max max-w-[92vw] flex flex-col items-center gap-1.5 justify-center z-[100] pointer-events-none">
+                      <StickFeedbackBanner />
+                      <GameBackgroundOverlay myPlayerId={me?.id ?? lobbyInfo.playerId} />
+                    </div>
+
+                    <CenterArea
+                      deck={deck}
+                      discardPile={discardPile}
+                      compact
+                      cardSize={centerCardSize}
+                      canDraw={myTurn && phase === 'draw'}
+                      onDrawFromDeck={handleDrawFromDeck}
+                      onDrawFromDiscard={handleDrawFromDiscard}
+                      myPlayerId={lobbyInfo.playerId}
+                    />
+
+                    <AnimatePresence>
+                      {phase === 'power' && activePower && (
+                        <motion.div
+                          className="absolute bottom-[calc(100%+0.5rem)] left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-1.5 w-max max-w-[88vw] pointer-events-none"
+                          initial={{ opacity: 0, scale: 0.85, y: 10 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.85, y: 10 }}
+                        >
+                          <span className="text-white text-xs font-bold text-center bg-black/85 px-4 py-1.5 rounded-full border border-[var(--gold)]/40">
+                            {myTurn ? (
+                              <>
+                                {activePower === 'peek_own' && t.hint_peek_own}
+                                {activePower === 'peek_other' && t.hint_peek_other}
+                                {activePower === 'spy_swap' && (!powerSelection ? t.hint_spy_swap_1 : t.hint_spy_swap_2)}
+                                {activePower === 'blind_swap' && (!powerSelection ? t.hint_blind_swap_1 : t.hint_blind_swap_2)}
+                              </>
+                            ) : t.hint_waiting}
+                          </span>
+
+                          {myTurn && (activePower === 'blind_swap' || (activePower === 'spy_swap' && powerSelection)) && (
+                            <div className="pointer-events-auto">
+                              <motion.button
+                                className="mt-1 px-4 py-1.5 bg-red-600 hover:bg-red-500 border border-red-300 rounded-xl text-white font-black text-xs cursor-pointer"
+                                whileTap={{ scale: 0.95 }}
+                                onClick={() => {
+                                  setPowerSelection(null);
+                                  doAction(() => skipPower(), { type: 'SKIP_POWER' });
+                                }}
+                              >
+                                {t.hint_skip}
+                              </motion.button>
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+                      {phase === 'give_card' && (
+                        <motion.div
+                          className="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-1 w-max max-w-[88vw]"
+                          initial={{ opacity: 0, y: 16 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 16 }}
+                        >
+                          <span className="text-[var(--gold)] text-base font-black tracking-widest uppercase text-center pointer-events-none">
+                            {myTurn
+                              ? langStore.lang === 'tr' ? 'Doğru Bildin!' : 'Great Stick!'
+                              : langStore.lang === 'tr' ? `${currentPlayer?.nickname} Doğru Bildi!` : `${currentPlayer?.nickname} Stuck a Card!`}
+                          </span>
+                          <span className="text-white/90 text-xs font-bold bg-black/80 px-4 py-1.5 rounded-full border border-white/15 text-center pointer-events-none">
+                            {myTurn ? t.hint_give_card : t.hint_waiting}
+                          </span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <AnimatePresence>
+                      {swappingCards && (
+                        <motion.div
+                          className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none"
+                          initial={{ opacity: 0, scale: 0.6 }}
+                          animate={{ opacity: 1, scale: 1.1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          transition={{ duration: 0.35 }}
+                        >
+                          <span className="text-[var(--gold)] text-3xl font-black">⇄</span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+
+                {/* 3. ALT ALAN (BAŞPARMAK BÖLGESİ): Senin Büyük & Rahat Dokunulan Kartların */}
+                <div className="flex flex-col items-center justify-end min-h-0 shrink-0 pb-1">
+                  {me && (
+                    <PlayerArea
+                      player={me}
+                      position="bottom"
+                      isMe
+                      compact
+                      size={myCardSize}
+                      canInteract={canInteractWithSeat(me.seat)}
+                      onCardClick={handleMyCardClick}
+                      highlightPositions={myHighlightPositions}
+                      swapHighlightPositions={swapHighlightsBySeat[me.seat] ?? EMPTY_POSITIONS}
+                      drawnCard={drawnCard}
+                      onDiscardDrawn={handleDiscardDrawn}
+                    />
+                  )}
+                </div>
+              </div>
+            ) : (
+            /* ─── MASAÜSTÜ & YATAY TABLET DÜZENİ: 3 satır × 3 sütun ─── */
             <div
               className={`flex-1 min-h-0 grid ${isUltraCompact ? 'px-1 py-1' : 'px-1.5 sm:px-3 py-1.5 sm:py-3'}`}
               style={{ gridTemplateRows: 'auto 1fr auto', gridTemplateColumns: 'auto 1fr auto', alignContent: 'space-between' }}
@@ -922,17 +1250,17 @@ export function GameBoard() {
                     position="top"
                     compact={isCompact}
                     ultraCompact={isUltraCompact}
-                    size={cardSize}
+                    size={opponentCardSize}
                     canInteract={canInteractWithSeat(topPlayer.seat)}
-                    onCardClick={(pos) => handleCardClick(topPlayer.seat, pos)}
-                    highlightPositions={powerSelection?.seat === topPlayer.seat ? [powerSelection.pos] : []}
-                    swapHighlightPositions={getSwapHighlightsForSeat(topPlayer.seat)}
+                    onCardClick={handleTopCardClick}
+                    highlightPositions={powerHighlightBySeat[topPlayer.seat] ?? EMPTY_POSITIONS}
+                    swapHighlightPositions={swapHighlightsBySeat[topPlayer.seat] ?? EMPTY_POSITIONS}
                     drawnCard={drawnCard}
                   />
                 )}
               </div>
 
-              {/* Sol: Ahmet */}
+              {/* Sol: Rakip */}
               <div className="col-start-1 row-start-2 flex items-center">
                 {leftPlayer && (
                   <PlayerArea
@@ -940,20 +1268,19 @@ export function GameBoard() {
                     position="left"
                     compact={isCompact}
                     ultraCompact={isUltraCompact}
-                    size={cardSize}
+                    size={opponentCardSize}
                     canInteract={canInteractWithSeat(leftPlayer.seat)}
-                    onCardClick={(pos) => handleCardClick(leftPlayer.seat, pos)}
-                    highlightPositions={powerSelection?.seat === leftPlayer.seat ? [powerSelection.pos] : []}
-                    swapHighlightPositions={getSwapHighlightsForSeat(leftPlayer.seat)}
+                    onCardClick={handleLeftCardClick}
+                    highlightPositions={powerHighlightBySeat[leftPlayer.seat] ?? EMPTY_POSITIONS}
+                    swapHighlightPositions={swapHighlightsBySeat[leftPlayer.seat] ?? EMPTY_POSITIONS}
                     drawnCard={drawnCard}
                   />
                 )}
               </div>
 
-              {/* Merkez: Deste + Çöp + Bilgilendirme Bannerları (Bannerlar absolute olduğu için Deste/Çöp ve masa yüksekliği 1 piksel bile oynamaz!) */}
+              {/* Merkez: Deste + Çöp + Bilgilendirme Bannerları */}
               <div className="col-start-2 row-start-2 flex flex-col items-center justify-center relative">
                 <div className="relative flex flex-col items-center">
-                  {/* Peek fazı bilgilendirme kutusu ve Görsel Yapıştırma / Ceza Rozeti: Absolute olarak destenin hemen üstünde */}
                   <div className="absolute bottom-[calc(100%+10px)] sm:bottom-[calc(100%+14px)] left-1/2 -translate-x-1/2 w-max max-w-[90vw] flex flex-col items-center gap-1.5 sm:gap-2 justify-center z-[100] pointer-events-none">
                     <StickFeedbackBanner />
                     <GameBackgroundOverlay myPlayerId={me?.id ?? lobbyInfo.playerId} />
@@ -964,10 +1291,10 @@ export function GameBoard() {
                     discardPile={discardPile}
                     compact={isCompact}
                     ultraCompact={isUltraCompact}
-                    cardSize={cardSize}
+                    cardSize={centerCardSize}
                     canDraw={myTurn && phase === 'draw'}
-                    onDrawFromDeck={() => doAction(() => drawFromDeck(), { type: 'DRAW_FROM_DECK' })}
-                    onDrawFromDiscard={() => doAction(() => drawFromDiscard(), { type: 'DRAW_FROM_DISCARD' })}
+                    onDrawFromDeck={handleDrawFromDeck}
+                    onDrawFromDiscard={handleDrawFromDiscard}
                     myPlayerId={lobbyInfo.playerId}
                   />
 
@@ -1043,7 +1370,7 @@ export function GameBoard() {
               </div>
               </div>{/* merkez div kapanışı */}
 
-              {/* Sağ: Mehmet */}
+              {/* Sağ: Rakip */}
               <div className="col-start-3 row-start-2 flex items-center">
                 {rightPlayer && (
                   <PlayerArea
@@ -1051,11 +1378,11 @@ export function GameBoard() {
                     position="right"
                     compact={isCompact}
                     ultraCompact={isUltraCompact}
-                    size={cardSize}
+                    size={opponentCardSize}
                     canInteract={canInteractWithSeat(rightPlayer.seat)}
-                    onCardClick={(pos) => handleCardClick(rightPlayer.seat, pos)}
-                    highlightPositions={powerSelection?.seat === rightPlayer.seat ? [powerSelection.pos] : []}
-                    swapHighlightPositions={getSwapHighlightsForSeat(rightPlayer.seat)}
+                    onCardClick={handleRightCardClick}
+                    highlightPositions={powerHighlightBySeat[rightPlayer.seat] ?? EMPTY_POSITIONS}
+                    swapHighlightPositions={swapHighlightsBySeat[rightPlayer.seat] ?? EMPTY_POSITIONS}
                     drawnCard={drawnCard}
                   />
                 )}
@@ -1070,23 +1397,18 @@ export function GameBoard() {
                   isMe
                   compact={isCompact}
                   ultraCompact={isUltraCompact}
-                  size={cardSize}
+                  size={myCardSize}
                   canInteract={canInteractWithSeat(me.seat)}
-                  onCardClick={(pos) => handleCardClick(me.seat, pos)}
-                  highlightPositions={
-                    phase === 'give_card'
-                      ? me.cards.map((_, i) => i)
-                      : powerSelection?.seat === me.seat
-                        ? [powerSelection.pos]
-                        : []
-                  }
-                  swapHighlightPositions={getSwapHighlightsForSeat(me.seat)}
+                  onCardClick={handleMyCardClick}
+                  highlightPositions={myHighlightPositions}
+                  swapHighlightPositions={swapHighlightsBySeat[me.seat] ?? EMPTY_POSITIONS}
                   drawnCard={drawnCard}
-                  onDiscardDrawn={() => doAction(discardDrawn, { type: 'DISCARD_DRAWN' })}
+                  onDiscardDrawn={handleDiscardDrawn}
                 />
               )}
               </div>{/* alt orta div kapanışı */}
-            </div>{/* grid kapanışı */}
+            </div>
+            )}
           </div>{/* yeşil masa kapanışı */}
           </LayoutGroup>
 
@@ -1100,34 +1422,10 @@ export function GameBoard() {
               cambioCallerName={cambioCallerPlayer ? formatPlayerName(cambioCallerPlayer.nickname, langStore.lang) : undefined}
               remainingTurns={remainingTurns}
               turnCount={turnCount ?? 0}
-              onCallCambio={() => doAction(callCambio, { type: 'CALL_CAMBIO', seat: lobbyInfo.seat })}
-              onReset={async () => {
-                if (resetCountdown !== null) return;
-                let count = 3;
-                setResetCountdown(count);
-                const interval = setInterval(() => {
-                  count--;
-                  if (count <= 0) {
-                    clearInterval(interval);
-                    setResetCountdown(null);
-                    if (isOnlineMode) {
-                      initGameInDB().then(() => loadGameState());
-                    } else {
-                      initGame(getLocalNick(), localBotNames);
-                    }
-                  } else {
-                    setResetCountdown(count);
-                  }
-                }, 1000);
-              }}
+              onCallCambio={handleCallCambio}
+              onReset={handleResetGame}
               resetCountdown={resetCountdown}
-              onPlayAgain={() => {
-                if (isOnlineMode) {
-                  initGameInDB().then(() => loadGameState());
-                } else {
-                  useGameStore.getState().initGame(getLocalNick(), localBotNames);
-                }
-              }}
+              onPlayAgain={handlePlayAgain}
             />
           </div>
 
@@ -1194,8 +1492,12 @@ export function GameBoard() {
         }}
       />
 
-      {/* İnteraktif 1 Dakikalık Öğretici */}
-      <InteractiveTutorialModal open={showTutorial} onClose={() => setShowTutorial(false)} />
+      {/* İnteraktif 1 Dakikalık Öğretici (Lazy-loaded) */}
+      {showTutorial && (
+        <Suspense fallback={null}>
+          <InteractiveTutorialModal open={showTutorial} onClose={() => setShowTutorial(false)} />
+        </Suspense>
+      )}
 
       {/* MOBİL ÇEKMECE (BOTTOM SHEET) MODALI — İçinde Sekme Geçişleriyle */}
       <AnimatePresence>

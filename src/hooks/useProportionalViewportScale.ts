@@ -16,8 +16,13 @@ export function useProportionalViewportScale(enabled = true) {
     const applyScale = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      // Telefon / çok küçük pencerelerde yerel 16px mobil düzen korunur
-      if (w < 900 || h < 500) {
+      const isPortrait = h > w;
+      const isTouchPhone =
+        typeof navigator !== 'undefined' &&
+        navigator.maxTouchPoints > 0 &&
+        Math.min(window.screen.width, window.screen.height) <= 520;
+      // Telefonlarda veya dikey ekranlarda doğal 16px mobil düzen korunur
+      if (isPortrait || isTouchPhone || w < 1024 || h < 520) {
         document.documentElement.style.fontSize = '';
         return;
       }

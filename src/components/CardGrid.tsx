@@ -12,11 +12,15 @@ interface CardGridProps {
   highlightPositions?: number[];
   peekPositions?: number[]; // peek fazında veya güç kullanımında bakılan kart pozisyonları
   swapHighlightPositions?: number[]; // takas öncesi/sırasında parlayan slotlar
-  direction?: 'horizontal' | 'vertical';
+  direction?: 'horizontal' | 'vertical' | 'grid2x2';
   isDealing?: boolean;
   isHighlighting?: boolean;
   playerPosition?: 'bottom' | 'top' | 'left' | 'right';
 }
+
+const IS_COARSE_POINTER =
+  typeof window !== 'undefined' &&
+  Boolean(window.matchMedia?.('(pointer: coarse)').matches);
 
 const SLOT_DIM_MAP: Record<
   'xs' | 'sm' | 'md' | 'lg',
@@ -42,11 +46,14 @@ export const CardGrid = memo(function CardGrid({
   playerPosition = 'bottom',
 }: CardGridProps) {
   const lang = useLangStore((s) => s.lang);
-  const isSidePlayer = playerPosition === 'left' || playerPosition === 'right';
+  const isGrid2x2 = direction === 'grid2x2';
+  const isSidePlayer =
+    !isGrid2x2 && (playerPosition === 'left' || playerPosition === 'right');
 
-  // Sol/sağ oyuncuların kartları tek sıra dikey (alt alta) dizilir ve her kart yan (landscape) durur!
-  const gridClass =
-    direction === 'vertical'
+  // Sol/sağ oyuncular masaüstünde dikey (landscape kart), dikey mobilde ise kompakt 2x2 gerçek Cambio karesi!
+  const gridClass = isGrid2x2
+    ? 'grid grid-cols-2 place-items-center gap-1.5'
+    : direction === 'vertical'
       ? 'flex flex-col justify-center items-center gap-1.5 sm:gap-2.5'
       : 'flex flex-row justify-center items-center gap-1.5 sm:gap-3';
 
@@ -58,8 +65,11 @@ export const CardGrid = memo(function CardGrid({
     : SLOT_DIM_MAP[size].portrait;
 
   // Oyuncunun kart sayısı azalsa bile masa satır/sütun yüksekliğinin sabit kalması için minimum boyut garantisi
-  const minTrackDim =
-    direction === 'vertical'
+  const minTrackDim = isGrid2x2
+    ? size === 'xs'
+      ? 'min-w-[5.875rem] min-h-[8.375rem]'
+      : 'min-w-[7.375rem] min-h-[10.375rem]'
+    : direction === 'vertical'
       ? size === 'xs'
         ? 'min-w-15 min-h-10'
         : size === 'sm'
@@ -135,11 +145,11 @@ export const CardGrid = memo(function CardGrid({
                 y: peekOffset.y,
               }}
               whileHover={
-                canInteract
+                canInteract && !IS_COARSE_POINTER
                   ? isSidePlayer
                     ? { x: playerPosition === 'left' ? 8 : -8, scale: 1.04, zIndex: 100 }
                     : { y: playerPosition === 'top' ? 8 : -10, scale: 1.05, zIndex: 100 }
-                  : {}
+                  : undefined
               }
             />
 

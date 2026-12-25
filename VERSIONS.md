@@ -4,7 +4,8 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
-| `v42-mobile-performance-ux-haptics-and-pwa` | 2026-12-25 22:52:21 | v42: Zero-blur mobile GPU background, mobile-first HomeScreen order, dvh+safe-area, larger phone cards, haptics, mobile coach, PWA |
+| `v43-native-mobile-portrait-table-and-full-perf` | 2026-12-25 23:02:27 | v43: Native mobile portrait table layout + codebase-wide React.memo/bundle/GPU performance optimizations |
+| `v42-mobile-performance-ux-haptics-and-pwa` | 2026-12-25 22:52:22 | v42: Zero-blur mobile GPU background, mobile-first HomeScreen order, dvh+safe-area, larger phone cards, haptics, mobile coach, PWA |
 | `v41-fix-lang-dropdown-and-auto-region-detect` | 2026-12-25 22:42:50 | v41: Floating language dropdown overlay + instant region/browser language auto-detection |
 | `v40-animated-steaming-rose-coffee-button` | 2026-12-24 20:01:31 | v40: Animated steaming heart-cup Buy Me a Coffee button in Ultra rose-crimson style |
 | `v39-7-languages-global-i18n-and-dropdown` | 2026-12-24 19:59:48 | v39: 7 high-RPM global languages (EN/DE/FR/ES/PT/IT/TR) with dropdown selector and native card terminology |
