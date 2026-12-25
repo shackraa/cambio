@@ -4,7 +4,8 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
-| `v46-fix-mobile-right-edge-overflow-clipping` | 2026-12-25 23:22:10 | v46: Permanently fix mobile right-side overflow clipping of 4th card, right opponent, overlay, and bottom bar |
+| `v47-mobile-first-readable-homescreen-and-hud` | 2026-12-25 23:29:40 | v47: Clean uncluttered mobile-first HomeScreen with larger readable text and 2x2 difficulty grid |
+| `v46-fix-mobile-right-edge-overflow-clipping` | 2026-12-25 23:22:11 | v46: Permanently fix mobile right-side overflow clipping of 4th card, right opponent, overlay, and bottom bar |
 | `v45-mobile-4-in-a-row-table-and-ergonomic-homescreen` | 2026-12-25 23:16:19 | v45: Classic 4-in-a-row opponents on mobile portrait + above-the-fold ergonomic mobile HomeScreen |
 | `v44-auto-fullscreen-and-spacious-non-fs-mobile` | 2026-12-25 23:10:49 | v44: Auto-fullscreen on mobile play, always-compact Menu drawer (+45px), height-aware portrait card sizing, gold Fullscreen pill |
 | `v43-native-mobile-portrait-table-and-full-perf` | 2026-12-25 23:02:28 | v43: Native mobile portrait table layout + codebase-wide React.memo/bundle/GPU performance optimizations |

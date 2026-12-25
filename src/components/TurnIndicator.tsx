@@ -106,7 +106,7 @@ export const TurnIndicator = memo(function TurnIndicator({
   // Hiçbir hamlede, kart atılışında veya sayaç çıkışında alt barın yüksekliği 1 piksel bile değişmez;
   // böylece üstteki yeşil masa asla küçülüp büyümez!
   return (
-    <div className="flex flex-nowrap items-center justify-between w-full px-1.5 sm:px-4 h-[2.5rem] sm:h-[3.125rem] gap-1.5 sm:gap-3 overflow-hidden select-none">
+    <div className="flex flex-nowrap items-center justify-between w-full px-1.5 sm:px-4 h-[2.75rem] sm:h-[3.125rem] gap-1.5 sm:gap-3 overflow-hidden select-none">
       {/* ─── SOL: OYUNCU SIRASI MADALYONU ─── */}
       <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0">
         <div
@@ -150,7 +150,7 @@ export const TurnIndicator = memo(function TurnIndicator({
               {t.turn}
             </span>
             <span
-              className={`font-extrabold text-[11px] sm:text-sm truncate max-w-[5.5rem] sm:max-w-[9rem] ${
+              className={`font-extrabold text-xs sm:text-sm truncate max-w-[5.5rem] sm:max-w-[9rem] ${
                 myTurn ? 'text-[#fae19c]' : 'text-white/90'
               }`}
             >
@@ -182,7 +182,7 @@ export const TurnIndicator = memo(function TurnIndicator({
               {t.phase}
             </span>
             <span
-              className="text-[10px] sm:text-xs font-extrabold tracking-wide whitespace-nowrap"
+              className="text-xs font-extrabold tracking-wide whitespace-nowrap"
               style={{ color: pStyle.text }}
             >
               {PHASE_LABELS[phase]}
@@ -256,7 +256,7 @@ export const TurnIndicator = memo(function TurnIndicator({
         {myTurn && phase === 'draw' && cambioCaller === null && (
           <button
             type="button"
-            className="btn-crimson-3d h-8 sm:h-10 px-2.5 sm:px-4 rounded-xl font-black text-[10px] sm:text-xs tracking-wider uppercase cursor-pointer flex items-center gap-1.5 shrink-0"
+            className="btn-crimson-3d h-9 sm:h-10 px-3 sm:px-4 rounded-xl font-black text-xs tracking-wider uppercase cursor-pointer flex items-center gap-1.5 shrink-0"
             onClick={onCallCambio}
           >
             <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-300" />
@@ -267,7 +267,7 @@ export const TurnIndicator = memo(function TurnIndicator({
         {/* Yeni El / Sıfırla Butonu */}
         <button
           type="button"
-          className={`flex items-center gap-1 sm:gap-1.5 h-8 sm:h-10 px-2.5 sm:px-3.5 rounded-xl text-[10px] sm:text-xs font-extrabold cursor-pointer shrink-0 ${
+          className={`flex items-center gap-1 sm:gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-xl text-xs font-extrabold cursor-pointer shrink-0 ${
             resetCountdown !== null ? 'btn-crimson-3d' : 'btn-emerald-3d'
           }`}
           onClick={onReset}
