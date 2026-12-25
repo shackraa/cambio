@@ -164,10 +164,10 @@ export function SmartCoachBanner({ visible, mySeat, onDismiss }: SmartCoachBanne
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -4 }}
         transition={{ duration: 0.2 }}
-        className="hidden md:flex items-start gap-2 max-w-[260px] xl:max-w-[300px] px-3 py-2 rounded-2xl bg-black/55 backdrop-blur-md border border-[var(--gold)]/35 shadow-[0_6px_18px_rgba(0,0,0,0.35)]"
+        className="flex items-center md:items-start gap-2 max-w-[92vw] md:max-w-[260px] xl:max-w-[300px] px-2.5 py-1.5 md:px-3 md:py-2 rounded-xl md:rounded-2xl bg-black/75 md:bg-black/55 md:backdrop-blur-md border border-[var(--gold)]/35 shadow-[0_6px_18px_rgba(0,0,0,0.35)]"
       >
         <svg
-          className="w-3.5 h-3.5 text-[var(--gold-light)] mt-0.5 shrink-0"
+          className="w-3.5 h-3.5 text-[var(--gold-light)] md:mt-0.5 shrink-0"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -180,10 +180,10 @@ export function SmartCoachBanner({ visible, mySeat, onDismiss }: SmartCoachBanne
           <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14" />
         </svg>
         <div className="flex flex-col min-w-0 flex-1">
-          <span className="text-[10px] font-black uppercase tracking-[0.14em] text-[var(--gold-light)] leading-tight">
+          <span className="text-[9.5px] md:text-[10px] font-black uppercase tracking-[0.12em] md:tracking-[0.14em] text-[var(--gold-light)] leading-tight truncate">
             {hint.title}
           </span>
-          <span className="text-[11px] text-emerald-50/90 font-medium leading-snug mt-0.5">
+          <span className="text-[10.5px] md:text-[11px] text-emerald-50/90 font-medium leading-snug mt-0.5 line-clamp-1 md:line-clamp-none">
             {hint.body}
           </span>
         </div>

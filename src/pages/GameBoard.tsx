@@ -19,6 +19,7 @@ import { useLangStore } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
 import { useBotAI } from '../hooks/useBotAI';
 import { SoundManager } from '../utils/SoundManager';
+import { Haptics } from '../utils/haptics';
 import { CustomizationModal } from '../components/CustomizationModal';
 import { GameSettingsModal } from '../components/GameSettingsModal';
 import { useCustomizationStore } from '../store/useCustomizationStore';
@@ -36,7 +37,9 @@ function computeLayoutMetrics() {
   // 15 inç laptop (1280x610, 1366x660, 1536x740) ve büyük monitörler aynı masaüstü mizanpajını kullanır;
   // root rem ölçeklemesi tüm öğeleri birebir aynı oranda tutar!
   const isDesktop = w >= 900 && h >= 500;
-  const isUltraCompact = !isDesktop && (h < 560 || w < 600);
+  // Normal dikey telefonlarda (w >= 360 ve h >= 640) kartları %60 daha büyük & rahat 'sm' boyutunda göster;
+  // yalnızca gerçekten basık/dar ekranlarda 'xs' kullan.
+  const isUltraCompact = !isDesktop && (h < 560 || w < 360);
   const isCompact = !isDesktop && !isUltraCompact;
   const cardSize: 'xs' | 'sm' | 'md' | 'lg' = isDesktop ? 'lg' : isUltraCompact ? 'xs' : 'sm';
   return {
@@ -44,7 +47,7 @@ function computeLayoutMetrics() {
     isCompact,
     isUltraCompact,
     cardSize,
-    hideMobileTabBar: isFs || h < 580,
+    hideMobileTabBar: isFs || h < 540,
   };
 }
 
@@ -230,6 +233,7 @@ export function GameBoard() {
 
   useEffect(() => {
     if (cambioCaller !== null) {
+      Haptics.cambio();
       setCambioFlash(true);
       const timer = setTimeout(() => setCambioFlash(false), 2000);
       return () => clearTimeout(timer);
@@ -323,6 +327,7 @@ export function GameBoard() {
 
   // Genel kart tıklama yöneticisi
   const handleCardClick = useCallback((seat: number, pos: number) => {
+    Haptics.tap();
     // RESMİ KURAL: Cambio diyen oyuncunun eli kilitlidir, rakip oyuncular onun kartlarına dokunamaz/yapıştıramaz
     if (cambioCaller !== null && seat === cambioCaller && seat !== lobbyInfo.seat) {
       useToastStore.getState().addToast(
@@ -434,7 +439,7 @@ export function GameBoard() {
 
   return (
     <div
-      className="h-screen w-screen flex items-center justify-center overflow-hidden relative"
+      className="h-dvh w-dvw flex items-center justify-center overflow-hidden relative pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]"
       style={{
         background: 'radial-gradient(ellipse at 50% 50%, #1d5744 0%, #11362a 62%, #0b241c 100%)',
       }}
@@ -445,7 +450,7 @@ export function GameBoard() {
       <AnimatePresence>
         {cambioFlash && (
           <motion.div
-            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/45 backdrop-blur-md pointer-events-none"
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/70 sm:bg-black/45 sm:backdrop-blur-md pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -498,7 +503,7 @@ export function GameBoard() {
       <AnimatePresence>
         {phase === 'results' && showResultsModal && (
           <motion.div
-            className="fixed inset-0 z-[180] flex items-center justify-center bg-black/65 backdrop-blur-md p-4"
+            className="fixed inset-0 z-[180] flex items-center justify-center bg-black/80 sm:bg-black/65 sm:backdrop-blur-md p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

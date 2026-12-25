@@ -13,6 +13,7 @@ import { useCustomizationStore, type CardBackSkin } from '../store/useCustomizat
 import { translations } from '../i18n/translations';
 import { getPlayerStats } from '../utils/playerStats';
 import { SoundManager } from '../utils/SoundManager';
+import { Haptics } from '../utils/haptics';
 import { applyPageSEO } from '../utils/seo';
 import { useProportionalViewportScale } from '../hooks/useProportionalViewportScale';
 import type { BotDifficulty, Card } from '../types/game';
@@ -245,6 +246,11 @@ export function HomeScreen() {
   );
   const [selectedCardIdx, setSelectedCardIdx] = useState<number>(0);
   const [flippedCardIds, setFlippedCardIds] = useState<Record<string, boolean>>({});
+  const [isTouchDevice] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(pointer: coarse)').matches)
+  );
   const [stats] = useState(() => getPlayerStats());
   const cardBack = useCustomizationStore((s) => s.cardBack);
   const setCardBack = useCustomizationStore((s) => s.setCardBack);
@@ -310,6 +316,7 @@ export function HomeScreen() {
 
   const handleSelectShowcaseCard = (idx: number) => {
     SoundManager.playCardFlip();
+    Haptics.tap();
     const item = CAMBIO_CARD_LINEUP[idx];
     if (selectedCardIdx === idx) {
       // Zaten seçili olan karta tekrar tıklanırsa kartın arka/ön yüzünü çevir
@@ -518,11 +525,11 @@ export function HomeScreen() {
           </p>
         </motion.div>
 
-        {/* İki Sütunlu Dengeli Masaüstü Düzeni: Sol (Kart Güçleri & İnceleme) + Sağ (Oyuna Giriş Lobisi) */}
+        {/* İki Sütunlu Dengeli Masaüstü Düzeni — Mobilde Hızlı Başlat (Sağ Panel) EN ÜSTE gelir! */}
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
-          {/* SOL PANEL (7 Sütun): Tüm Kartların Sıralı Dizilimi ve Tıklanan Kartın Ne Yaptığı */}
+          {/* SOL PANEL (7 Sütun, Mobilde Altta): Tüm Kartların Sıralı Dizilimi ve Tıklanan Kartın Ne Yaptığı */}
           <motion.div
-            className="lg:col-span-7 luxury-panel rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4"
+            className="order-2 lg:order-1 lg:col-span-7 luxury-panel rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4"
             initial={{ opacity: 0, x: -14 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
@@ -560,14 +567,15 @@ export function HomeScreen() {
                     }`}
                   >
                     <Tilt
+                      tiltEnable={!isTouchDevice}
                       tiltMaxAngleX={12}
                       tiltMaxAngleY={12}
-                      glareEnable
+                      glareEnable={!isTouchDevice}
                       glareMaxOpacity={0.2}
                       glareColor="#fae19c"
                       glareBorderRadius="12px"
                       perspective={800}
-                      scale={isSelected ? 1.04 : 1.02}
+                      scale={isTouchDevice ? 1 : isSelected ? 1.04 : 1.02}
                       transitionSpeed={350}
                       className={`p-1 rounded-xl transition-all ${
                         isSelected
@@ -595,15 +603,16 @@ export function HomeScreen() {
             <div className="rounded-2xl bg-gradient-to-r from-black/45 via-[#0e2e23]/75 to-black/40 border border-[#e8c468]/35 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-5 shadow-[inset_0_1px_0_rgba(250,225,156,0.1)]">
               <div className="flex flex-col items-center gap-1.5 shrink-0">
                 <Tilt
+                  tiltEnable={!isTouchDevice}
                   tiltMaxAngleX={16}
                   tiltMaxAngleY={16}
-                  glareEnable
+                  glareEnable={!isTouchDevice}
                   glareMaxOpacity={0.32}
                   glareColor="#fae19c"
                   glarePosition="all"
                   glareBorderRadius="10px"
                   perspective={900}
-                  scale={1.05}
+                  scale={isTouchDevice ? 1 : 1.05}
                   transitionSpeed={350}
                   className="cursor-pointer rounded-xl p-1"
                 >
@@ -716,9 +725,9 @@ export function HomeScreen() {
             </div>
           </motion.div>
 
-          {/* SAĞ PANEL (5 Sütun): Dengeli Oyun Lobisi (Boşluksuz, Tek Net Altın CTA) */}
+          {/* SAĞ PANEL (5 Sütun, Mobilde EN ÜSTTE): Dengeli Oyun Lobisi */}
           <motion.div
-            className="lg:col-span-5 luxury-panel rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4"
+            className="order-1 lg:order-2 lg:col-span-5 luxury-panel rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4"
             initial={{ opacity: 0, x: 14 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.05, duration: 0.35, ease: 'easeOut' }}
@@ -1092,7 +1101,7 @@ export function HomeScreen() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/65 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 sm:bg-black/65 sm:backdrop-blur-md"
             onClick={() => setShowRules(false)}
           >
             <motion.div
@@ -1160,7 +1169,7 @@ export function HomeScreen() {
           {t.hs_privacy}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/35">v41</span>
+        <span className="font-mono text-white/35">v42</span>
       </footer>
     </div>
   );

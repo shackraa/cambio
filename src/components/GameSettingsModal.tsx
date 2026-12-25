@@ -36,7 +36,7 @@ export function GameSettingsModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[230] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md"
+          className="fixed inset-0 z-[230] flex items-center justify-center p-4 bg-black/80 sm:bg-black/70 sm:backdrop-blur-md"
           onClick={onClose}
         >
           <motion.div

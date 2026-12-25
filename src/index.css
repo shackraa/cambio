@@ -22,6 +22,12 @@
 @layer base {
   * {
     box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    overscroll-behavior: none;
+    touch-action: manipulation;
   }
 
   body {
@@ -37,9 +43,11 @@
         rgba(255,255,255,0.012) 12px,
         rgba(255,255,255,0.012) 24px
       );
-    min-height: 100vh;
+    min-height: 100dvh;
     color: #fff;
     overflow-x: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
     -webkit-font-smoothing: antialiased;
     user-select: none;
     -webkit-user-select: none;
