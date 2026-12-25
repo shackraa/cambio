@@ -1197,40 +1197,27 @@ export function HomeScreen() {
         </Suspense>
       )}
 
-      {/* SEO İç Linkler + Sürüm (Çerçeve içinde sade tek satır) */}
-      <footer className="relative z-10 w-full max-w-[78rem] pt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-emerald-100/50">
-        <Link to="/rules" className="hover:text-[#fae19c] transition-colors">
-          Rules (EN)
+      {/* Sade Tek Satır Footer (Diğer SEO sayfaları sitemap.xml, prerender ve /rules içinde bağlantılı) */}
+      <footer className="relative z-10 w-full max-w-[78rem] pt-1 flex items-center justify-center gap-3 text-[11px] text-emerald-100/55">
+        <Link
+          to={lang === 'tr' ? '/nasil-oynanir' : '/rules'}
+          className="hover:text-[#fae19c] transition-colors"
+        >
+          {t.hs_rules}
         </Link>
-        <span>·</span>
-        <Link to="/nasil-oynanir" className="hover:text-[#fae19c] transition-colors">
-          Kurallar (TR)
-        </Link>
-        <span>·</span>
-        <Link to="/play-cabo-online" className="hover:text-[#fae19c] transition-colors">
-          Cabo Online
-        </Link>
-        <span>·</span>
-        <Link to="/play-dutch-online" className="hover:text-[#fae19c] transition-colors">
-          Dutch / Tamalou
-        </Link>
-        <span>·</span>
-        <Link to="/play-golf-card-game" className="hover:text-[#fae19c] transition-colors">
-          4-Card Golf
-        </Link>
-        <span>·</span>
+        <span className="opacity-50">·</span>
         <Link
           to={lang === 'tr' ? '/puan-hesaplama' : '/score-calculator'}
           className="hover:text-[#fae19c] transition-colors"
         >
           {t.hs_score_tracker}
         </Link>
-        <span>·</span>
+        <span className="opacity-50">·</span>
         <Link to="/privacy" className="hover:text-[#fae19c] transition-colors">
           {t.hs_privacy}
         </Link>
-        <span>·</span>
-        <span className="font-mono text-white/35">v49</span>
+        <span className="opacity-50">·</span>
+        <span className="font-mono text-white/35">v50</span>
       </footer>
     </div>
   );

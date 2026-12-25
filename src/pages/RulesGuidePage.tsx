@@ -339,6 +339,32 @@ export function RulesGuidePage({ forcedLang }: RulesGuidePageProps) {
               ))}
             </div>
           </section>
+
+          {/* Benzer Oyunlar & Araçlar (SEO İç Bağlantıları) */}
+          <footer className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-emerald-100/70">
+            <Link to="/play-cabo-online" className="hover:text-[#fae19c] transition-colors">
+              Cabo Online
+            </Link>
+            <span>·</span>
+            <Link to="/play-dutch-online" className="hover:text-[#fae19c] transition-colors">
+              Dutch / Tamalou
+            </Link>
+            <span>·</span>
+            <Link to="/play-golf-card-game" className="hover:text-[#fae19c] transition-colors">
+              4-Card Golf
+            </Link>
+            <span>·</span>
+            <Link
+              to={tr ? '/puan-hesaplama' : '/score-calculator'}
+              className="hover:text-[#fae19c] transition-colors"
+            >
+              {tr ? 'Puan Hesaplama' : 'Score Tracker'}
+            </Link>
+            <span>·</span>
+            <Link to={tr ? '/rules' : '/nasil-oynanir'} className="hover:text-[#fae19c] transition-colors">
+              {tr ? 'English Rules' : 'Türkçe Kurallar'}
+            </Link>
+          </footer>
         </article>
       </div>
 

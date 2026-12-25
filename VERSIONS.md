@@ -4,7 +4,8 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
-| `v49-zero-lag-menus-settings-and-lang-selector` | 2026-12-25 23:56:12 | v49: Zero-lag language selector, GameSettingsModal, and mobile Menu drawer + xs Selected badge polish |
+| `v50-clean-minimal-homescreen-footer` | 2026-12-26 00:04:47 | v50: Minimal 3-link HomeScreen footer while preserving full SEO internal linking in /rules and sitemap |
+| `v49-zero-lag-menus-settings-and-lang-selector` | 2026-12-25 23:56:13 | v49: Zero-lag language selector, GameSettingsModal, and mobile Menu drawer + xs Selected badge polish |
 | `v48-visual-qa-verified-mobile-and-portrait-scaling` | 2026-12-25 23:44:22 | v48: Browser-QA verified across 390x844, 820x1640, and 1440x860 with zero overlaps or clipping |
 | `v47-mobile-first-readable-homescreen-and-hud` | 2026-12-25 23:29:41 | v47: Clean uncluttered mobile-first HomeScreen with larger readable text and 2x2 difficulty grid |
 | `v46-fix-mobile-right-edge-overflow-clipping` | 2026-12-25 23:22:11 | v46: Permanently fix mobile right-side overflow clipping of 4th card, right opponent, overlay, and bottom bar |
