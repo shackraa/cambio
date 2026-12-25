@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { useGameStore } from '../store/useGameStore';
 import { useLangStore } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
+import { GAME_UI } from '../i18n/uiCopy';
 import { formatPlayerName } from '../utils/formatPlayerName';
 import { isBotPlayerRecord } from '../utils/botNames';
 
@@ -33,6 +34,7 @@ export function Leaderboard() {
   const players = useGameStore(s => s.players);
   const lang = useLangStore((s) => s.lang);
   const t = translations[lang];
+  const ui = GAME_UI[lang] ?? GAME_UI.en;
 
   const displayList =
     leaderboard && leaderboard.length > 0
@@ -66,18 +68,12 @@ export function Leaderboard() {
               {t.leaderboardTitle}
             </h3>
             <span className="text-[10px] text-emerald-200/55 font-medium mt-0.5">
-              {lang === 'tr' ? 'En Düşük Skor Liderdir' : 'Lowest Score Leads'}
+              {ui.lowestScoreLeads}
             </span>
           </div>
         </div>
         <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-black/35 text-[var(--gold-light)] border border-[var(--gold)]/30 font-['JetBrains_Mono']">
-          {roundsPlayed > 0
-            ? lang === 'tr'
-              ? `${roundsPlayed}. EL`
-              : `HAND ${roundsPlayed}`
-            : lang === 'tr'
-              ? 'CANLI'
-              : 'LIVE'}
+          {roundsPlayed > 0 ? ui.handNumber(roundsPlayed) : ui.liveBadge}
         </span>
       </div>
 
@@ -126,7 +122,7 @@ export function Leaderboard() {
                     {playerState?.isCurrentTurn && (
                       <span
                         className="w-2 h-2 rounded-full bg-[var(--gold-light)] animate-pulse shrink-0"
-                        title={lang === 'tr' ? 'Sırada' : 'Current Turn'}
+                        title={ui.currentTurn}
                       />
                     )}
                   </div>

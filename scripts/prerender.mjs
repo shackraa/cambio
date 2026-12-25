@@ -235,3 +235,19 @@ for (const route of ROUTES) {
   fs.writeFileSync(target, html, 'utf8');
   console.log(`Prerendered SEO snapshot: ${route.outPath}`);
 }
+
+// Sitemap lastmod tarihini her build'de otomatik tazele
+const todayIso = new Date().toISOString().slice(0, 10);
+const sitemapPaths = [
+  path.join(DIST_DIR, 'sitemap.xml'),
+  path.resolve(__dirname, '../public/sitemap.xml'),
+];
+for (const smPath of sitemapPaths) {
+  if (fs.existsSync(smPath)) {
+    const raw = fs.readFileSync(smPath, 'utf8');
+    const updated = raw.replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, `<lastmod>${todayIso}</lastmod>`);
+    if (updated !== raw) {
+      fs.writeFileSync(smPath, updated, 'utf8');
+    }
+  }
+}

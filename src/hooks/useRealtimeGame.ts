@@ -7,6 +7,7 @@ import { p2pRoomManager } from '../lib/p2pRoomEngine';
 import { track } from '../utils/analytics';
 import { pickRandomBotNames } from '../utils/botNames';
 import { useLangStore } from '../store/useLangStore';
+import type { Card, Player } from '../types/game';
 
 // ─── Broadcast event tipleri ─────────────────────────────────
 export type GameEvent =
@@ -54,17 +55,17 @@ export function useRealtimeGame({
       // Eğer oyun yeni başlıyorsa (dealing fazındaysa), 16 kartı destenin en üstüne koyup
       // tek tek fiziksel olarak masadaki oyunculara uçur!
       if (gs.phase === 'peek' && (gs.peekState === 'dealing' || !gs.peekState)) {
-        const dealtRoundRobin: any[] = [];
+        const dealtRoundRobin: Card[] = [];
         for (let r = 0; r < 4; r++) {
           for (let s = 0; s < 4; s++) {
-            const p = gs.players.find((pl: any) => pl.seat === s);
+            const p = gs.players.find((pl: Player) => pl.seat === s);
             if (p?.cards?.[r]) {
               dealtRoundRobin.push({ ...p.cards[r], isRevealed: false });
             }
           }
         }
 
-        const emptyPlayers = gs.players.map((p: any) => ({
+        const emptyPlayers = gs.players.map((p: Player) => ({
           ...p,
           cards: [],
         }));
@@ -277,8 +278,8 @@ export function useRealtimeGame({
           break;
         case 'USE_POWER': {
           const isLocalUser = event.fromSeat === mySeat;
-          s.usePower(
-            event.power as Parameters<typeof s.usePower>[0],
+          s.executePower(
+            event.power as Parameters<typeof s.executePower>[0],
             event.targetSeat,
             event.targetPos,
             event.swapWith,
@@ -307,28 +308,27 @@ export function useRealtimeGame({
           useToastStore.getState().addToast('🎯 Bir oyuncu CAMBIO dedi!', 'warning');
           break;
         case 'PEEK_STATE_CHANGE':
-          store.getState().transitionPeekState((event as any).state);
+          store.getState().transitionPeekState(event.state);
           break;
         case 'PEEK_PHASE_END':
           store.getState().endPeekPhase();
           break;
         case 'CHAT_MESSAGE':
           store.getState().addChatMessage({
-            senderId: (event as any).senderId,
-            senderName: (event as any).senderName,
-            text: (event as any).text,
+            senderId: event.senderId,
+            senderName: event.senderName,
+            text: event.text,
           });
           break;
         case 'PEEK_CARD_SELECT': {
-          const ev = event as any;
-          const player = store.getState().players.find((p) => p.seat === ev.seat);
+          const player = store.getState().players.find((p) => p.seat === event.seat);
           if (player) {
             const mySelections = store
               .getState()
               .peekSelectedPositions.filter((p) => p.playerId === player.id);
-            if (mySelections.length < 2 && !mySelections.find((s) => s.pos === ev.pos)) {
+            if (mySelections.length < 2 && !mySelections.find((s) => s.pos === event.pos)) {
               store.setState((st) => {
-                st.peekSelectedPositions.push({ playerId: player.id, pos: ev.pos });
+                st.peekSelectedPositions.push({ playerId: player.id, pos: event.pos });
               });
             }
           }

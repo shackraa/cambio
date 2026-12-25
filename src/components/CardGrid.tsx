@@ -3,6 +3,7 @@ import { memo } from 'react';
 import type { Card } from '../types/game';
 import { GameCard } from './GameCard';
 import { useLangStore } from '../store/useLangStore';
+import { GAME_UI } from '../i18n/uiCopy';
 
 interface CardGridProps {
   cards: Card[];
@@ -230,7 +231,7 @@ export const CardGrid = memo(function CardGrid({
                     </span>
                     {size !== 'xs' && (
                       <span className="text-[8.5px] font-bold text-[#3d280a] tracking-wide leading-none">
-                        {lang === 'tr' ? 'Seçili' : 'Selected'}
+                        {(GAME_UI[lang] ?? GAME_UI.en).selectedBadge}
                       </span>
                     )}
                   </motion.div>
@@ -261,7 +262,7 @@ export const CardGrid = memo(function CardGrid({
                       <circle cx="12" cy="12" r="3" fill="currentColor" />
                     </svg>
                     <span className="text-[8.5px] font-semibold text-[#fdf6e3] tracking-wide leading-none">
-                      {lang === 'tr' ? 'İnceliyor' : 'Peeking'}
+                      {(GAME_UI[lang] ?? GAME_UI.en).peekingBadge}
                     </span>
                   </motion.div>
                 )}

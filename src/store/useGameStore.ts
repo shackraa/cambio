@@ -106,7 +106,7 @@ interface GameStore {
   drawFromDiscard: () => void;
   swapCard: (position: number, initiatorSeat?: number) => void;
   discardDrawn: (initiatorSeat?: number) => void;
-  usePower: (power: PowerType, targetSeat: number, targetPosition: number, swapWithPosition?: number, isLocalUser?: boolean, initiatorSeat?: number) => void;
+  executePower: (power: PowerType, targetSeat: number, targetPosition: number, swapWithPosition?: number, isLocalUser?: boolean, initiatorSeat?: number) => void;
   skipPower: (initiatorSeat?: number) => void;
   stickCard: (targetSeat: number, targetPosition: number, discardCardId: string, initiatorSeat: number) => void;
   giveCardToOpponent: (myPosition: number, initiatorSeat: number) => void;
@@ -160,11 +160,23 @@ function ensureDeckHasCards(state: GameStore) {
 let _logId = 0;
 function mkLogId() { return `log-${++_logId}`; }
 
-// ─── Tekil dağıtım zamanlayıcıları ───────────────────────────
-let dealingTimers: ReturnType<typeof setTimeout>[] = [];
-function clearDealingTimers() {
-  dealingTimers.forEach(t => clearTimeout(t));
-  dealingTimers = [];
+// ─── El bazlı güvenli zamanlayıcı yöneticisi (Yeni el açıldığında eski timer'lar iptal edilir) ───
+let handGeneration = 0;
+let activeHandTimers: ReturnType<typeof setTimeout>[] = [];
+function clearHandTimers() {
+  handGeneration += 1;
+  activeHandTimers.forEach((t) => clearTimeout(t));
+  activeHandTimers = [];
+}
+function scheduleHandTimer(fn: () => void, ms: number) {
+  const gen = handGeneration;
+  const id = setTimeout(() => {
+    activeHandTimers = activeHandTimers.filter((t) => t !== id);
+    if (gen !== handGeneration) return;
+    fn();
+  }, ms);
+  activeHandTimers.push(id);
+  return id;
 }
 
 // ─── Store ───────────────────────────────────────────────────
@@ -223,7 +235,7 @@ export const useGameStore = create<GameStore>()(
 
     // ── Oyunu başlat (Fiziksel Tek Tek Kart Dağıtımıyla!) ──
     initGame: (myNickname, opponents) => {
-      clearDealingTimers();
+      clearHandTimers();
       const shuffled = shuffleDeck(createDeck());
       // RESMİ KURAL / ADALET: Her elde oyun her zaman aynı koltukta başlamaz, rastgele bir oyuncu başlar
       const startSeat = Math.floor(Math.random() * 4);
@@ -262,7 +274,7 @@ export const useGameStore = create<GameStore>()(
       // 16 kartı sırayla (4 tur × 4 oyuncu) desteden çekip oyuncuların önüne fiziksel olarak uçur!
       for (let i = 0; i < 16; i++) {
         const seat = i % 4;
-        const t = setTimeout(() => {
+        scheduleHandTimer(() => {
           useGameStore.setState(s => {
             if (s.phase !== 'peek') return;
             const card = s.deck.shift();
@@ -273,7 +285,6 @@ export const useGameStore = create<GameStore>()(
           });
           SoundManager.playCardDraw();
         }, 260 + i * 200);
-        dealingTimers.push(t);
       }
     },
 
@@ -390,7 +401,7 @@ export const useGameStore = create<GameStore>()(
       });
 
       // 2. AŞAMA (650ms sonra): Önce eldeki eski kart çöpe doğru süzülür (slotta ghost yer tutucu kalır)
-      setTimeout(() => {
+      scheduleHandTimer(() => {
         const currentSnap = useGameStore.getState();
         const pSnap = currentSnap.players[playerIdx];
         if (!pSnap || !currentSnap.drawnCard) return;
@@ -420,7 +431,7 @@ export const useGameStore = create<GameStore>()(
         SoundManager.playCardDrop();
 
         // 3. AŞAMA (750ms sonra): Eski kart çöpe konarken, çekilen yeni kart boşalan slota süzülür!
-        setTimeout(() => {
+        scheduleHandTimer(() => {
           useGameStore.setState(state => {
             const player = state.players[playerIdx];
             if (!player || !state.drawnCard) return;
@@ -447,7 +458,7 @@ export const useGameStore = create<GameStore>()(
           });
           SoundManager.playCardDraw();
 
-          setTimeout(() => {
+          scheduleHandTimer(() => {
             useGameStore.setState(s => {
               s.lastSwappedPosition = null;
               s.lastSwappedPositions = [];
@@ -493,7 +504,7 @@ export const useGameStore = create<GameStore>()(
     },
 
     // ── Güç kullan (Bakmalarda daha uzun süre, takaslarda önce 850ms ışık + sonra fiziksel uçuş!) ──
-    usePower: (power, targetSeat, targetPosition, swapWithPosition, isLocalUser = true, initiatorSeat) => {
+    executePower: (power, targetSeat, targetPosition, swapWithPosition, isLocalUser = true, initiatorSeat) => {
       const stateSnapshot = get();
       const activeSeat = initiatorSeat !== undefined ? initiatorSeat : stateSnapshot.currentTurn;
       const targetPlayerSnap = stateSnapshot.players.find(p => p.seat === targetSeat);
@@ -550,7 +561,7 @@ export const useGameStore = create<GameStore>()(
           state.phase = 'stick_window';
         });
 
-        setTimeout(() => {
+        scheduleHandTimer(() => {
           useGameStore.setState(s => {
             s.peekTarget = null;
             s.lastSwappedPositions = [];
@@ -602,7 +613,7 @@ export const useGameStore = create<GameStore>()(
         };
       });
 
-      setTimeout(() => {
+      scheduleHandTimer(() => {
         useGameStore.setState(state => {
           const targetPlayer = state.players.find(p => p.seat === targetSeat);
           const myPlayer = state.players.find(p => p.seat === activeSeat);
@@ -638,7 +649,7 @@ export const useGameStore = create<GameStore>()(
         });
         SoundManager.playCardDrop();
 
-        setTimeout(() => {
+        scheduleHandTimer(() => {
           useGameStore.setState(s => {
             s.lastSwappedPosition = null;
             s.lastSwappedPositions = [];
@@ -705,7 +716,7 @@ export const useGameStore = create<GameStore>()(
           };
         });
 
-        setTimeout(() => {
+        scheduleHandTimer(() => {
           useGameStore.setState(s => {
             if (s.lastStickFeedback?.id === feedbackId) {
               s.lastStickFeedback = null;
@@ -713,7 +724,7 @@ export const useGameStore = create<GameStore>()(
           });
         }, 2800);
 
-        setTimeout(() => {
+        scheduleHandTimer(() => {
           let handEmptied = false;
           useGameStore.setState(state => {
             if (state.phase === 'results') return;
@@ -825,7 +836,7 @@ export const useGameStore = create<GameStore>()(
           if (state.gameLog.length > 50) state.gameLog.shift();
         });
 
-        setTimeout(() => {
+        scheduleHandTimer(() => {
           useGameStore.setState(s => {
             if (s.lastStickFeedback?.id === feedbackId) {
               s.lastStickFeedback = null;
@@ -833,7 +844,7 @@ export const useGameStore = create<GameStore>()(
           });
         }, 2900);
 
-        setTimeout(() => {
+        scheduleHandTimer(() => {
           useGameStore.setState(s => {
             const tIdx = s.players.findIndex(p => p.seat === targetSeat);
             if (tIdx !== -1) {
@@ -862,7 +873,7 @@ export const useGameStore = create<GameStore>()(
         state.lastSwappedPositions = [{ seat: initiatorSeat, pos: myPosition }];
       });
 
-      setTimeout(() => {
+      scheduleHandTimer(() => {
         let handEmptied = false;
         useGameStore.setState(state => {
           if (state.phase === 'results') return;
@@ -928,7 +939,7 @@ export const useGameStore = create<GameStore>()(
           useGameStore.getState().endGame(true);
         }
 
-        setTimeout(() => {
+        scheduleHandTimer(() => {
           useGameStore.setState(s => { s.lastSwappedPositions = []; });
         }, 1200);
       }, 600);
@@ -1007,7 +1018,11 @@ export const useGameStore = create<GameStore>()(
         const mySeat = parseInt(sessionStorage.getItem('seat') ?? '0', 10);
         const myFinal = state.finalScores.find(fs => fs.seat === mySeat);
         if (myFinal) {
-          recordGameResult(myFinal.score, state.winner === mySeat);
+          recordGameResult(
+            myFinal.score,
+            state.winner === mySeat,
+            sessionStorage.getItem('botDifficulty')
+          );
         }
         track('game_finished', {
           mode: gameMode(),

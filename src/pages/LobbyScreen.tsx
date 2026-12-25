@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useRoom } from '../hooks/useRoom';
 import { useRealtimeGame } from '../hooks/useRealtimeGame';
 import { useLangStore } from '../store/useLangStore';
+import { LOBBY_UI } from '../i18n/uiCopy';
 import { useProportionalViewportScale } from '../hooks/useProportionalViewportScale';
 
 export function LobbyScreen() {
@@ -11,6 +12,7 @@ export function LobbyScreen() {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
   const lang = useLangStore((s) => s.lang);
+  const ui = LOBBY_UI[lang] ?? LOBBY_UI.en;
   const {
     players,
     room,
@@ -55,7 +57,9 @@ export function LobbyScreen() {
       if (window.innerWidth < 1024 && !document.fullscreenElement) {
         document.documentElement.requestFullscreen?.().catch(() => {});
       }
-    } catch {}
+    } catch {
+      /* ignore fullscreen errors */
+    }
 
     const initialState = await initGameInDB();
     if (initialState) {
@@ -90,13 +94,13 @@ export function LobbyScreen() {
           animate={{ opacity: 1, y: 0 }}
         >
           <span className="px-3.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 text-[11px] font-extrabold uppercase tracking-[0.18em]">
-            {lang === 'tr' ? 'CANLI MASA LOBİSİ' : 'LIVE TABLE LOBBY'}
+            {ui.badge}
           </span>
 
           <div className="flex items-center justify-between w-full bg-black/40 border border-[#e8c468]/35 rounded-2xl px-5 py-3.5">
             <div className="flex flex-col">
               <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-200/70">
-                {lang === 'tr' ? 'ODA DAVET KODU' : 'ROOM INVITE CODE'}
+                {ui.inviteLabel}
               </span>
               <span className="text-2xl sm:text-3xl font-black tracking-[0.35em] text-[#f7e2ab] font-['JetBrains_Mono']">
                 {code}
@@ -108,7 +112,7 @@ export function LobbyScreen() {
                 type="button"
                 onClick={handleCopyLink}
                 className="btn-gold-3d px-3.5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
-                title={lang === 'tr' ? 'Tek tıkla davet linkini kopyala' : 'Copy 1-click invite link'}
+                title={ui.inviteLink}
               >
                 <span>
                   {copied === 'link' ? (
@@ -120,15 +124,7 @@ export function LobbyScreen() {
                     </svg>
                   )}
                 </span>
-                <span>
-                  {copied === 'link'
-                    ? lang === 'tr'
-                      ? 'Link Kopyalandı!'
-                      : 'Link Copied!'
-                    : lang === 'tr'
-                      ? 'Davet Linki'
-                      : 'Invite Link'}
-                </span>
+                <span>{copied === 'link' ? ui.linkCopied : ui.inviteLink}</span>
               </button>
               <button
                 type="button"
@@ -136,23 +132,13 @@ export function LobbyScreen() {
                 className="btn-emerald-3d px-3.5 py-2.5 rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
               >
                 <span>{copied === 'code' ? '✓' : '⧉'}</span>
-                <span>
-                  {copied === 'code'
-                    ? lang === 'tr'
-                      ? 'Kopyalandı!'
-                      : 'Copied!'
-                    : lang === 'tr'
-                      ? 'Kodu Kopyala'
-                      : 'Copy Code'}
-                </span>
+                <span>{copied === 'code' ? ui.copied : ui.copyCode}</span>
               </button>
             </div>
           </div>
 
           <p className="text-emerald-100/70 text-xs text-center">
-            {lang === 'tr'
-              ? 'Arkadaşların bu 4 haneli kodla katılabilir. Boş koltuklara istediğin gibi yapay zeka bot ekleyebilirsin.'
-              : 'Friends can join with this 4-letter code. A friend joining automatically replaces a bot seat.'}
+            {ui.hint}
           </p>
         </motion.div>
 
@@ -199,11 +185,7 @@ export function LobbyScreen() {
                           isMe ? 'text-[#f7e2ab]' : 'text-white'
                         }`}
                       >
-                        {player
-                          ? player.nickname
-                          : lang === 'tr'
-                            ? 'Arkadaş Bekleniyor...'
-                            : 'Waiting for Friend...'}
+                        {player ? player.nickname : ui.waitingFriend}
                       </p>
                       {isBot && (
                         <span className="px-1.5 py-0.5 rounded-md bg-white/10 text-[9px] font-extrabold text-emerald-200 uppercase">
@@ -212,7 +194,7 @@ export function LobbyScreen() {
                       )}
                     </div>
                     <p className="text-emerald-100/50 text-[11px] font-semibold">
-                      {lang === 'tr' ? `Koltuk ${seat + 1}` : `Seat ${seat + 1}`}
+                      {ui.seatLabel(seat + 1)}
                       {seat === 0 ? ' • Host' : ''}
                     </p>
                   </div>
@@ -230,13 +212,7 @@ export function LobbyScreen() {
                           : 'bg-white/10 border border-white/20 text-white/70'
                       }`}
                     >
-                      {player.is_ready
-                        ? lang === 'tr'
-                          ? '✓ Hazır'
-                          : '✓ Ready'
-                        : lang === 'tr'
-                          ? 'Hazır Ol'
-                          : 'Ready Up'}
+                      {player.is_ready ? ui.ready : ui.readyUp}
                     </button>
                   )}
 
@@ -245,23 +221,9 @@ export function LobbyScreen() {
                       type="button"
                       onClick={() => code && toggleBotSeat(code, seat)}
                       className="px-2.5 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-[11px] font-bold text-emerald-100 transition-colors cursor-pointer"
-                      title={
-                        isBot
-                          ? lang === 'tr'
-                            ? 'Botu çıkar ve koltuğu boş bırak'
-                            : 'Remove bot & wait for human'
-                          : lang === 'tr'
-                            ? 'Bu koltuğa yapay zeka bot ekle'
-                            : 'Fill seat with AI Bot'
-                      }
+                      title={isBot ? ui.removeBotTitle : ui.addBotTitle}
                     >
-                      {isBot
-                        ? lang === 'tr'
-                          ? 'Boşalt'
-                          : 'Clear'
-                        : lang === 'tr'
-                          ? '+ Bot Ekle'
-                          : '+ Add Bot'}
+                      {isBot ? ui.clearBot : ui.addBot}
                     </button>
                   )}
                 </div>
@@ -277,7 +239,7 @@ export function LobbyScreen() {
             onClick={() => navigate('/')}
             className="w-full sm:w-auto px-6 py-3.5 rounded-2xl btn-emerald-3d text-xs font-extrabold uppercase tracking-wider cursor-pointer"
           >
-            {lang === 'tr' ? '← Ana Ekran' : '← Home'}
+            {ui.backHome}
           </button>
 
           {isHost ? (
@@ -287,13 +249,11 @@ export function LobbyScreen() {
               onClick={handleStart}
               className="w-full flex-1 py-3.5 px-8 rounded-2xl btn-gold-3d font-black text-xs sm:text-sm uppercase tracking-[0.14em] disabled:opacity-45 cursor-pointer"
             >
-              {lang === 'tr' ? 'MASAYI BAŞLAT' : 'START TABLE'}
+              {ui.startTable}
             </button>
           ) : (
             <div className="flex-1 py-3.5 px-6 rounded-2xl bg-black/30 border border-white/10 text-center text-emerald-100/80 text-xs font-bold">
-              {lang === 'tr'
-                ? 'Masa sahibi (Host) oyunu başlatacak...'
-                : 'Waiting for the Host to start the game...'}
+              {ui.waitingHost}
             </div>
           )}
         </div>

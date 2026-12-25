@@ -27,15 +27,15 @@ export const useCustomizationStore = create<CustomizationStore>((set) => ({
   cardFront: loadSaved<CardFrontStyle>('cambio_card_front', 'classic'),
   tableTheme: loadSaved<TableTheme>('cambio_table_theme', 'emerald'),
   setCardBack: (cardBack) => {
-    try { localStorage.setItem('cambio_card_back', cardBack); } catch {}
+    try { localStorage.setItem('cambio_card_back', cardBack); } catch { /* ignore */ }
     set({ cardBack });
   },
   setCardFront: (cardFront) => {
-    try { localStorage.setItem('cambio_card_front', cardFront); } catch {}
+    try { localStorage.setItem('cambio_card_front', cardFront); } catch { /* ignore */ }
     set({ cardFront });
   },
   setTableTheme: (tableTheme) => {
-    try { localStorage.setItem('cambio_table_theme', tableTheme); } catch {}
+    try { localStorage.setItem('cambio_table_theme', tableTheme); } catch { /* ignore */ }
     set({ tableTheme });
   },
 }));

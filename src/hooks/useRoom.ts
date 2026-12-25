@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { p2pRoomManager, type RoomData, type RoomPlayer } from '../lib/p2pRoomEngine';
+import { p2pRoomManager, type RoomData, type RoomPlayer, type SyncedGameState } from '../lib/p2pRoomEngine';
 import { track } from '../utils/analytics';
 import type { BotDifficulty } from '../types/game';
 
@@ -155,7 +155,7 @@ export function useRoom() {
 
   // ── Oyunu başlat (Host) ──────────────────────────────────
   const startGame = useCallback(
-    (code: string, initialGameState: any) => {
+    (code: string, initialGameState: SyncedGameState) => {
       p2pRoomManager.startRoomGame(code, initialGameState);
       navigate(`/game/${code.toUpperCase()}`);
     },

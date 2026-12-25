@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '../store/useGameStore';
 import { useLangStore } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
+import { RULES_UI } from '../i18n/uiCopy';
 
 interface RulesPanelProps {
   onStartTutorial?: () => void;
@@ -74,6 +75,7 @@ export const RulesPanel = memo(function RulesPanel({
 }: RulesPanelProps = {}) {
   const lang = useLangStore((s) => s.lang);
   const t = translations[lang];
+  const rui = RULES_UI[lang] ?? RULES_UI.en;
   const demoCopy = DEMO_LABELS[lang] ?? DEMO_LABELS.en;
   const startDemoHandler = onStartGuidedDemo ?? onStartTutorial;
   const activePower = useGameStore(s => s.activePower);
@@ -90,7 +92,7 @@ export const RulesPanel = memo(function RulesPanel({
       isRed: true,
       value: '−1 pt',
       title: t.note_valuable,
-      desc: lang === 'tr' ? 'Oyundaki en değerli kart, puanı düşürür' : 'Best card in the game, subtracts 1 pt',
+      desc: rui.powerDescs.red_king,
       badgeColor: '#fbbf24',
       activeMatch: false,
     },
@@ -101,7 +103,7 @@ export const RulesPanel = memo(function RulesPanel({
       isRed: false,
       value: '0 pt',
       title: t.note_zero,
-      desc: lang === 'tr' ? 'El puanına hiç yük bindirmez' : 'Zero points, safe to keep',
+      desc: rui.powerDescs.joker,
       badgeColor: '#c084fc',
       activeMatch: false,
     },
@@ -112,7 +114,7 @@ export const RulesPanel = memo(function RulesPanel({
       isRed: false,
       value: '7–8 pt',
       title: t.power_7_8,
-      desc: lang === 'tr' ? 'Desteden çekip çöpe atınca 1 kartına bak' : 'Discard from deck to peek 1 own card',
+      desc: rui.powerDescs.peek_own,
       badgeColor: '#a78bfa',
       activeMatch: phase === 'power' && activePower === 'peek_own',
     },
@@ -123,7 +125,7 @@ export const RulesPanel = memo(function RulesPanel({
       isRed: true,
       value: '9–10 pt',
       title: t.power_9_10,
-      desc: lang === 'tr' ? 'Desteden çekip çöpe atınca rakip kartına bak' : 'Discard from deck to peek opponent card',
+      desc: rui.powerDescs.peek_other,
       badgeColor: '#34d399',
       activeMatch: phase === 'power' && activePower === 'peek_other',
     },
@@ -134,7 +136,7 @@ export const RulesPanel = memo(function RulesPanel({
       isRed: false,
       value: '10 pt',
       title: t.power_J_Q,
-      desc: lang === 'tr' ? 'Bakmadan kendi kartınla rakip kartını değiştir' : 'Swap your card with an opponent blindly',
+      desc: rui.powerDescs.blind_swap,
       badgeColor: '#fb923c',
       activeMatch: phase === 'power' && activePower === 'blind_swap',
     },
@@ -145,19 +147,19 @@ export const RulesPanel = memo(function RulesPanel({
       isRed: false,
       value: '10 pt',
       title: t.power_K_black,
-      desc: lang === 'tr' ? 'Önce rakip kartını gör, istersen takasla' : 'Look at opponent card first, then swap',
+      desc: rui.powerDescs.spy_swap,
       badgeColor: '#f87171',
       activeMatch: phase === 'power' && activePower === 'spy_swap',
     },
   ];
 
   const RULES = [
-    { step: '01', title: lang === 'tr' ? 'En Düşük Puan Kazanır' : 'Lowest Score Wins', text: t.rule_1 },
-    { step: '02', title: lang === 'tr' ? 'İlk 2 Kartı Ezberle' : 'Memorize 2 Cards', text: t.rule_2 },
-    { step: '03', title: lang === 'tr' ? 'Çek, Değiştir veya At' : 'Draw, Swap or Discard', text: t.rule_3 },
-    { step: '04', title: lang === 'tr' ? 'Aynı Kartı Yapıştır' : 'Stick Matching Cards', text: t.rule_5 },
-    { step: '05', title: lang === 'tr' ? 'Ceza Kartına Dikkat' : 'Watch Out for Penalties', text: t.rule_6 },
-    { step: '06', title: 'CAMBIO!', text: t.rule_4 },
+    { step: '01', title: rui.ruleTitles[0], text: t.rule_1 },
+    { step: '02', title: rui.ruleTitles[1], text: t.rule_2 },
+    { step: '03', title: rui.ruleTitles[2], text: t.rule_3 },
+    { step: '04', title: rui.ruleTitles[3], text: t.rule_5 },
+    { step: '05', title: rui.ruleTitles[4], text: t.rule_6 },
+    { step: '06', title: rui.ruleTitles[5], text: t.rule_4 },
   ];
 
   return (
@@ -334,26 +336,13 @@ export const RulesPanel = memo(function RulesPanel({
 
               {/* Görsel Tur Akışı Özeti (1 Bakışta Oyun Döngüsü) */}
               <div className="grid grid-cols-4 gap-1 p-2 rounded-2xl bg-black/35 border border-[var(--gold)]/25 text-center">
-                {(lang === 'tr'
-                  ? [
-                      { n: '1', label: 'Çek' },
-                      { n: '2', label: 'Takas / At' },
-                      { n: '3', label: 'Yapıştır' },
-                      { n: '4', label: 'Cambio!' },
-                    ]
-                  : [
-                      { n: '1', label: 'Draw' },
-                      { n: '2', label: 'Swap / Drop' },
-                      { n: '3', label: 'Stick' },
-                      { n: '4', label: 'Cambio!' },
-                    ]
-                ).map((step) => (
-                  <div key={step.n} className="flex flex-col items-center gap-0.5 px-1 py-1 rounded-xl bg-white/[0.04]">
+                {rui.flow.map((label, idx) => (
+                  <div key={idx} className="flex flex-col items-center gap-0.5 px-1 py-1 rounded-xl bg-white/[0.04]">
                     <span className="w-4 h-4 rounded-full bg-[var(--gold)]/25 text-[var(--gold-light)] text-[9px] font-black flex items-center justify-center">
-                      {step.n}
+                      {idx + 1}
                     </span>
                     <span className="text-[9px] font-bold text-amber-50/90 leading-tight">
-                      {step.label}
+                      {label}
                     </span>
                   </div>
                 ))}

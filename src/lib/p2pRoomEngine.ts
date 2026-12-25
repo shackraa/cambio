@@ -1,8 +1,88 @@
 import Peer, { type DataConnection } from 'peerjs';
 import type { GameEvent } from '../hooks/useRealtimeGame';
-import type { BotDifficulty } from '../types/game';
+import type { BotDifficulty, Card, GamePhase, Player } from '../types/game';
 import { pickRandomBotNames } from '../utils/botNames';
-import { useLangStore } from '../store/useLangStore';
+import { useLangStore, type Lang } from '../store/useLangStore';
+
+export interface SyncedGameState {
+  players: Player[];
+  phase: GamePhase;
+  currentTurn: number;
+  discardPile?: Card[];
+  deck?: Card[];
+  drawnCard?: Card | null;
+  cambioCaller?: number | null;
+  remainingTurns?: number;
+  roomCode?: string;
+  peekState?: 'dealing' | 'starting' | 'select' | 'highlight' | 'reveal' | null;
+  peekPhaseEndTime?: number | null;
+  peekSelectedPositions?: { playerId: string; pos: number }[];
+  winner?: number | null;
+  finalScores?: {
+    seat: number;
+    score: number;
+    calledCambio: boolean;
+    baseScore?: number;
+    cambioModifier?: number;
+  }[];
+  turnCount?: number;
+}
+
+const PEER_CONFIG = {
+  config: {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' },
+    ],
+  },
+};
+
+const P2P_ERRORS: Record<
+  Lang,
+  { roomFull: string; notFound: string; connFailed: string }
+> = {
+  en: {
+    roomFull: 'Room is full (4/4)',
+    notFound: 'Room not found. Please check the 4-letter code.',
+    connFailed: 'Room not found or connection failed. Check the room code.',
+  },
+  tr: {
+    roomFull: 'Oda dolu (4/4)',
+    notFound: 'Oda bulunamadı. Lütfen 4 haneli oda kodunu kontrol edin.',
+    connFailed: 'Oda bulunamadı veya bağlantı kurulamadı. Oda kodunu kontrol edin.',
+  },
+  de: {
+    roomFull: 'Raum ist voll (4/4)',
+    notFound: 'Raum nicht gefunden. Bitte prüfe den 4-stelligen Code.',
+    connFailed: 'Raum nicht gefunden oder Verbindung fehlgeschlagen.',
+  },
+  fr: {
+    roomFull: 'Salon complet (4/4)',
+    notFound: 'Salon introuvable. Vérifiez le code à 4 lettres.',
+    connFailed: 'Salon introuvable ou connexion impossible.',
+  },
+  es: {
+    roomFull: 'Sala llena (4/4)',
+    notFound: 'Sala no encontrada. Verifica el código de 4 letras.',
+    connFailed: 'Sala no encontrada o error de conexión.',
+  },
+  pt: {
+    roomFull: 'Sala cheia (4/4)',
+    notFound: 'Sala não encontrada. Verifique o código de 4 letras.',
+    connFailed: 'Sala não encontrada ou falha na conexão.',
+  },
+  it: {
+    roomFull: 'Stanza piena (4/4)',
+    notFound: 'Stanza non trovata. Controlla il codice di 4 lettere.',
+    connFailed: 'Stanza non trovata o connessione fallita.',
+  },
+};
+
+function getP2PErrors() {
+  const lang = useLangStore.getState().lang;
+  return P2P_ERRORS[lang] ?? P2P_ERRORS.en;
+}
 
 export interface RoomPlayer {
   id: string;
@@ -21,7 +101,7 @@ export interface RoomData {
   host_id: string;
   botDifficulty?: BotDifficulty;
   players: RoomPlayer[];
-  initialGameState?: any;
+  initialGameState?: SyncedGameState;
 }
 
 type P2PMessage =
@@ -29,9 +109,9 @@ type P2PMessage =
   | { type: 'JOIN_REJECTED'; reason: string }
   | { type: 'ROOM_STATE_SYNC'; room: RoomData }
   | { type: 'TOGGLE_READY'; playerId: string }
-  | { type: 'GAME_START_SYNC'; room: RoomData; gameState: any }
+  | { type: 'GAME_START_SYNC'; room: RoomData; gameState: SyncedGameState }
   | { type: 'GAME_ACTION'; payload: GameEvent & { fromSeat: number } }
-  | { type: 'FULL_GAME_STATE_SYNC'; gameState: any };
+  | { type: 'FULL_GAME_STATE_SYNC'; gameState: SyncedGameState };
 
 const STORAGE_PREFIX = 'cambio_room_v6_';
 const PEER_PREFIX = 'playcambio-v6-room-';
@@ -51,7 +131,7 @@ class P2PRoomManager {
   private isHost = false;
   private roomListeners: Set<(room: RoomData) => void> = new Set();
   private gameActionListeners: Set<(event: GameEvent & { fromSeat: number }) => void> = new Set();
-  private fullStateListeners: Set<(gameState: any) => void> = new Set();
+  private fullStateListeners: Set<(gameState: SyncedGameState) => void> = new Set();
 
   public getStoredRoom(code: string): RoomData | null {
     try {
@@ -77,7 +157,9 @@ class P2PRoomManager {
     if (this.broadcastChannel) {
       try {
         this.broadcastChannel.close();
-      } catch {}
+      } catch {
+        /* ignore close error */
+      }
     }
     this.currentCode = cleanCode;
     if (typeof BroadcastChannel !== 'undefined') {
@@ -94,7 +176,9 @@ class P2PRoomManager {
     // 1. BroadcastChannel (aynı cihaz / tarayıcı sekmeleri için 0ms gecikmesiz)
     try {
       this.broadcastChannel?.postMessage(msg);
-    } catch {}
+    } catch {
+      /* ignore channel post error */
+    }
 
     // 2. WebRTC PeerJS (farklı bilgisayar / telefonlar arası P2P)
     if (this.isHost) {
@@ -102,13 +186,17 @@ class P2PRoomManager {
         if (conn.open) {
           try {
             conn.send(msg);
-          } catch {}
+          } catch {
+            /* ignore closed peer */
+          }
         }
       });
     } else if (this.hostConnection && this.hostConnection.open) {
       try {
         this.hostConnection.send(msg);
-      } catch {}
+      } catch {
+        /* ignore closed peer */
+      }
     }
   }
 
@@ -141,7 +229,7 @@ class P2PRoomManager {
 
       if (freeSeat === undefined) {
         if (sourceConn?.open) {
-          sourceConn.send({ type: 'JOIN_REJECTED', reason: 'Oda dolu (4/4)' });
+          sourceConn.send({ type: 'JOIN_REJECTED', reason: getP2PErrors().roomFull });
         }
         return;
       }
@@ -197,7 +285,9 @@ class P2PRoomManager {
           if (conn !== sourceConn && conn.open) {
             try {
               conn.send(msg);
-            } catch {}
+            } catch {
+              /* ignore relay error */
+            }
           }
         });
       }
@@ -268,7 +358,7 @@ class P2PRoomManager {
       if (this.peer) {
         this.peer.destroy();
       }
-      const peer = new Peer(PEER_PREFIX + cleanCode);
+      const peer = new Peer(PEER_PREFIX + cleanCode, PEER_CONFIG);
       this.peer = peer;
 
       peer.on('connection', (conn) => {
@@ -357,7 +447,7 @@ class P2PRoomManager {
       // 2. PeerJS üzerinden farklı cihazdaki Host'a bağlan
       try {
         if (this.peer) this.peer.destroy();
-        const peer = new Peer();
+        const peer = new Peer(PEER_CONFIG);
         this.peer = peer;
 
         peer.on('open', () => {
@@ -384,7 +474,7 @@ class P2PRoomManager {
           if (!settled && !localRoom) {
             settled = true;
             cleanup();
-            reject(new Error('Oda bulunamadı veya bağlantı kurulamadı. Oda kodunu kontrol edin.'));
+            reject(new Error(getP2PErrors().connFailed));
           }
         });
       } catch {
@@ -396,7 +486,7 @@ class P2PRoomManager {
         if (!settled) {
           settled = true;
           cleanup();
-          reject(new Error('Oda bulunamadı. Lütfen 4 haneli oda kodunu kontrol edin.'));
+          reject(new Error(getP2PErrors().notFound));
         }
       }, 4500);
     });
@@ -445,7 +535,7 @@ class P2PRoomManager {
     }
   }
 
-  public startRoomGame(code: string, initialGameState: any) {
+  public startRoomGame(code: string, initialGameState: SyncedGameState) {
     const room = this.getStoredRoom(code);
     if (!room) return;
 
@@ -486,7 +576,7 @@ class P2PRoomManager {
     });
   }
 
-  public syncFullGameState(code: string, gameState: any) {
+  public syncFullGameState(code: string, gameState: SyncedGameState) {
     this.setupBroadcastChannel(code);
     const room = this.getStoredRoom(code);
     if (room) {
@@ -522,7 +612,7 @@ class P2PRoomManager {
     };
   }
 
-  public onFullGameState(cb: (gameState: any) => void) {
+  public onFullGameState(cb: (gameState: SyncedGameState) => void) {
     this.fullStateListeners.add(cb);
     return () => {
       this.fullStateListeners.delete(cb);

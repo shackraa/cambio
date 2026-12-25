@@ -4,9 +4,14 @@ class SoundManagerClass {
 
   private init() {
     if (!this.context) {
-      this.context = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const AudioCtx =
+        window.AudioContext ||
+        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        this.context = new AudioCtx();
+      }
     }
-    if (this.context.state === 'suspended') {
+    if (this.context && this.context.state === 'suspended') {
       this.context.resume().catch(() => {});
     }
   }
@@ -140,7 +145,9 @@ class SoundManagerClass {
         osc.start(now + idx * 0.055);
         osc.stop(now + idx * 0.055 + 0.18);
       });
-    } catch {}
+    } catch {
+      /* ignore audio error */
+    }
   }
 
   public playCambio() {
@@ -166,7 +173,9 @@ class SoundManagerClass {
         osc.start(start);
         osc.stop(start + 0.65);
       });
-    } catch {}
+    } catch {
+      /* ignore audio error */
+    }
   }
 
   public playError() {

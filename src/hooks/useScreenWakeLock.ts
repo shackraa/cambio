@@ -7,7 +7,7 @@ import { useEffect } from 'react';
  */
 export function useScreenWakeLock() {
   useEffect(() => {
-    let wakeLockSentinel: any = null;
+    let wakeLockSentinel: WakeLockSentinel | null = null;
     let isMounted = true;
 
     const requestWakeLock = async () => {
@@ -15,7 +15,6 @@ export function useScreenWakeLock() {
       try {
         if ('wakeLock' in navigator && document.visibilityState === 'visible') {
           if (wakeLockSentinel && !wakeLockSentinel.released) return;
-          // @ts-ignore
           wakeLockSentinel = await navigator.wakeLock.request('screen');
           wakeLockSentinel?.addEventListener?.('release', () => {
             wakeLockSentinel = null;

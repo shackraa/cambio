@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { GameCard } from '../components/GameCard';
-import { InteractiveTutorialModal } from '../components/InteractiveTutorialModal';
 import { useLangStore } from '../store/useLangStore';
 import { applyPageSEO } from '../utils/seo';
 import type { Card } from '../types/game';
@@ -120,7 +119,6 @@ export function AlternativeGamePage({ variant }: AlternativeGamePageProps) {
   const navigate = useNavigate();
   const lang = useLangStore((s) => s.lang);
   const tr = lang === 'tr';
-  const [showTutorial, setShowTutorial] = useState(false);
 
   const info = VARIANT_CONTENT[variant];
 
@@ -133,15 +131,17 @@ export function AlternativeGamePage({ variant }: AlternativeGamePageProps) {
     });
   }, [lang, tr, info]);
 
-  const handlePlayBots = () => {
-    sessionStorage.setItem('nickname', tr ? 'Sen' : 'You');
+  const launchLocalMatch = (guided: boolean) => {
+    const saved = localStorage.getItem('cambio_player_name')?.trim();
+    const nick = saved && saved.length >= 2 ? saved : tr ? 'KartUstası' : 'AcePlayer';
+    sessionStorage.setItem('nickname', nick);
     sessionStorage.setItem('avatar', '♠');
-    sessionStorage.setItem('botDifficulty', 'tactical');
+    sessionStorage.setItem('botDifficulty', guided ? 'casual' : 'tactical');
     sessionStorage.removeItem('roomId');
     sessionStorage.setItem('playerId', 'local');
     sessionStorage.setItem('seat', '0');
     sessionStorage.setItem('isHost', 'true');
-    navigate('/game/local');
+    navigate(guided ? '/game/local?guided=1' : '/game/local');
   };
 
   const rows = tr ? info.diffsTr : info.diffsEn;
@@ -181,17 +181,17 @@ export function AlternativeGamePage({ variant }: AlternativeGamePageProps) {
             <div className="flex flex-wrap gap-2.5 pt-2">
               <button
                 type="button"
-                onClick={handlePlayBots}
+                onClick={() => launchLocalMatch(false)}
                 className="btn-gold-3d px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer"
               >
                 {tr ? 'Botlarla Ücretsiz Oyna →' : 'Play Free vs Bots →'}
               </button>
               <button
                 type="button"
-                onClick={() => setShowTutorial(true)}
+                onClick={() => launchLocalMatch(true)}
                 className="btn-emerald-3d px-5 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider cursor-pointer"
               >
-                {tr ? '1 Dk İnteraktif Öğren' : '1-Min Playable Tutorial'}
+                {tr ? 'Canlı Rehberli Demo' : 'Live Guided Demo'}
               </button>
               <Link
                 to="/"
@@ -245,12 +245,6 @@ export function AlternativeGamePage({ variant }: AlternativeGamePageProps) {
           </footer>
         </article>
       </div>
-
-      <InteractiveTutorialModal
-        open={showTutorial}
-        onClose={() => setShowTutorial(false)}
-        onStartPracticeMatch={handlePlayBots}
-      />
     </div>
   );
 }

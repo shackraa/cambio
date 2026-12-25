@@ -6,6 +6,7 @@ import {
   type TableTheme,
 } from '../store/useCustomizationStore';
 import { useLangStore } from '../store/useLangStore';
+import { CUSTOMIZE_UI } from '../i18n/uiCopy';
 import { GameCard } from './GameCard';
 import type { Card } from '../types/game';
 
@@ -27,6 +28,21 @@ const PREVIEW_FRONT_CARD: Card = {
   isPenalty: false,
 };
 
+const BACK_IDS: CardBackSkin[] = [
+  'classic_red',
+  'classic_blue',
+  'royal_compass',
+  'emerald_botanical',
+];
+
+const FRONT_IDS: CardFrontStyle[] = ['classic', 'vintage'];
+
+const TABLE_ITEMS: { id: TableTheme; previewColor: string }[] = [
+  { id: 'emerald', previewColor: '#246b53' },
+  { id: 'ocean', previewColor: '#1e4e6e' },
+  { id: 'burgundy', previewColor: '#5c202e' },
+];
+
 export function CustomizationModal({
   isOpen,
   onClose,
@@ -35,6 +51,7 @@ export function CustomizationModal({
   onClose: () => void;
 }) {
   const lang = useLangStore((s) => s.lang);
+  const ui = CUSTOMIZE_UI[lang] ?? CUSTOMIZE_UI.en;
   const {
     cardBack,
     cardFront,
@@ -44,97 +61,11 @@ export function CustomizationModal({
     setTableTheme,
   } = useCustomizationStore();
 
-  const BACK_OPTIONS: {
-    id: CardBackSkin;
-    labelTr: string;
-    labelEn: string;
-    tagTr: string;
-    tagEn: string;
-  }[] = [
-    {
-      id: 'classic_red',
-      labelTr: 'Klasik Kırmızı',
-      labelEn: 'Classic Crimson',
-      tagTr: 'Baklava Desen',
-      tagEn: 'Diamond Weave',
-    },
-    {
-      id: 'classic_blue',
-      labelTr: 'Klasik Lacivert',
-      labelEn: 'Classic Navy',
-      tagTr: 'Baklava Desen',
-      tagEn: 'Diamond Weave',
-    },
-    {
-      id: 'royal_compass',
-      labelTr: 'Bordo Ekose',
-      labelEn: 'Burgundy Tartan',
-      tagTr: 'Ekose Dokuma',
-      tagEn: 'Tartan Plaid',
-    },
-    {
-      id: 'emerald_botanical',
-      labelTr: 'Kulüp Yeşili',
-      labelEn: 'Club Green',
-      tagTr: 'Baklava Desen',
-      tagEn: 'Diamond Weave',
-    },
-  ];
-
-  const FRONT_OPTIONS: {
-    id: CardFrontStyle;
-    labelTr: string;
-    labelEn: string;
-    descTr: string;
-    descEn: string;
-  }[] = [
-    {
-      id: 'classic',
-      labelTr: 'Saf Beyaz İskambil',
-      labelEn: 'Crisp White Card',
-      descTr: 'Klasik parlak beyaz iskambil kağıdı',
-      descEn: 'Standard white playing card stock',
-    },
-    {
-      id: 'vintage',
-      labelTr: 'Krem İskambil',
-      labelEn: 'Warm Cream Card',
-      descTr: 'Yumuşak krem tonlu iskambil kağıdı',
-      descEn: 'Warm cream-toned playing card stock',
-    },
-  ];
-
-  const TABLE_OPTIONS: {
-    id: TableTheme;
-    labelTr: string;
-    labelEn: string;
-    previewColor: string;
-  }[] = [
-    {
-      id: 'emerald',
-      labelTr: 'Klasik Yeşil Çuha',
-      labelEn: 'Classic Green Felt',
-      previewColor: '#246b53',
-    },
-    {
-      id: 'ocean',
-      labelTr: 'Okyanus Mavisi',
-      labelEn: 'Royal Ocean Blue',
-      previewColor: '#1e4e6e',
-    },
-    {
-      id: 'burgundy',
-      labelTr: 'Bordo Çuha',
-      labelEn: 'Burgundy Felt',
-      previewColor: '#5c202e',
-    },
-  ];
-
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          className="fixed inset-0 z-[220] flex items-center justify-center p-4 bg-black/80 sm:bg-black/65 sm:backdrop-blur-sm"
+          className="fixed inset-0 z-[220] flex items-center justify-center p-4 bg-black/80"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -142,10 +73,10 @@ export function CustomizationModal({
         >
           <motion.div
             className="w-full max-w-xl rounded-3xl luxury-panel overflow-hidden flex flex-col max-h-[88dvh]"
-            initial={{ scale: 0.94, opacity: 0, y: 12 }}
+            initial={{ scale: 0.95, opacity: 0, y: 10 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.94, opacity: 0, y: 12 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
+            exit={{ scale: 0.95, opacity: 0, y: 10 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Başlık */}
@@ -165,14 +96,10 @@ export function CustomizationModal({
                 </div>
                 <div>
                   <h2 className="text-sm sm:text-base font-extrabold text-white tracking-wide">
-                    {lang === 'tr'
-                      ? 'KART & MASA GÖRÜNÜMÜ'
-                      : 'CARD & TABLE APPEARANCE'}
+                    {ui.title}
                   </h2>
                   <p className="text-[11px] text-emerald-100/65 font-medium">
-                    {lang === 'tr'
-                      ? 'Klasik iskambil destesini ve masa çuhasını seç'
-                      : 'Choose your classic playing card deck and table felt'}
+                    {ui.sub}
                   </p>
                 </div>
               </div>
@@ -191,20 +118,19 @@ export function CustomizationModal({
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#f7e2ab]">
-                    {lang === 'tr'
-                      ? '1. İskambil Sırt Deseni'
-                      : '1. Playing Card Back Pattern'}
+                    {ui.secBack}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {BACK_OPTIONS.map((opt) => {
-                    const active = cardBack === opt.id;
+                  {BACK_IDS.map((id) => {
+                    const active = cardBack === id;
+                    const meta = ui.backs[id];
                     return (
                       <button
-                        key={opt.id}
+                        key={id}
                         type="button"
-                        onClick={() => setCardBack(opt.id)}
+                        onClick={() => setCardBack(id)}
                         className={`flex flex-col items-center gap-2.5 p-3 rounded-2xl border transition-all cursor-pointer ${
                           active
                             ? 'bg-amber-400/15 border-[#f7e2ab] shadow-[0_0_20px_rgba(232,196,104,0.25)]'
@@ -215,18 +141,19 @@ export function CustomizationModal({
                           <GameCard
                             card={{
                               ...PREVIEW_BACK_CARD,
-                              id: `preview-${opt.id}`,
+                              id: `preview-${id}`,
                             }}
                             size="md"
-                            overrideBackSkin={opt.id}
+                            overrideBackSkin={id}
+                            disableLayout
                           />
                         </div>
                         <div className="text-center">
                           <div className="text-[11px] font-bold text-white leading-tight">
-                            {lang === 'tr' ? opt.labelTr : opt.labelEn}
+                            {meta.label}
                           </div>
                           <span className="text-[9px] font-semibold text-[#f7e2ab]/75">
-                            {lang === 'tr' ? opt.tagTr : opt.tagEn}
+                            {meta.tag}
                           </span>
                         </div>
                       </button>
@@ -238,18 +165,17 @@ export function CustomizationModal({
               {/* 2. KART ÖN YÜZÜ STİLİ */}
               <div>
                 <span className="block text-xs font-extrabold uppercase tracking-[0.14em] text-[#f7e2ab] mb-3">
-                  {lang === 'tr'
-                    ? '2. Kart Ön Yüzü Kağıt Rengi'
-                    : '2. Card Face Paper Tone'}
+                  {ui.secFront}
                 </span>
                 <div className="grid grid-cols-2 gap-3">
-                  {FRONT_OPTIONS.map((opt) => {
-                    const active = cardFront === opt.id;
+                  {FRONT_IDS.map((id) => {
+                    const active = cardFront === id;
+                    const meta = ui.fronts[id];
                     return (
                       <button
-                        key={opt.id}
+                        key={id}
                         type="button"
-                        onClick={() => setCardFront(opt.id)}
+                        onClick={() => setCardFront(id)}
                         className={`flex items-center gap-3.5 p-3.5 rounded-2xl border transition-all cursor-pointer ${
                           active
                             ? 'bg-amber-400/15 border-[#f7e2ab] shadow-[0_0_18px_rgba(232,196,104,0.2)]'
@@ -260,18 +186,19 @@ export function CustomizationModal({
                           <GameCard
                             card={{
                               ...PREVIEW_FRONT_CARD,
-                              id: `preview-front-${opt.id}`,
+                              id: `preview-front-${id}`,
                             }}
                             size="sm"
-                            overrideFrontStyle={opt.id}
+                            overrideFrontStyle={id}
+                            disableLayout
                           />
                         </div>
                         <div className="flex flex-col text-left">
                           <span className="text-xs font-extrabold text-white">
-                            {lang === 'tr' ? opt.labelTr : opt.labelEn}
+                            {meta.label}
                           </span>
                           <span className="text-[10px] text-emerald-100/65 mt-0.5">
-                            {lang === 'tr' ? opt.descTr : opt.descEn}
+                            {meta.desc}
                           </span>
                         </div>
                       </button>
@@ -283,10 +210,10 @@ export function CustomizationModal({
               {/* 3. MASA ÖRTÜSÜ RENGİ */}
               <div>
                 <span className="block text-xs font-extrabold uppercase tracking-[0.14em] text-[#f7e2ab] mb-3">
-                  {lang === 'tr' ? '3. Masa Çuhası' : '3. Table Felt Color'}
+                  {ui.secTable}
                 </span>
                 <div className="grid grid-cols-3 gap-3">
-                  {TABLE_OPTIONS.map((opt) => {
+                  {TABLE_ITEMS.map((opt) => {
                     const active = tableTheme === opt.id;
                     return (
                       <button
@@ -304,7 +231,7 @@ export function CustomizationModal({
                           style={{ backgroundColor: opt.previewColor }}
                         />
                         <span className="text-[11px] font-bold text-white text-center">
-                          {lang === 'tr' ? opt.labelTr : opt.labelEn}
+                          {ui.tables[opt.id]}
                         </span>
                       </button>
                     );
@@ -320,7 +247,7 @@ export function CustomizationModal({
                 onClick={onClose}
                 className="btn-gold-3d px-6 py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider cursor-pointer"
               >
-                {lang === 'tr' ? 'Uygula' : 'Apply'}
+                {ui.apply}
               </button>
             </div>
           </motion.div>

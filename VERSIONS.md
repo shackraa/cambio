@@ -4,7 +4,8 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
-| `v51-how-to-play-first-and-live-guided-demo` | 2026-12-26 00:18:48 | v51: Put How to Play before Card Powers, add Clash-of-Clans live in-game guided demo, fix mobile TurnIndicator and desktop Leaderboard truncation |
+| `v52-full-audit-hardening-7lang-pwa-tests` | 2026-12-26 00:38:12 | v52: Untrack env/dead files, ErrorBoundary+404, handGeneration timer safety, P2P STUN, 0 ESLint errors, 9 Vitest rule tests, complete 7-lang UI, offline SW+PWA icons, SEO hreflang/lastmod, retention badges & keyboard shortcuts |
+| `v51-how-to-play-first-and-live-guided-demo` | 2026-12-26 00:18:49 | v51: Put How to Play before Card Powers, add Clash-of-Clans live in-game guided demo, fix mobile TurnIndicator and desktop Leaderboard truncation |
 | `v50-clean-minimal-homescreen-footer` | 2026-12-26 00:04:48 | v50: Minimal 3-link HomeScreen footer while preserving full SEO internal linking in /rules and sitemap |
 | `v49-zero-lag-menus-settings-and-lang-selector` | 2026-12-25 23:56:13 | v49: Zero-lag language selector, GameSettingsModal, and mobile Menu drawer + xs Selected badge polish |
 | `v48-visual-qa-verified-mobile-and-portrait-scaling` | 2026-12-25 23:44:22 | v48: Browser-QA verified across 390x844, 820x1640, and 1440x860 with zero overlaps or clipping |

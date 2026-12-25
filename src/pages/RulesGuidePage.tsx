@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { GameCard } from '../components/GameCard';
-import { InteractiveTutorialModal } from '../components/InteractiveTutorialModal';
 import { applyPageSEO } from '../utils/seo';
 import type { Card } from '../types/game';
 
@@ -76,8 +75,6 @@ const POWER_CARDS: Array<{
 
 export function RulesGuidePage({ forcedLang }: RulesGuidePageProps) {
   const navigate = useNavigate();
-  const [showTutorial, setShowTutorial] = useState(false);
-
   const tr = forcedLang === 'tr';
 
   useEffect(() => {
@@ -93,15 +90,17 @@ export function RulesGuidePage({ forcedLang }: RulesGuidePageProps) {
     });
   }, [forcedLang, tr]);
 
-  const handlePlayBots = () => {
-    sessionStorage.setItem('nickname', tr ? 'Sen' : 'You');
+  const launchLocalMatch = (guided: boolean) => {
+    const saved = localStorage.getItem('cambio_player_name')?.trim();
+    const nick = saved && saved.length >= 2 ? saved : tr ? 'KartUstası' : 'AcePlayer';
+    sessionStorage.setItem('nickname', nick);
     sessionStorage.setItem('avatar', '♠');
-    sessionStorage.setItem('botDifficulty', 'tactical');
+    sessionStorage.setItem('botDifficulty', guided ? 'casual' : 'tactical');
     sessionStorage.removeItem('roomId');
     sessionStorage.setItem('playerId', 'local');
     sessionStorage.setItem('seat', '0');
     sessionStorage.setItem('isHost', 'true');
-    navigate('/game/local');
+    navigate(guided ? '/game/local?guided=1' : '/game/local');
   };
 
   return (
@@ -162,14 +161,14 @@ export function RulesGuidePage({ forcedLang }: RulesGuidePageProps) {
             <div className="flex flex-wrap gap-2.5 pt-2">
               <button
                 type="button"
-                onClick={() => setShowTutorial(true)}
+                onClick={() => launchLocalMatch(true)}
                 className="btn-gold-3d px-5 py-3 rounded-xl text-xs font-black uppercase tracking-wider cursor-pointer"
               >
-                {tr ? '1 Dakikada İnteraktif Öğren' : 'Play 1-Minute Interactive Tutorial'}
+                {tr ? 'Canlı Rehberli Maçta Öğren' : 'Learn in a Live Guided Match'}
               </button>
               <button
                 type="button"
-                onClick={handlePlayBots}
+                onClick={() => launchLocalMatch(false)}
                 className="btn-emerald-3d px-5 py-3 rounded-xl text-xs font-extrabold uppercase tracking-wider cursor-pointer"
               >
                 {tr ? 'Botlarla Ücretsiz Oyna' : 'Play Free vs AI Bots'}
@@ -367,13 +366,6 @@ export function RulesGuidePage({ forcedLang }: RulesGuidePageProps) {
           </footer>
         </article>
       </div>
-
-      <InteractiveTutorialModal
-        open={showTutorial}
-        onClose={() => setShowTutorial(false)}
-        onStartPracticeMatch={handlePlayBots}
-        forcedLang={forcedLang}
-      />
     </div>
   );
 }

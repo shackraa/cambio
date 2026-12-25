@@ -19,6 +19,7 @@ import { Leaderboard } from '../components/Leaderboard';
 import { useToastStore } from '../store/useToastStore';
 import { useLangStore } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
+import { GAME_UI } from '../i18n/uiCopy';
 import { useBotAI } from '../hooks/useBotAI';
 import { SoundManager } from '../utils/SoundManager';
 import { Haptics } from '../utils/haptics';
@@ -124,6 +125,7 @@ export function GameBoard() {
 
   const langStore = useLangStore();
   const t = translations[langStore.lang];
+  const ui = GAME_UI[langStore.lang] ?? GAME_UI.en;
 
   // Oyun açıkken telefon/tablet ekranının kararmasını ve kapanmasını önle
   useScreenWakeLock();
@@ -150,7 +152,7 @@ export function GameBoard() {
   const drawFromDiscard = useGameStore((s) => s.drawFromDiscard);
   const swapCard = useGameStore((s) => s.swapCard);
   const discardDrawn = useGameStore((s) => s.discardDrawn);
-  const usePower = useGameStore((s) => s.usePower);
+  const executePower = useGameStore((s) => s.executePower);
   const skipPower = useGameStore((s) => s.skipPower);
   const callCambio = useGameStore((s) => s.callCambio);
   const cambioCaller = useGameStore((s) => s.cambioCaller);
@@ -284,7 +286,7 @@ export function GameBoard() {
       const timer = setTimeout(() => {
         if (isOnlineMode && !lobbyInfo.isHost) return;
 
-        let nextState: any = null;
+        let nextState: 'dealing' | 'starting' | 'select' | 'highlight' | 'reveal' | null = null;
         if (peekState === 'dealing') nextState = 'starting';
         else if (peekState === 'starting') nextState = 'select';
         else if (peekState === 'select') return; // Seçim için herkesin seçmesini bekle
@@ -367,11 +369,11 @@ export function GameBoard() {
   const handleUsePower = useCallback((targetSeat: number, targetPos: number, swapWith?: number) => {
     if (activePower) {
       doAction(
-        () => usePower(activePower, targetSeat, targetPos, swapWith),
+        () => executePower(activePower, targetSeat, targetPos, swapWith),
         { type: 'USE_POWER', power: activePower, targetSeat, targetPos, swapWith }
       );
     }
-  }, [activePower, usePower, doAction]);
+  }, [activePower, executePower, doAction]);
 
   // Bir oyuncunun kartlarıyla şu an etkileşime girilip girilemeyeceğini hesapla (hover/click için)
   const canInteractWithSeat = useCallback((seat: number) => {
@@ -407,12 +409,7 @@ export function GameBoard() {
     Haptics.tap();
     // RESMİ KURAL: Cambio diyen oyuncunun eli kilitlidir, rakip oyuncular onun kartlarına dokunamaz/yapıştıramaz
     if (cambioCaller !== null && seat === cambioCaller && seat !== lobbyInfo.seat) {
-      useToastStore.getState().addToast(
-        langStore.lang === 'tr'
-          ? '🔒 Cambio diyen oyuncunun kartları kilitlidir, dokunulamaz!'
-          : "🔒 Cambio caller's hand is locked!",
-        'info'
-      );
+      useToastStore.getState().addToast(`🔒 ${ui.cambioLockedToast}`, 'info');
       return;
     }
 
@@ -503,7 +500,7 @@ export function GameBoard() {
         }
       }
     }
-  }, [phase, activePower, myTurn, lobbyInfo.seat, powerSelection, handleUsePower, doAction, discardPile, stickCard, giveCardToOpponent, swapCard, isOnlineMode, sendAction, cambioCaller, langStore.lang]);
+  }, [phase, activePower, myTurn, lobbyInfo.seat, powerSelection, handleUsePower, doAction, discardPile, stickCard, giveCardToOpponent, swapCard, isOnlineMode, sendAction, cambioCaller, ui.cambioLockedToast]);
 
   const topPlayer = players.find(p => (p.seat - lobbyInfo.seat + 4) % 4 === 2);
   const leftPlayer = players.find(p => (p.seat - lobbyInfo.seat + 4) % 4 === 1);
@@ -626,6 +623,62 @@ export function GameBoard() {
     }
   }, [isOnlineMode, initGameInDB, loadGameState, getLocalNick, localBotNames]);
 
+  // Masaüstü klavye kısayolları: Space (çek), D (çöpe at), 1-4 (kendi kartına tıkla), C (CAMBIO!)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (showSettings || showCustomize || phase === 'results') return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.code === 'Space' && myTurn && phase === 'draw' && deck.length > 0) {
+        e.preventDefault();
+        handleDrawFromDeck();
+        return;
+      }
+      if ((e.key === 'd' || e.key === 'D') && myTurn && phase === 'action' && drawnCard) {
+        e.preventDefault();
+        handleDiscardDrawn();
+        return;
+      }
+      if ((e.key === 'c' || e.key === 'C') && myTurn && phase === 'draw' && cambioCaller === null) {
+        e.preventDefault();
+        handleCallCambio();
+        return;
+      }
+      if (e.key >= '1' && e.key <= '6') {
+        const idx = parseInt(e.key, 10) - 1;
+        if (me && idx < me.cards.length && canInteractWithSeat(me.seat)) {
+          e.preventDefault();
+          handleCardClick(me.seat, idx);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    showSettings,
+    showCustomize,
+    phase,
+    myTurn,
+    deck.length,
+    drawnCard,
+    cambioCaller,
+    me,
+    canInteractWithSeat,
+    handleDrawFromDeck,
+    handleDiscardDrawn,
+    handleCallCambio,
+    handleCardClick,
+  ]);
+
   return (
     <div
       className="h-dvh w-dvw flex items-center justify-center overflow-hidden relative pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]"
@@ -654,15 +707,10 @@ export function GameBoard() {
             >
               {/* Kimin Cambio Dediğini Gösteren Sıcak Masa Oyunu Rozeti */}
               <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-300/45 mb-3">
-                <span className="text-base">🔔</span>
                 <span className="text-sm font-extrabold uppercase tracking-[0.16em] text-[#fdf6e3]">
                   {cambioCallerPlayer
-                    ? langStore.lang === 'tr'
-                      ? `${cambioCallerPlayer.nickname} CAMBIO DEDİ!`
-                      : `${cambioCallerPlayer.nickname} CALLED CAMBIO!`
-                    : langStore.lang === 'tr'
-                      ? 'SON TUR ÇAĞRISI'
-                      : 'FINAL ROUND CALLED'}
+                    ? ui.cambioCalledBy(cambioCallerPlayer.nickname)
+                    : ui.finalRoundCalled}
                 </span>
               </div>
 
@@ -708,18 +756,10 @@ export function GameBoard() {
                 🏆
               </div>
               <h2 className="text-3xl font-black text-[var(--gold)] tracking-widest uppercase font-['Cinzel']">
-                {winnerPlayer
-                  ? langStore.lang === 'tr'
-                    ? `${winnerPlayer.nickname} KAZANDI!`
-                    : `${winnerPlayer.nickname} WINS!`
-                  : langStore.lang === 'tr'
-                    ? 'EL BİTTİ!'
-                    : 'HAND OVER!'}
+                {winnerPlayer ? ui.playerWins(winnerPlayer.nickname) : ui.handOver}
               </h2>
               <p className="text-white/50 text-xs uppercase tracking-widest mt-1 mb-6">
-                {langStore.lang === 'tr'
-                  ? 'En düşük puanla eli tamamladı'
-                  : 'Finished the hand with the lowest score'}
+                {ui.finishedLowest}
               </p>
 
               <div className="w-full space-y-2.5 mb-7">
@@ -778,14 +818,9 @@ export function GameBoard() {
                     const myScoreVal = myFinal?.score ?? 0;
                     const iWon = winner === lobbyInfo.seat;
                     const shareUrl = isOnlineMode && code ? `https://playcambio.com/join/${code}` : 'https://playcambio.com';
-                    const text =
-                      langStore.lang === 'tr'
-                        ? iWon
-                          ? `PlayCambio masasında ${myScoreVal} puanla 1. oldum! Beni yenebileceğini düşünüyorsan masaya gel: ${shareUrl}`
-                          : `PlayCambio'da eli ${myScoreVal} puanla bitirdim — rövanş için masaya gel! ${shareUrl}`
-                        : iWon
-                          ? `Just won PlayCambio with ${myScoreVal} pts! Think you can beat my memory? Play free: ${shareUrl}`
-                          : `Finished a PlayCambio round with ${myScoreVal} pts — join me for a rematch! ${shareUrl}`;
+                    const text = iWon
+                      ? ui.shareWinText(myScoreVal, shareUrl)
+                      : ui.shareFinishText(myScoreVal, shareUrl);
 
                     track('score_shared', { won: iWon, score: myScoreVal });
                     if (typeof navigator !== 'undefined' && navigator.share) {
@@ -813,15 +848,7 @@ export function GameBoard() {
                     <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
                     <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
                   </svg>
-                  <span>
-                    {scoreCopied
-                      ? langStore.lang === 'tr'
-                        ? 'Meydan Okuma Mesajı Kopyalandı!'
-                        : 'Challenge Copied to Clipboard!'
-                      : langStore.lang === 'tr'
-                        ? 'Skorunu Paylaş & Meydan Oku'
-                        : 'Share Score & Challenge Friends'}
-                  </span>
+                  <span>{scoreCopied ? ui.shareCopied : ui.shareScoreBtn}</span>
                 </button>
 
                 <div className="flex items-center gap-2.5 w-full">
@@ -830,13 +857,13 @@ export function GameBoard() {
                     onClick={handleGoHome}
                     className="py-3 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-emerald-100/90 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer shrink-0"
                   >
-                    {langStore.lang === 'tr' ? 'Ana Sayfa' : 'Home'}
+                    {ui.home}
                   </button>
                   <button
                     onClick={() => setShowResultsModal(false)}
                     className="flex-1 py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
                   >
-                    {langStore.lang === 'tr' ? 'Masayı İncele' : 'Inspect Table'}
+                    {ui.inspectTable}
                   </button>
                   <button
                     onClick={() => {
@@ -878,11 +905,7 @@ export function GameBoard() {
                     <line x1="10" y1="2" x2="10" y2="4" />
                     <line x1="14" y1="2" x2="14" y2="4" />
                   </svg>
-                  <span>
-                    {langStore.lang === 'tr'
-                      ? 'Oyunu beğendin mi? Geliştiriciye kahve ısmarla'
-                      : 'Enjoying PlayCambio? Buy the developer a coffee'}
-                  </span>
+                  <span>{ui.coffeeFooter}</span>
                 </a>
               </div>
             </motion.div>
@@ -900,7 +923,7 @@ export function GameBoard() {
               type="button"
               onClick={handleGoHome}
               className="btn-emerald-3d h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
-              title={langStore.lang === 'tr' ? 'Ana Sayfaya Dön' : 'Back to Home'}
+              title={ui.backHome}
             >
               <svg
                 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--gold-light)] shrink-0"
@@ -915,7 +938,7 @@ export function GameBoard() {
                 <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
               </svg>
               <span className="hidden sm:inline text-[11px] uppercase tracking-wider">
-                {langStore.lang === 'tr' ? 'Ana Sayfa' : 'Home'}
+                {ui.home}
               </span>
             </button>
 
@@ -984,7 +1007,7 @@ export function GameBoard() {
                 type="button"
                 onClick={() => setActiveMobilePanel(activeMobilePanel ? null : 'log')}
                 className="btn-emerald-3d h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 cursor-pointer"
-                title={langStore.lang === 'tr' ? 'Sohbet, Hamleler & Rehber' : 'Chat, Moves & Guide'}
+                title={ui.menuTitle}
               >
                 <svg className="w-3.5 h-3.5 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                   <line x1="3" y1="6" x2="21" y2="6" />
@@ -992,7 +1015,7 @@ export function GameBoard() {
                   <line x1="3" y1="18" x2="21" y2="18" />
                 </svg>
                 <span className="text-[10px] sm:text-[11px] uppercase tracking-wider">
-                  {langStore.lang === 'tr' ? 'Menü' : 'Menu'}
+                  {ui.menu}
                 </span>
               </button>
             )}
@@ -1028,7 +1051,7 @@ export function GameBoard() {
               </svg>
               {!isDesktop && !isFullscreen && (
                 <span className="text-[10px] font-black uppercase tracking-wider whitespace-nowrap">
-                  {langStore.lang === 'tr' ? 'Tam Ekran' : 'Full'}
+                  {ui.fullShort}
                 </span>
               )}
             </button>
@@ -1039,7 +1062,7 @@ export function GameBoard() {
               type="button"
               onClick={() => setShowSettings(true)}
               className="btn-emerald-3d h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
-              title={langStore.lang === 'tr' ? 'Ayarlar' : 'Settings'}
+              title={ui.settings}
             >
               <svg
                 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--gold-light)] shrink-0"
@@ -1054,7 +1077,7 @@ export function GameBoard() {
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
               </svg>
               <span className="hidden sm:inline text-[11px] uppercase tracking-wider">
-                {langStore.lang === 'tr' ? 'Ayarlar' : 'Settings'}
+                {ui.settings}
               </span>
             </button>
           </div>
@@ -1068,7 +1091,7 @@ export function GameBoard() {
               <div className="flex items-center gap-2.5">
                 <span className="inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
                 <span className="text-emerald-100/80 text-xs font-bold uppercase tracking-[0.14em]">
-                  {langStore.lang === 'tr' ? 'ODA KODU' : 'ROOM CODE'}
+                  {ui.roomCode}
                 </span>
               </div>
               <span className="px-3 py-1 rounded-xl bg-black/40 border border-[var(--gold)]/35 text-[var(--gold-light)] text-xs font-black font-['JetBrains_Mono'] tracking-[0.16em] shadow-inner">
@@ -1082,7 +1105,7 @@ export function GameBoard() {
               <ChatPanel 
                 sendAction={sendAction} 
                 myPlayerId={lobbyInfo.playerId} 
-                myNickname={players.find(p => p.id === lobbyInfo.playerId)?.nickname || (langStore.lang === 'tr' ? 'Oyuncu' : 'Player')} 
+                myNickname={players.find(p => p.id === lobbyInfo.playerId)?.nickname || ui.playerFallback} 
               />
             </div>
           </div>
@@ -1251,8 +1274,8 @@ export function GameBoard() {
                     >
                       <span className="text-[var(--gold)] text-base sm:text-2xl font-black tracking-widest uppercase text-center pointer-events-none">
                         {myTurn
-                          ? langStore.lang === 'tr' ? 'Doğru Bildin!' : 'Great Stick!'
-                          : langStore.lang === 'tr' ? `${currentPlayer?.nickname} Doğru Bildi!` : `${currentPlayer?.nickname} Stuck a Card!`}
+                          ? ui.greatStick
+                          : ui.stuckCardBy(currentPlayer?.nickname ?? ui.playerFallback)}
                       </span>
                       <span className="text-white/90 text-xs sm:text-sm font-bold bg-black/80 px-4 py-1.5 rounded-full border border-white/15 text-center pointer-events-none">
                         {myTurn ? t.hint_give_card : t.hint_waiting}
@@ -1417,10 +1440,10 @@ export function GameBoard() {
                 <div className="grid grid-cols-4 gap-1 flex-1">
                   {(
                     [
-                      { id: 'log', tr: 'Hamleler', en: 'Moves' },
-                      { id: 'chat', tr: 'Sohbet', en: 'Chat' },
-                      { id: 'rules', tr: 'Rehber', en: 'Guide' },
-                      { id: 'leaderboard', tr: 'Skorlar', en: 'Scores' },
+                      { id: 'log', label: ui.moves },
+                      { id: 'chat', label: ui.chat },
+                      { id: 'rules', label: ui.guide },
+                      { id: 'leaderboard', label: ui.scores },
                     ] as const
                   ).map((tab) => (
                     <button
@@ -1433,7 +1456,7 @@ export function GameBoard() {
                           : 'text-emerald-100/75 hover:text-white'
                       }`}
                     >
-                      {langStore.lang === 'tr' ? tab.tr : tab.en}
+                      {tab.label}
                     </button>
                   ))}
                 </div>
@@ -1454,7 +1477,7 @@ export function GameBoard() {
                     myPlayerId={lobbyInfo.playerId}
                     myNickname={
                       players.find((p) => p.id === lobbyInfo.playerId)?.nickname ||
-                      (langStore.lang === 'tr' ? 'Oyuncu' : 'Player')
+                      ui.playerFallback
                     }
                   />
                 )}

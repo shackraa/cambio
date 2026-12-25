@@ -2,6 +2,7 @@ import { useEffect, useRef, memo } from 'react';
 import { useGameStore, type GameLogEntry, type LogAction } from '../store/useGameStore';
 import { useLangStore, type Lang } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
+import { GAME_UI } from '../i18n/uiCopy';
 import { formatPlayerName } from '../utils/formatPlayerName';
 
 function formatTime(ts: number): string {
@@ -188,7 +189,7 @@ export const GameLog = memo(function GameLog() {
               {t.logTitle}
             </h3>
             <span className="text-[10px] text-emerald-200/55 font-medium mt-0.5">
-              {lang === 'tr' ? 'Canlı Masa Akışı' : 'Live Table Feed'}
+              {(GAME_UI[lang] ?? GAME_UI.en).liveTableFeed}
             </span>
           </div>
         </div>

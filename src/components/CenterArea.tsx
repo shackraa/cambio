@@ -5,6 +5,7 @@ import type { Card } from '../types/game';
 import { useLangStore } from '../store/useLangStore';
 import { useCustomizationStore } from '../store/useCustomizationStore';
 import { translations } from '../i18n/translations';
+import { GAME_UI } from '../i18n/uiCopy';
 
 interface CenterAreaProps {
   deck: Card[];
@@ -64,6 +65,7 @@ export const CenterArea = memo(function CenterArea({
   const lang = useLangStore((s) => s.lang);
   const cardBack = useCustomizationStore((s) => s.cardBack);
   const t = translations[lang];
+  const ui = GAME_UI[lang] ?? GAME_UI.en;
 
   // Deste kalınlığını gösteren statik kağıt katmanları (0 CPU/Framer maliyeti)
   const stackThicknessLayers = Math.min(Math.floor(deckCount / 9), 4);
@@ -127,7 +129,7 @@ export const CenterArea = memo(function CenterArea({
             ) : (
               <div className="absolute inset-0 border-2 border-dashed border-white/25 rounded-[9px] flex items-center justify-center bg-emerald-950/30">
                 <span className="text-white/40 text-xs font-bold">
-                  {lang === 'tr' ? 'BOŞ' : 'EMPTY'}
+                  {ui.emptyDeck}
                 </span>
               </div>
             )}
@@ -157,7 +159,7 @@ export const CenterArea = memo(function CenterArea({
           >
             {discardPile.length === 0 && (
               <span className="text-white/25 text-xs font-bold uppercase tracking-widest">
-                {lang === 'tr' ? 'ÇÖP' : 'PILE'}
+                {ui.pileLabel}
               </span>
             )}
           </div>

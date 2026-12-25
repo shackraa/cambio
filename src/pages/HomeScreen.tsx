@@ -11,7 +11,7 @@ import { BuyMeACoffeeButton } from '../components/BuyMeACoffeeButton';
 import { useLangStore } from '../store/useLangStore';
 import { useCustomizationStore, type CardBackSkin } from '../store/useCustomizationStore';
 import { translations } from '../i18n/translations';
-import { getPlayerStats } from '../utils/playerStats';
+import { getPlayerStats, BADGE_LABELS } from '../utils/playerStats';
 import { SoundManager } from '../utils/SoundManager';
 import { Haptics } from '../utils/haptics';
 import { tryMobileFullscreen } from '../utils/mobileFullscreen';
@@ -767,33 +767,59 @@ export function HomeScreen() {
 
             {/* Alt Oyuncu İstatistik Şeridi (Hem mobilde hem masaüstünde her zaman okunaklı görünür) */}
             </div>
-            <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-              <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/75">
-                  {t.hs_stat_hands}
-                </span>
-                <span className="text-base font-black text-white font-['JetBrains_Mono']">
-                  {stats.gamesPlayed}
-                </span>
+            <div className="flex flex-col gap-2">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/75">
+                    {t.hs_stat_hands}
+                  </span>
+                  <span className="text-base font-black text-white font-['JetBrains_Mono']">
+                    {stats.gamesPlayed}
+                  </span>
+                </div>
+
+                <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/75">
+                    {t.hs_stat_wins}
+                  </span>
+                  <span className="text-base font-black text-[#f7e2ab] font-['JetBrains_Mono']">
+                    {stats.wins}
+                  </span>
+                </div>
+
+                <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/75">
+                    {t.hs_stat_best}
+                  </span>
+                  <span className="text-base font-black text-emerald-300 font-['JetBrains_Mono']">
+                    {stats.bestScore !== null ? `${stats.bestScore} pt` : '—'}
+                  </span>
+                </div>
               </div>
 
-              <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/75">
-                  {t.hs_stat_wins}
-                </span>
-                <span className="text-base font-black text-[#f7e2ab] font-['JetBrains_Mono']">
-                  {stats.wins}
-                </span>
-              </div>
-
-              <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/75">
-                  {t.hs_stat_best}
-                </span>
-                <span className="text-base font-black text-emerald-300 font-['JetBrains_Mono']">
-                  {stats.bestScore !== null ? `${stats.bestScore} pt` : '—'}
-                </span>
-              </div>
+              {(stats.dailyStreak >= 2 || stats.badges.length > 0) && (
+                <div className="flex flex-wrap items-center gap-1.5 px-1">
+                  {stats.dailyStreak >= 2 && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-400/15 border border-amber-300/40 text-[10px] font-extrabold text-[#fae19c]">
+                      <svg className="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2c.7 3.2 4 5.2 4 9.5a4 4 0 0 1-8 0c0-2 .9-3.7 2-5-.2 1.7.7 2.8 1.6 3.1C11 7.2 11.4 4.4 12 2Z" />
+                      </svg>
+                      <span>{stats.dailyStreak}d</span>
+                    </span>
+                  )}
+                  {stats.badges.map((badgeId) => (
+                    <span
+                      key={badgeId}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-400/12 border border-emerald-300/30 text-[10px] font-bold text-emerald-100"
+                    >
+                      <svg className="w-2.5 h-2.5 text-[#fae19c] shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                      </svg>
+                      <span>{(BADGE_LABELS[lang] ?? BADGE_LABELS.en)[badgeId]}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </motion.div>
 
@@ -1221,7 +1247,7 @@ export function HomeScreen() {
           {t.hs_privacy}
         </Link>
         <span className="opacity-50">·</span>
-        <span className="font-mono text-white/35">v51</span>
+        <span className="font-mono text-white/35">v52</span>
       </footer>
     </div>
   );

@@ -579,7 +579,7 @@ export function useBotAI(
               ? unknownIdx[Math.floor(Math.random() * unknownIdx.length)]
               : Math.floor(Math.random() * myCards.length);
           rememberCard(botSeat, myCards[pos]);
-          s.usePower('peek_own', botSeat, pos, undefined, false, botSeat);
+          s.executePower('peek_own', botSeat, pos, undefined, false, botSeat);
           broadcastBotMove(
             { type: 'USE_POWER', power: 'peek_own', targetSeat: botSeat, targetPos: pos },
             botSeat
@@ -601,7 +601,7 @@ export function useBotAI(
               ? unknownIdx[Math.floor(Math.random() * unknownIdx.length)]
               : Math.floor(Math.random() * opp.cards.length);
           rememberCard(botSeat, opp.cards[pos] as Card);
-          s.usePower('peek_other', opp.seat, pos, undefined, false, botSeat);
+          s.executePower('peek_other', opp.seat, pos, undefined, false, botSeat);
           broadcastBotMove(
             { type: 'USE_POWER', power: 'peek_other', targetSeat: opp.seat, targetPos: pos },
             botSeat
@@ -648,7 +648,7 @@ export function useBotAI(
 
           // Ultra: rakipte bildiği daha düşük bir kart varsa (ör. Kırmızı K -1, Joker 0, As 1) hemen avlar!
           if (isUltra && knownBest && knownBest.val < worstVal) {
-            s.usePower('blind_swap', knownBest.seat, knownBest.pos, worstIdx, false, botSeat);
+            s.executePower('blind_swap', knownBest.seat, knownBest.pos, worstIdx, false, botSeat);
             broadcastBotMove(
               {
                 type: 'USE_POWER',
@@ -665,7 +665,7 @@ export function useBotAI(
           const target = knownBest && knownBest.val < worstVal ? knownBest : blindTarget;
           // Kör takas: elde yüksek bir kart (≥7, Ultra'da bilinen ≥7.5 veya unseenAvg+1.5 üstü) varsa tehlikeli rakiple takasla
           if (worstVal >= 7 && target.val < worstVal) {
-            s.usePower('blind_swap', target.seat, target.pos, worstIdx, false, botSeat);
+            s.executePower('blind_swap', target.seat, target.pos, worstIdx, false, botSeat);
             broadcastBotMove(
               {
                 type: 'USE_POWER',
@@ -696,7 +696,7 @@ export function useBotAI(
           const targetPlayer = s.players.find((p) => p.seat === target.seat);
           const seenCard = targetPlayer?.cards[target.pos] as Card | undefined;
           rememberCard(botSeat, seenCard); // 1. aşama: rakibin kartını gördü
-          s.usePower('spy_swap', target.seat, target.pos, undefined, false, botSeat);
+          s.executePower('spy_swap', target.seat, target.pos, undefined, false, botSeat);
           broadcastBotMove(
             { type: 'USE_POWER', power: 'spy_swap', targetSeat: target.seat, targetPos: target.pos },
             botSeat
@@ -706,7 +706,7 @@ export function useBotAI(
             if (cs.phase !== 'power' || cs.activePower !== 'spy_swap') return;
             const seenVal = seenCard ? seenCard.value : unseenAvg;
             if (seenVal < worstVal) {
-              cs.usePower('spy_swap', target.seat, target.pos, worstIdx, false, botSeat);
+              cs.executePower('spy_swap', target.seat, target.pos, worstIdx, false, botSeat);
               broadcastBotMove(
                 {
                   type: 'USE_POWER',

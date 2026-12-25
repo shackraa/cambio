@@ -6,6 +6,7 @@ import { GameCard } from './GameCard';
 import { useGameStore } from '../store/useGameStore';
 import { useLangStore } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
+import { GAME_UI } from '../i18n/uiCopy';
 import { formatPlayerName } from '../utils/formatPlayerName';
 import { isBotPlayerRecord } from '../utils/botNames';
 
@@ -23,19 +24,21 @@ function DrawnCardDisplay({
   cardSize: 'xs' | 'sm' | 'md' | 'lg';
   drawnFrom: 'deck' | 'discard' | null;
   onDiscardDrawn?: () => void;
-  t: any;
+  t: (typeof translations)['en'];
 }) {
   // Desteden çekilmişse: önce masadan eline kapalı uçar, 550ms sonra çevrilir
   // Çöpten çekilmişse: çöpte zaten açıktı, eline de açık olarak uçar
-  const [isFlipped, setIsFlipped] = useState(drawnFrom === 'discard');
+  const [revealedDeckCardId, setRevealedDeckCardId] = useState<string | null>(null);
 
   useEffect(() => {
-    setIsFlipped(drawnFrom === 'discard');
     if (drawnFrom === 'deck' && isMe) {
-      const timer = setTimeout(() => setIsFlipped(true), 550);
+      const id = drawnCard.id;
+      const timer = setTimeout(() => setRevealedDeckCardId(id), 550);
       return () => clearTimeout(timer);
     }
   }, [drawnCard.id, drawnFrom, isMe]);
+
+  const isFlipped = drawnFrom === 'discard' || revealedDeckCardId === drawnCard.id;
 
   const displayCard = isMe
     ? { ...drawnCard, isRevealed: isFlipped }
@@ -184,9 +187,7 @@ export const PlayerArea = memo(function PlayerArea({
         const known = knownCards.find((k) =>
           k.cardId ? k.cardId === card.id : k.card.id === card.id
         );
-        const isActive =
-          known && (!known.expiresAt || known.expiresAt > Date.now());
-        if (isActive && known.card.id === card.id) {
+        if (known && known.card.id === card.id) {
           return {
             ...card,
             rank: known.card.rank,
@@ -249,7 +250,7 @@ export const PlayerArea = memo(function PlayerArea({
                   ? 'bg-black/15 border-black/25 text-[#261a05]'
                   : 'bg-sky-400/15 border-sky-300/35 text-sky-200'
               }`}
-              title={lang === 'tr' ? 'Yapay Zeka Bot' : 'AI Bot'}
+              title={(GAME_UI[lang] ?? GAME_UI.en).aiBotTitle}
             >
               <svg
                 className="w-2.5 h-2.5 shrink-0"

@@ -84,8 +84,7 @@ export function dealCards(deck: Card[]): DealResult {
 
 // ─── Puan hesapla ─────────────────────────────────────────────
 export function calculateScore(cards: Card[]): number {
-  return cards.reduce((sum, c) => sum + (c.isRevealed || true ? c.value : 0), 0);
-  // Not: gerçek oyunda sayım açılınca yapılacak
+  return calculateHandScore(cards);
 }
 
 export function calculateHandScore(cards: Card[]): number {

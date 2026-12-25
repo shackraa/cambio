@@ -2,6 +2,7 @@ import { memo } from 'react';
 import type { GamePhase } from '../types/game';
 import { useLangStore } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
+import { GAME_UI } from '../i18n/uiCopy';
 
 interface TurnIndicatorProps {
   currentPlayerName: string;
@@ -81,6 +82,7 @@ export const TurnIndicator = memo(function TurnIndicator({
 }: TurnIndicatorProps) {
   const lang = useLangStore((s) => s.lang);
   const t = translations[lang];
+  const ui = GAME_UI[lang] ?? GAME_UI.en;
 
   const PHASE_LABELS: Record<GamePhase, string> = {
     waiting: t.phase_waiting,
@@ -108,7 +110,10 @@ export const TurnIndicator = memo(function TurnIndicator({
   // Hiçbir hamlede, kart atılışında veya sayaç çıkışında alt barın yüksekliği 1 piksel bile değişmez;
   // böylece üstteki yeşil masa asla küçülüp büyümez!
   return (
-    <div className="flex flex-nowrap items-center justify-between w-full px-1 sm:px-4 h-[2.75rem] sm:h-[3.125rem] gap-1 sm:gap-3 overflow-hidden select-none">
+    <div
+      className="flex flex-nowrap items-center justify-between w-full px-1 sm:px-4 h-[2.75rem] sm:h-[3.125rem] gap-1 sm:gap-3 overflow-hidden select-none"
+      title={ui.kbHint}
+    >
       {/* ─── SOL: OYUNCU SIRASI MADALYONU ─── */}
       <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink-0">
         <div
@@ -275,7 +280,7 @@ export const TurnIndicator = memo(function TurnIndicator({
             resetCountdown !== null ? 'btn-crimson-3d' : 'btn-emerald-3d'
           }`}
           onClick={onReset}
-          title={lang === 'tr' ? 'Yeni el dağıt' : 'Deal new hand'}
+          title={ui.dealNewHand}
         >
           <svg
             className={`w-3.5 h-3.5 text-[var(--gold-light)] shrink-0 ${
@@ -294,11 +299,7 @@ export const TurnIndicator = memo(function TurnIndicator({
               showCambioBtn && resetCountdown === null ? 'hidden sm:inline' : ''
             }`}
           >
-            {resetCountdown !== null
-              ? `${resetCountdown}s`
-              : lang === 'tr'
-                ? 'Yeni El'
-                : 'New Hand'}
+            {resetCountdown !== null ? `${resetCountdown}s` : ui.newHand}
           </span>
         </button>
       </div>

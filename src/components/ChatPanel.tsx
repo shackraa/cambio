@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '../store/useGameStore';
 import { useLangStore } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
+import { GAME_UI } from '../i18n/uiCopy';
+import type { GameEvent } from '../hooks/useRealtimeGame';
 
 function formatTime(ts: number): string {
   const d = new Date(ts);
@@ -14,7 +16,7 @@ export function ChatPanel({
   myPlayerId,
   myNickname,
 }: {
-  sendAction: (action: any) => void;
+  sendAction: (action: GameEvent) => void;
   myPlayerId: string;
   myNickname: string;
 }) {
@@ -25,11 +27,7 @@ export function ChatPanel({
 
   const lang = useLangStore((s) => s.lang);
   const t = translations[lang];
-
-  const quickMessages =
-    lang === 'tr'
-      ? ['İyi şanslar!', 'Güzel hamle', 'Eyvah!', 'Cambio geliyor']
-      : ['Good luck!', 'Nice move', 'Uh oh!', 'Cambio soon'];
+  const quickMessages = (GAME_UI[lang] ?? GAME_UI.en).quickChat;
 
   const sendMessage = (messageText: string) => {
     if (!messageText.trim()) return;
@@ -68,7 +66,7 @@ export function ChatPanel({
               {t.chatTitle}
             </h3>
             <span className="text-[10px] text-emerald-200/55 font-medium mt-0.5">
-              {lang === 'tr' ? 'Masa İçi Akış' : 'Table Feed'}
+              {(GAME_UI[lang] ?? GAME_UI.en).chatTableFeed}
             </span>
           </div>
         </div>
@@ -90,9 +88,7 @@ export function ChatPanel({
               </svg>
             </div>
             <p className="text-emerald-100/50 text-xs font-medium leading-relaxed">
-              {lang === 'tr'
-                ? 'Masaya mesaj göndermek için hızlı tepkileri veya alt kutuyu kullanın'
-                : 'Use quick reactions or the input box below to message the table'}
+              {(GAME_UI[lang] ?? GAME_UI.en).chatEmptyHint}
             </p>
           </div>
         ) : (

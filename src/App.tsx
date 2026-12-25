@@ -1,9 +1,10 @@
 import './index.css';
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HomeScreen } from './pages/HomeScreen';
 import { ToastContainer } from './components/ToastContainer';
 import { GlobalBackground } from './components/GlobalBackground';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 const LobbyScreen = lazy(() =>
   import('./pages/LobbyScreen').then((m) => ({ default: m.LobbyScreen }))
@@ -56,6 +57,7 @@ function AppLayout() {
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/lobby/:code" element={<LobbyScreen />} />
           <Route path="/game/:code" element={<GameBoard />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
       {/* Oyun sırasında arka planda gereksiz GPU/CPU harcamaması için GlobalBackground yalnızca ana ekranda ve lobide çalışır */}
@@ -66,9 +68,11 @@ function AppLayout() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <AppLayout />
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AppLayout />
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 
