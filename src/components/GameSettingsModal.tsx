@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLangStore } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
@@ -16,7 +17,7 @@ interface GameSettingsModalProps {
   onToggleFullscreen?: () => void;
 }
 
-export function GameSettingsModal({
+export const GameSettingsModal = memo(function GameSettingsModal({
   open,
   onClose,
   isMuted,
@@ -36,14 +37,16 @@ export function GameSettingsModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[230] flex items-center justify-center p-4 bg-black/80 sm:bg-black/70 sm:backdrop-blur-md"
+          transition={{ duration: 0.14 }}
+          className="fixed inset-0 z-[230] flex items-center justify-center p-4 bg-black/75"
           onClick={onClose}
         >
           <motion.div
-            initial={{ scale: 0.94, opacity: 0, y: 12 }}
+            initial={{ scale: 0.96, opacity: 0, y: 8 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.95, opacity: 0, y: 8 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+            exit={{ scale: 0.97, opacity: 0, y: 6 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            style={{ willChange: 'transform, opacity' }}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-[30rem] luxury-panel rounded-[28px] border border-[var(--gold)]/45 shadow-[0_24px_80px_rgba(0,0,0,0.68)] overflow-hidden flex flex-col"
           >
@@ -160,17 +163,17 @@ export function GameSettingsModal({
               </div>
 
               {/* 4. İki Ferah Araç Kartı (Desteler & 1 Dk Pratik) */}
-              <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => {
                     onClose();
                     onOpenDecks();
                   }}
-                  className="btn-emerald-3d p-3.5 rounded-2xl flex items-center gap-3 text-left cursor-pointer"
+                  className="btn-emerald-3d p-3 sm:p-3.5 rounded-2xl flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-black/30 border border-[#f3d47c]/35 flex items-center justify-center shrink-0">
-                    <svg className="w-5 h-5 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-black/30 border border-[#f3d47c]/35 flex items-center justify-center shrink-0">
+                    <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
                       <rect x="4" y="3" width="12" height="16" rx="2" />
                       <path d="M8 21h10a2 2 0 0 0 2-2V7" />
                     </svg>
@@ -179,7 +182,7 @@ export function GameSettingsModal({
                     <span className="text-xs font-black uppercase tracking-wider text-white">
                       {t.set_decks_title}
                     </span>
-                    <span className="text-[10px] text-emerald-100/70 truncate">
+                    <span className="text-[10px] text-emerald-100/75 leading-tight">
                       {t.set_decks_sub}
                     </span>
                   </div>
@@ -191,10 +194,10 @@ export function GameSettingsModal({
                     onClose();
                     onOpenTutorial();
                   }}
-                  className="btn-emerald-3d p-3.5 rounded-2xl flex items-center gap-3 text-left cursor-pointer"
+                  className="btn-emerald-3d p-3 sm:p-3.5 rounded-2xl flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-black/30 border border-[#f3d47c]/35 flex items-center justify-center shrink-0">
-                    <svg className="w-5 h-5 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-black/30 border border-[#f3d47c]/35 flex items-center justify-center shrink-0">
+                    <svg className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--gold-light)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1">
                       <circle cx="12" cy="12" r="10" />
                       <polygon points="10 8 16 12 10 16 10 8" />
                     </svg>
@@ -203,7 +206,7 @@ export function GameSettingsModal({
                     <span className="text-xs font-black uppercase tracking-wider text-white">
                       {t.set_guide_title}
                     </span>
-                    <span className="text-[10px] text-emerald-100/70 truncate">
+                    <span className="text-[10px] text-emerald-100/75 leading-tight">
                       {t.set_guide_sub}
                     </span>
                   </div>
@@ -218,4 +221,4 @@ export function GameSettingsModal({
       )}
     </AnimatePresence>
   );
-}
+});

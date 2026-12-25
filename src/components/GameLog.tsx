@@ -1,5 +1,4 @@
-import { useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, memo } from 'react';
 import { useGameStore, type GameLogEntry, type LogAction } from '../store/useGameStore';
 import { useLangStore, type Lang } from '../store/useLangStore';
 import { translations } from '../i18n/translations';
@@ -87,7 +86,7 @@ function ActionGlyph({ action, color }: { action: LogAction; color: string }) {
   );
 }
 
-function LogItem({
+const LogItem = memo(function LogItem({
   entry,
   cfg,
   isLatest,
@@ -101,57 +100,51 @@ function LogItem({
   const detailText = lang !== 'tr' && entry.detailEn ? entry.detailEn : entry.detail;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -12, scale: 0.96 }}
-      animate={{ opacity: 1, x: 0, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+    <div
+      className={`relative flex items-center gap-3 p-2.5 rounded-2xl ${
+        isLatest
+          ? 'bg-gradient-to-r from-[var(--gold)]/18 via-emerald-900/40 to-emerald-950/50 border border-[var(--gold)]/45 shadow-[0_6px_18px_rgba(0,0,0,0.28)]'
+          : 'bg-black/20 hover:bg-black/30 border border-white/[0.06]'
+      }`}
     >
-      <div
-        className={`relative flex items-center gap-3 p-2.5 rounded-2xl transition-all ${
-          isLatest
-            ? 'bg-gradient-to-r from-[var(--gold)]/18 via-emerald-900/40 to-emerald-950/50 border border-[var(--gold)]/45 shadow-[0_6px_18px_rgba(0,0,0,0.28)]'
-            : 'bg-black/20 hover:bg-black/30 border border-white/[0.06]'
-        }`}
-      >
-        <ActionGlyph action={entry.action} color={cfg.color} />
+      <ActionGlyph action={entry.action} color={cfg.color} />
 
-        {/* İçerik */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-1.5">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="font-extrabold text-[12px] text-white truncate tracking-tight">
-                {formatPlayerName(entry.playerName, lang)}
-              </span>
-              <span
-                className="text-[9px] px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wider shrink-0"
-                style={{
-                  background: `${cfg.color}22`,
-                  color: cfg.color,
-                  border: `1px solid ${cfg.color}45`,
-                }}
-              >
-                {cfg.label}
-              </span>
-            </div>
-            <span className="text-[10px] text-emerald-200/40 shrink-0 font-['JetBrains_Mono']">
-              {formatTime(entry.timestamp)}
+      {/* İçerik */}
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center justify-between gap-1.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-extrabold text-[12px] text-white truncate tracking-tight">
+              {formatPlayerName(entry.playerName, lang)}
+            </span>
+            <span
+              className="text-[9px] px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wider shrink-0"
+              style={{
+                background: `${cfg.color}22`,
+                color: cfg.color,
+                border: `1px solid ${cfg.color}45`,
+              }}
+            >
+              {cfg.label}
             </span>
           </div>
-          {detailText && (
-            <p className="text-[11px] text-emerald-50/80 mt-0.5 leading-snug font-medium">
-              {detailText}
-            </p>
-          )}
+          <span className="text-[10px] text-emerald-200/40 shrink-0 font-['JetBrains_Mono']">
+            {formatTime(entry.timestamp)}
+          </span>
         </div>
+        {detailText && (
+          <p className="text-[11px] text-emerald-50/80 mt-0.5 leading-snug font-medium">
+            {detailText}
+          </p>
+        )}
       </div>
-    </motion.div>
+    </div>
   );
-}
+});
 
-export function GameLog() {
+export const GameLog = memo(function GameLog() {
   const gameLog = useGameStore(s => s.gameLog);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const visibleEntries = gameLog.length > 40 ? gameLog.slice(-40) : gameLog;
 
   const lang = useLangStore((s) => s.lang);
   const t = translations[lang];
@@ -173,7 +166,10 @@ export function GameLog() {
   };
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = scrollContainerRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [gameLog.length]);
 
   return (
@@ -201,9 +197,12 @@ export function GameLog() {
         </span>
       </div>
 
-      {/* Log Listesi */}
-      <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-2 scrollbar-thin">
-        {gameLog.length === 0 ? (
+      {/* Log Listesi (Son 40 hamle, sıfır Framer Motion yükü — mobil çekmecede anında açılır) */}
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 overflow-y-auto px-4 py-3.5 space-y-2 scrollbar-thin"
+      >
+        {visibleEntries.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full gap-2.5 py-8 text-center px-4">
             <div className="w-11 h-11 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[var(--gold)]/40">
               <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -216,20 +215,17 @@ export function GameLog() {
             <p className="text-emerald-100/45 text-xs font-semibold">{t.logEmpty}</p>
           </div>
         ) : (
-          <AnimatePresence initial={false}>
-            {gameLog.map((entry, idx) => (
-              <LogItem
-                key={entry.id}
-                entry={entry}
-                cfg={ACTION_CONFIG[entry.action]}
-                isLatest={idx === gameLog.length - 1}
-                lang={lang}
-              />
-            ))}
-          </AnimatePresence>
+          visibleEntries.map((entry, idx) => (
+            <LogItem
+              key={entry.id}
+              entry={entry}
+              cfg={ACTION_CONFIG[entry.action]}
+              isLatest={idx === visibleEntries.length - 1}
+              lang={lang}
+            />
+          ))
         )}
-        <div ref={bottomRef} />
       </div>
     </div>
   );
-}
+});

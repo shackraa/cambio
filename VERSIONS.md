@@ -4,7 +4,8 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
-| `v48-visual-qa-verified-mobile-and-portrait-scaling` | 2026-12-25 23:44:21 | v48: Browser-QA verified across 390x844, 820x1640, and 1440x860 with zero overlaps or clipping |
+| `v49-zero-lag-menus-settings-and-lang-selector` | 2026-12-25 23:56:12 | v49: Zero-lag language selector, GameSettingsModal, and mobile Menu drawer + xs Selected badge polish |
+| `v48-visual-qa-verified-mobile-and-portrait-scaling` | 2026-12-25 23:44:22 | v48: Browser-QA verified across 390x844, 820x1640, and 1440x860 with zero overlaps or clipping |
 | `v47-mobile-first-readable-homescreen-and-hud` | 2026-12-25 23:29:41 | v47: Clean uncluttered mobile-first HomeScreen with larger readable text and 2x2 difficulty grid |
 | `v46-fix-mobile-right-edge-overflow-clipping` | 2026-12-25 23:22:11 | v46: Permanently fix mobile right-side overflow clipping of 4th card, right opponent, overlay, and bottom bar |
 | `v45-mobile-4-in-a-row-table-and-ergonomic-homescreen` | 2026-12-25 23:16:19 | v45: Classic 4-in-a-row opponents on mobile portrait + above-the-fold ergonomic mobile HomeScreen |

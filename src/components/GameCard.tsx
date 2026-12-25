@@ -23,6 +23,7 @@ export interface CardProps
   overrideBackSkin?: CardBackSkin;
   overrideFrontStyle?: CardFrontStyle;
   hidePointBadge?: boolean;
+  disableLayout?: boolean;
 }
 
 const SUIT_SYMBOL: Record<string, string> = {
@@ -167,6 +168,7 @@ export const GameCard = memo(function GameCard({
   overrideBackSkin,
   overrideFrontStyle,
   hidePointBadge = false,
+  disableLayout = false,
   ...motionProps
 }: CardProps) {
   const cardBack = useCustomizationStore((s) => s.cardBack);
@@ -266,8 +268,8 @@ export const GameCard = memo(function GameCard({
 
   return (
     <motion.div
-      layoutId={card.id}
-      layout
+      layoutId={disableLayout ? undefined : card.id}
+      layout={disableLayout ? false : true}
       {...motionProps}
       className={`${dimClass} shrink-0 select-none relative ${
         canInteract ? 'cursor-pointer hoverable-card' : 'cursor-default'

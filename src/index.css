@@ -272,20 +272,12 @@
   will-change: transform;
 }
 
-@keyframes goldTitleShimmer {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
 .gold-shimmer-text {
-  background: linear-gradient(110deg, #f3d47c 0%, #fff8dc 32%, #d4a843 55%, #fae19c 78%, #f3d47c 100%);
-  background-size: 220% auto;
+  background: linear-gradient(120deg, #e5bf5c 0%, #fff6d2 36%, #d4a843 64%, #fae19c 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: goldTitleShimmer 6s ease-in-out infinite;
-  filter: drop-shadow(0 4px 18px rgba(212, 168, 67, 0.28));
+  filter: drop-shadow(0 3px 12px rgba(212, 168, 67, 0.25));
 }
 
 /* ─── Animasyonlu Buharlı Buy Me a Coffee Butonu (Ultra Pembe-Kızıl Vurgu) ─── */

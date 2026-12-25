@@ -228,9 +228,11 @@ export const CardGrid = memo(function CardGrid({
                     <span className="text-amber-800 text-[8px] font-black leading-none">
                       ✓
                     </span>
-                    <span className="text-[8.5px] font-bold text-[#3d280a] tracking-wide leading-none">
-                      {lang === 'tr' ? 'Seçili' : 'Selected'}
-                    </span>
+                    {size !== 'xs' && (
+                      <span className="text-[8.5px] font-bold text-[#3d280a] tracking-wide leading-none">
+                        {lang === 'tr' ? 'Seçili' : 'Selected'}
+                      </span>
+                    )}
                   </motion.div>
                 ) : (
                   <motion.div

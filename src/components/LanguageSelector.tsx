@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, memo, startTransition } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   useLangStore,
@@ -10,7 +10,9 @@ interface LanguageSelectorProps {
   variant?: 'dropdown' | 'grid';
 }
 
-export function LanguageSelector({ variant = 'dropdown' }: LanguageSelectorProps) {
+export const LanguageSelector = memo(function LanguageSelector({
+  variant = 'dropdown',
+}: LanguageSelectorProps) {
   const lang = useLangStore((s) => s.lang);
   const setLang = useLangStore((s) => s.setLang);
   const [open, setOpen] = useState(false);
@@ -33,6 +35,14 @@ export function LanguageSelector({ variant = 'dropdown' }: LanguageSelectorProps
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [open]);
 
+  const handleSelect = (code: Lang) => {
+    setOpen(false);
+    if (code === lang) return;
+    startTransition(() => {
+      setLang(code);
+    });
+  };
+
   if (variant === 'grid') {
     return (
       <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 w-full">
@@ -42,12 +52,12 @@ export function LanguageSelector({ variant = 'dropdown' }: LanguageSelectorProps
             <button
               key={item.code}
               type="button"
-              onClick={() => setLang(item.code)}
+              onClick={() => handleSelect(item.code)}
               title={item.nativeName}
-              className={`py-2 px-1.5 rounded-xl text-[11px] font-black tracking-wider transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 border ${
+              className={`py-2 px-1.5 rounded-xl text-[11px] font-black tracking-wider cursor-pointer flex flex-col items-center justify-center gap-0.5 border ${
                 active
                   ? 'bg-gradient-to-b from-[#fae19c] to-[#c79531] text-[#1c1302] border-[#fff3c4] shadow-sm'
-                  : 'bg-black/35 text-emerald-100/75 border-white/10 hover:text-white hover:border-white/25'
+                  : 'bg-black/35 text-emerald-100/75 border-white/10 hover:bg-white/10 hover:text-white hover:border-white/25'
               }`}
             >
               <span>{item.short}</span>
@@ -65,7 +75,7 @@ export function LanguageSelector({ variant = 'dropdown' }: LanguageSelectorProps
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="h-10 sm:h-11 lg:h-10 px-3.5 rounded-xl bg-black/35 hover:bg-white/10 border border-white/15 hover:border-[#fae19c]/45 text-emerald-100/90 hover:text-white text-xs font-bold flex items-center gap-2 transition-all backdrop-blur-sm cursor-pointer"
+        className="h-10 sm:h-11 lg:h-10 px-3.5 rounded-xl bg-[#0a231a]/92 hover:bg-[#12382a] border border-white/15 hover:border-[#fae19c]/45 text-emerald-100/90 hover:text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
         title="Language"
       >
         <svg
@@ -88,7 +98,7 @@ export function LanguageSelector({ variant = 'dropdown' }: LanguageSelectorProps
           {current.nativeName}
         </span>
         <svg
-          className={`w-3 h-3 text-emerald-200/70 transition-transform ${
+          className={`w-3 h-3 text-emerald-200/70 transition-transform duration-150 ${
             open ? 'rotate-180' : ''
           }`}
           viewBox="0 0 24 24"
@@ -103,13 +113,13 @@ export function LanguageSelector({ variant = 'dropdown' }: LanguageSelectorProps
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -6, scale: 0.96 }}
+            initial={{ opacity: 0, y: -4, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.96 }}
-            transition={{ duration: 0.14 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.1, ease: 'easeOut' }}
             role="listbox"
-            style={{ position: 'absolute' }}
-            className="right-0 top-full mt-2 w-44 rounded-2xl bg-[#0c261d]/95 backdrop-blur-xl border border-[#e8c468]/40 shadow-[0_18px_48px_rgba(0,0,0,0.72)] p-1.5 z-[120] flex flex-col gap-0.5"
+            style={{ position: 'absolute', willChange: 'transform, opacity' }}
+            className="right-0 top-full mt-2 w-44 rounded-2xl bg-[#0a231a] border border-[#e8c468]/40 shadow-[0_14px_36px_rgba(0,0,0,0.68)] p-1.5 z-[120] flex flex-col gap-0.5"
           >
             {SUPPORTED_LANGUAGES.map((item) => {
               const active = item.code === lang;
@@ -119,14 +129,11 @@ export function LanguageSelector({ variant = 'dropdown' }: LanguageSelectorProps
                   type="button"
                   role="option"
                   aria-selected={active}
-                  onClick={() => {
-                    setLang(item.code as Lang);
-                    setOpen(false);
-                  }}
-                  className={`w-full px-3 py-2 rounded-xl text-left flex items-center justify-between text-xs transition-colors cursor-pointer ${
+                  onClick={() => handleSelect(item.code)}
+                  className={`w-full px-3 py-2 rounded-xl text-left flex items-center justify-between text-xs cursor-pointer ${
                     active
                       ? 'bg-[#fae19c]/20 text-[#fae19c] font-black border border-[#fae19c]/40'
-                      : 'text-emerald-100/85 hover:bg-white/10 hover:text-white font-semibold border border-transparent'
+                      : 'text-emerald-100/85 hover:bg-white/12 hover:text-white font-semibold border border-transparent'
                   }`}
                 >
                   <span>{item.nativeName}</span>
@@ -141,4 +148,4 @@ export function LanguageSelector({ variant = 'dropdown' }: LanguageSelectorProps
       </AnimatePresence>
     </div>
   );
-}
+});

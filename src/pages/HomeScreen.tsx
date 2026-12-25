@@ -198,8 +198,7 @@ function isReservedDefaultName(raw: string): boolean {
 
 export function HomeScreen() {
   useProportionalViewportScale(true);
-  const langStore = useLangStore();
-  const lang = langStore.lang;
+  const lang = useLangStore((s) => s.lang);
   const t = translations[lang];
 
   const [nickname, setNickname] = useState(() => {
@@ -366,7 +365,7 @@ export function HomeScreen() {
                 } as React.CSSProperties
               }
             >
-              <GameCard card={item.card} size="md" hidePointBadge />
+              <GameCard card={item.card} size="md" hidePointBadge disableLayout />
             </div>
           ))}
 
@@ -389,7 +388,7 @@ export function HomeScreen() {
                   transform: `translate(${c.tx}px, ${c.ty}px) rotate(${c.angle}deg)`,
                 }}
               >
-                <GameCard card={c.card} size="md" hidePointBadge />
+                <GameCard card={c.card} size="md" hidePointBadge disableLayout />
               </div>
             ))}
           </div>
@@ -413,7 +412,7 @@ export function HomeScreen() {
                   transform: `translate(${c.tx}px, ${c.ty}px) rotate(${c.angle}deg)`,
                 }}
               >
-                <GameCard card={c.card} size="md" hidePointBadge />
+                <GameCard card={c.card} size="md" hidePointBadge disableLayout />
               </div>
             ))}
           </div>
@@ -437,7 +436,7 @@ export function HomeScreen() {
                   transform: `translate(${c.tx}px, ${c.ty}px) rotate(${c.angle}deg)`,
                 }}
               >
-                <GameCard card={c.card} size="md" hidePointBadge />
+                <GameCard card={c.card} size="md" hidePointBadge disableLayout />
               </div>
             ))}
           </div>
@@ -461,7 +460,7 @@ export function HomeScreen() {
                   transform: `translate(${c.tx}px, ${c.ty}px) rotate(${c.angle}deg)`,
                 }}
               >
-                <GameCard card={c.card} size="md" hidePointBadge />
+                <GameCard card={c.card} size="md" hidePointBadge disableLayout />
               </div>
             ))}
           </div>
@@ -486,7 +485,7 @@ export function HomeScreen() {
                 document.exitFullscreen?.().catch(() => {});
               }
             }}
-            className="hidden lg:flex h-10 px-3.5 rounded-xl bg-black/35 hover:bg-white/10 border border-white/15 text-emerald-100/85 hover:text-white text-xs font-bold items-center gap-1.5 transition-all backdrop-blur-sm cursor-pointer"
+            className="hidden lg:flex h-10 px-3.5 rounded-xl bg-[#0a231a]/90 hover:bg-[#12382a] border border-white/15 text-emerald-100/85 hover:text-white text-xs font-bold items-center gap-1.5 cursor-pointer"
             title={t.fullScreen}
           >
             <svg
@@ -521,6 +520,7 @@ export function HomeScreen() {
                 card={{ id: 'hero-mini-back', suit: 'clubs', rank: '7', value: 7, isRevealed: false, isPenalty: false }}
                 size="xs"
                 hidePointBadge
+                disableLayout
               />
             </div>
             <div className="absolute translate-x-6 rotate-[15deg] scale-[0.75] drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
@@ -528,6 +528,7 @@ export function HomeScreen() {
                 card={{ id: 'hero-mini-ace', suit: 'spades', rank: 'A', value: 1, isRevealed: true, isPenalty: false }}
                 size="xs"
                 hidePointBadge
+                disableLayout
               />
             </div>
             <div className="relative z-10 -translate-y-0.5 scale-[0.85] drop-shadow-[0_10px_20px_rgba(0,0,0,0.55)]">
@@ -535,6 +536,7 @@ export function HomeScreen() {
                 card={{ id: 'hero-mini-king', suit: 'hearts', rank: 'K', value: -1, isRevealed: true, isPenalty: false }}
                 size="xs"
                 hidePointBadge
+                disableLayout
               />
             </div>
           </div>
@@ -636,7 +638,7 @@ export function HomeScreen() {
                           : 'opacity-85 group-hover:opacity-100'
                       }`}
                     >
-                      <GameCard card={displayCard} size="sm" hidePointBadge />
+                      <GameCard card={displayCard} size="sm" hidePointBadge disableLayout />
                     </Tilt>
                     <span
                       className={`text-[10px] font-extrabold tracking-wider px-2 py-0.5 rounded-md transition-colors whitespace-nowrap ${
@@ -684,6 +686,7 @@ export function HomeScreen() {
                         isRevealed: !flippedCardIds[activeShowcase.id],
                       }}
                       size="lg"
+                      disableLayout
                     />
                   </div>
                 </Tilt>
@@ -1227,7 +1230,7 @@ export function HomeScreen() {
           {t.hs_privacy}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/35">v48</span>
+        <span className="font-mono text-white/35">v49</span>
       </footer>
     </div>
   );

@@ -594,6 +594,11 @@ export function GameBoard() {
     }, 1000);
   }, [resetCountdown, isOnlineMode, initGameInDB, loadGameState, initGame, getLocalNick, localBotNames]);
 
+  const handleCloseSettings = useCallback(() => setShowSettings(false), []);
+  const handleToggleMute = useCallback(() => setIsMuted(SoundManager.toggleMute()), []);
+  const handleOpenDecks = useCallback(() => setShowCustomize(true), []);
+  const handleOpenTutorial = useCallback(() => setShowTutorial(true), []);
+
   const handlePlayAgain = useCallback(() => {
     if (isOnlineMode) {
       initGameInDB().then(() => loadGameState());
@@ -1343,23 +1348,16 @@ export function GameBoard() {
       {/* Kişiselleştirme (Kart Sırtı & Masa Rengi) Modalı */}
       <CustomizationModal isOpen={showCustomize} onClose={() => setShowCustomize(false)} />
 
-      {/* Oyun İçi Ayarlar Modalı (Dil, Ses, Koç, Desteler, Öğren) */}
+      {/* Oyun İçi Ayarlar Modalı (Memoized — anında açılır/kapanır) */}
       <GameSettingsModal
         open={showSettings}
-        onClose={() => setShowSettings(false)}
+        onClose={handleCloseSettings}
         isMuted={isMuted}
-        onToggleMute={() => setIsMuted(SoundManager.toggleMute())}
+        onToggleMute={handleToggleMute}
         showCoach={showCoach}
         onToggleCoach={toggleCoach}
-        onOpenDecks={() => setShowCustomize(true)}
-        onOpenTutorial={() => setShowTutorial(true)}
-        onToggleFullscreen={() => {
-          if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(() => {});
-          } else if (document.exitFullscreen) {
-            document.exitFullscreen();
-          }
-        }}
+        onOpenDecks={handleOpenDecks}
+        onOpenTutorial={handleOpenTutorial}
       />
 
       {/* İnteraktif 1 Dakikalık Öğretici (Lazy-loaded) */}
@@ -1369,14 +1367,15 @@ export function GameBoard() {
         </Suspense>
       )}
 
-      {/* MOBİL ÇEKMECE (BOTTOM SHEET) MODALI — İçinde Sekme Geçişleriyle */}
+      {/* MOBİL ÇEKMECE (BOTTOM SHEET) MODALI — Hızlı GPU geçişi (sıfır lag) */}
       <AnimatePresence>
         {!isDesktop && activeMobilePanel && (
           <motion.div
-            className="fixed inset-0 z-[190] flex flex-col justify-end bg-black/65"
+            className="fixed inset-0 z-[190] flex flex-col justify-end bg-black/70"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
             onClick={() => setActiveMobilePanel(null)}
           >
             <motion.div
@@ -1384,7 +1383,8 @@ export function GameBoard() {
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
-              transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              style={{ willChange: 'transform', contain: 'layout style' }}
               onClick={(e) => e.stopPropagation()}
             >
               {/* Çekmece Üst Sekme Seçici + Kapat Tuşu (Tam ekranda bile tüm sekmeler arası geçiş sağlar) */}
