@@ -93,7 +93,7 @@ export function GameBackgroundOverlay({ myPlayerId }: { myPlayerId?: string }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 6 }}
           transition={{ duration: 0.28, ease: 'easeOut' }}
-          className="flex flex-col items-center justify-center px-6 py-3 rounded-2xl border border-[#e8c468]/30 shadow-[0_10px_28px_rgba(0,0,0,0.32)]"
+          className="flex flex-col items-center justify-center max-w-[min(86vw,340px)] px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl border border-[#e8c468]/30 shadow-[0_10px_28px_rgba(0,0,0,0.32)]"
           style={{
             background: 'linear-gradient(180deg, rgba(16, 50, 38, 0.95) 0%, rgba(10, 34, 25, 0.97) 100%)',
           }}

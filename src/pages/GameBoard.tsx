@@ -1064,7 +1064,7 @@ export function GameBoard() {
           </div>
         )}
 
-        <div className="flex-1 min-h-0 flex flex-col gap-1.5 sm:gap-2">
+        <div className="flex-1 min-w-0 max-w-full min-h-0 flex flex-col gap-1.5 sm:gap-2">
           <LayoutGroup id="cards">
           <div
             className="relative w-full rounded-[20px] sm:rounded-[34px] flex-1 min-h-0 flex flex-col justify-between transition-colors duration-500 overflow-hidden"
@@ -1086,9 +1086,9 @@ export function GameBoard() {
               </div>
             )}
 
-            {/* ─── Birleşik Klasik 3×3 Masa Düzeni: Her Oyuncu Temiz 4'lü Sıra (Kare YOK, Masaüstünde Dev, Mobilde Tam Genişlik & Ferah) ─── */}
+            {/* ─── Birleşik Klasik 3×3 Masa Düzeni: Üst & Alt Oyuncular col-span-3 (Asla sağa taşmaz!) ─── */}
             <div
-              className={`flex-1 min-h-0 grid ${
+              className={`w-full min-w-0 flex-1 min-h-0 grid ${
                 isMobilePortrait
                   ? isShortPortrait
                     ? 'px-1.5 py-1.5'
@@ -1099,12 +1099,12 @@ export function GameBoard() {
               }`}
               style={{
                 gridTemplateRows: 'auto 1fr auto',
-                gridTemplateColumns: 'auto 1fr auto',
+                gridTemplateColumns: 'auto minmax(0, 1fr) auto',
                 alignContent: 'space-between',
               }}
             >
-              {/* Üst orta: Karşı oyuncu (4'lü yatay sıra) */}
-              <div className="col-start-2 row-start-1 flex flex-col items-center justify-start gap-1.5">
+              {/* Üst orta: Karşı oyuncu — col-span-3 ile tam genişlikte ortalanır, sağ sütunu asla itmez */}
+              <div className="col-span-3 row-start-1 flex flex-col items-center justify-start gap-1.5 min-w-0">
                 {topPlayer && (
                   <PlayerArea
                     player={topPlayer}
@@ -1121,8 +1121,8 @@ export function GameBoard() {
                 )}
               </div>
 
-              {/* Sol: Rakip (4'lü dikey sıra — kare değil!) */}
-              <div className="col-start-1 row-start-2 flex items-center">
+              {/* Sol: Rakip (4'lü dikey sıra) */}
+              <div className="col-start-1 row-start-2 flex items-center justify-start min-w-0">
                 {leftPlayer && (
                   <PlayerArea
                     player={leftPlayer}
@@ -1140,9 +1140,9 @@ export function GameBoard() {
               </div>
 
               {/* Merkez: (Mobilde ince Koç) + Deste + Çöp + Bilgilendirme Bannerları */}
-              <div className="col-start-2 row-start-2 flex flex-col items-center justify-center relative gap-2">
+              <div className="col-start-2 row-start-2 flex flex-col items-center justify-center relative gap-2 min-w-0">
                 {isMobilePortrait && showMobileCoach && (
-                  <div className="z-30 pointer-events-auto -mt-2 mb-1">
+                  <div className="z-30 pointer-events-auto -mt-2 mb-1 max-w-full">
                     <SmartCoachBanner
                       visible={showCoach}
                       mySeat={lobbyInfo.seat}
@@ -1152,7 +1152,7 @@ export function GameBoard() {
                 )}
 
                 <div className="relative flex flex-col items-center">
-                  <div className="absolute bottom-[calc(100%+10px)] sm:bottom-[calc(100%+14px)] left-1/2 -translate-x-1/2 w-max max-w-[90vw] flex flex-col items-center gap-1.5 sm:gap-2 justify-center z-[100] pointer-events-none">
+                  <div className="absolute bottom-[calc(100%+10px)] sm:bottom-[calc(100%+14px)] left-1/2 -translate-x-1/2 w-[min(86vw,360px)] sm:w-max sm:max-w-[90vw] flex flex-col items-center gap-1.5 sm:gap-2 justify-center z-[100] pointer-events-none">
                     <StickFeedbackBanner />
                     <GameBackgroundOverlay myPlayerId={me?.id ?? lobbyInfo.playerId} />
                   </div>
@@ -1241,8 +1241,8 @@ export function GameBoard() {
               </div>
               </div>{/* merkez div kapanışı */}
 
-              {/* Sağ: Rakip (4'lü dikey sıra — kare değil!) */}
-              <div className="col-start-3 row-start-2 flex items-center">
+              {/* Sağ: Rakip (4'lü dikey sıra) */}
+              <div className="col-start-3 row-start-2 flex items-center justify-end min-w-0">
                 {rightPlayer && (
                   <PlayerArea
                     player={rightPlayer}
@@ -1259,8 +1259,8 @@ export function GameBoard() {
                 )}
               </div>
 
-              {/* Alt orta: Sen (Büyük başparmak 4'lü yatay sıra) */}
-              <div className={`col-start-2 row-start-3 flex flex-col items-center justify-end min-h-0 shrink-0 ${isUltraCompact || isShortPortrait ? 'gap-0.5 pb-0.5' : 'gap-1.5 sm:gap-2 pb-1 sm:pb-2'}`}>
+              {/* Alt orta: Sen — col-span-3 ile tam genişlikte ortalanır, 4. kart asla kırpılmaz! */}
+              <div className={`col-span-3 row-start-3 flex flex-col items-center justify-end min-h-0 min-w-0 shrink-0 ${isUltraCompact || isShortPortrait ? 'gap-0.5 pb-0.5' : 'gap-1.5 sm:gap-2 pb-1 sm:pb-2'}`}>
               {me && (
                 <PlayerArea
                   player={me}

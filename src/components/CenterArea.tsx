@@ -73,7 +73,7 @@ export const CenterArea = memo(function CenterArea({
 
   return (
     <div className="flex flex-col items-center gap-3 sm:gap-4 relative">
-      <div className="flex items-center gap-5 sm:gap-14 relative z-10">
+      <div className="flex items-center gap-3 sm:gap-14 relative z-10">
         {/* ─── KAPALI DESTE (DECK) — Fiziksel Yığın ─── */}
         <motion.div
           className={`flex flex-col items-center gap-1 relative ${

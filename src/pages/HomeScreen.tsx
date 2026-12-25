@@ -1180,7 +1180,7 @@ export function HomeScreen() {
           {t.hs_privacy}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/35">v45</span>
+        <span className="font-mono text-white/35">v46</span>
       </footer>
     </div>
   );

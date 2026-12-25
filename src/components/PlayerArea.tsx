@@ -220,25 +220,29 @@ export const PlayerArea = memo(function PlayerArea({
       }`}
     >
       {/* İsim rozeti, Cambio Çağrısı Pulu ve Final Puanı — z-10 */}
-      <div className="flex gap-1.5 sm:gap-2 items-center relative z-10">
+      <div className="flex gap-1 sm:gap-2 items-center relative z-10 max-w-full">
         <div
           className={`${
-            ultraCompact
-              ? 'px-2 py-0.5 text-[10px] min-w-[60px]'
-              : 'px-2.5 sm:px-4 py-0.5 sm:py-1.5 text-xs sm:text-sm min-w-[4.5rem] sm:min-w-[6.5rem]'
-          } whitespace-nowrap justify-center rounded-full font-bold flex items-center gap-1.5 transition-colors duration-200 ${
+            isVertical && (compact || ultraCompact)
+              ? 'px-1.5 py-0.5 text-[10px] max-w-[74px]'
+              : ultraCompact
+                ? 'px-2 py-0.5 text-[10px] min-w-[60px]'
+                : 'px-2.5 sm:px-4 py-0.5 sm:py-1.5 text-xs sm:text-sm min-w-[4.5rem] sm:min-w-[6.5rem]'
+          } whitespace-nowrap justify-center rounded-full font-bold flex items-center gap-1 sm:gap-1.5 transition-colors duration-200 ${
             player.isCurrentTurn
               ? 'bg-[#f4d78c] text-[#261a05] shadow-[0_4px_14px_rgba(244,215,140,0.4)] border border-[#fff8e6]'
               : 'bg-[#123327]/90 text-[#f5ebd6]/95 border border-[#e8c468]/25'
           }`}
         >
           <span
-            className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full ${
+            className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0 ${
               player.isOnline ? 'bg-emerald-400' : 'bg-red-400'
             }`}
           />
-          <span>{formatPlayerName(player.nickname, lang)}</span>
-          {!isMe && isBotPlayerRecord(player) && (
+          <span className={isVertical && (compact || ultraCompact) ? 'truncate max-w-[42px]' : ''}>
+            {formatPlayerName(player.nickname, lang)}
+          </span>
+          {!isMe && isBotPlayerRecord(player) && !(isVertical && (compact || ultraCompact)) && (
             <span
               className={`inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded-md text-[8px] sm:text-[9px] font-black tracking-wider uppercase border ${
                 player.isCurrentTurn
@@ -266,7 +270,7 @@ export const PlayerArea = memo(function PlayerArea({
           )}
           {!isMe && (
             <span
-              className={`text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
+              className={`text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.2 rounded-full font-extrabold shrink-0 ${
                 player.isCurrentTurn
                   ? 'bg-black/15 text-[#261a05]'
                   : 'bg-white/10 text-emerald-100/80'
