@@ -337,12 +337,12 @@ export function HomeScreen() {
   };
 
   return (
-    <div className="min-h-dvh w-full flex flex-col items-center justify-between px-5 sm:px-10 lg:px-12 py-6 sm:py-8 overflow-x-hidden relative antialiased">
+    <div className="min-h-dvh w-full flex flex-col items-center justify-between px-3 sm:px-10 lg:px-12 py-3.5 sm:py-8 overflow-x-hidden relative antialiased">
       {/* ─── ARKA PLAN: LÜKS MONTE-CARLO ÇUHA ÇERÇEVESİ & UYUMLA SÜZÜLEN İSKAMBİL KARTLARI ─── */}
       <div className="fixed inset-0 pointer-events-none select-none overflow-hidden z-0">
-        {/* Çift Altın Masa Bordürü + İç Vinyet (İçeriği tamamen sarar, asla kesmez) */}
-        <div className="absolute inset-2 sm:inset-4 rounded-[28px] sm:rounded-[34px] border border-[#e8c468]/25 shadow-[inset_0_0_110px_rgba(0,0,0,0.45)]" />
-        <div className="absolute inset-3.5 sm:inset-5.5 rounded-[22px] sm:rounded-[28px] border border-[#f7e2ab]/10" />
+        {/* Çift Altın Masa Bordürü + İç Vinyet (Mobilde tek ince çerçeve ile maksimum alan) */}
+        <div className="absolute inset-1.5 sm:inset-4 rounded-[22px] sm:rounded-[34px] border border-[#e8c468]/22 shadow-[inset_0_0_90px_rgba(0,0,0,0.42)]" />
+        <div className="hidden sm:block absolute inset-5.5 rounded-[28px] border border-[#f7e2ab]/10" />
 
         {/* Köşelerde Altın Çuha Filigran Takım Sembolleri */}
         <span className="hidden xl:block absolute top-8 left-9 text-4xl text-[#e8c468]/[0.06] font-serif">♠</span>
@@ -485,7 +485,7 @@ export function HomeScreen() {
                 document.exitFullscreen?.().catch(() => {});
               }
             }}
-            className="h-9 px-3 rounded-xl bg-black/35 hover:bg-white/10 border border-white/15 text-emerald-100/85 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all backdrop-blur-sm cursor-pointer"
+            className="hidden sm:flex h-9 px-3 rounded-xl bg-black/35 hover:bg-white/10 border border-white/15 text-emerald-100/85 hover:text-white text-xs font-bold items-center gap-1.5 transition-all backdrop-blur-sm cursor-pointer"
             title={t.fullScreen}
           >
             <svg
@@ -504,59 +504,59 @@ export function HomeScreen() {
         </div>
       </header>
 
-      {/* ─── ANA 4K WIDESCREEN İÇERİK KAPSAYICISI ─── */}
-      <main className="relative z-10 w-full max-w-[78rem] flex flex-col items-center gap-5 sm:gap-6 my-4 sm:my-5">
+      {/* ─── ANA 4K WIDESCREEN İÇERİK KAPSAYICISI (Mobilde ilk bakışta doğrudan Oyna ekranı!) ─── */}
+      <main className="relative z-10 w-full max-w-[78rem] flex flex-col items-center gap-3 sm:gap-6 my-2.5 sm:my-5">
         {/* Üst Başlık: Monte-Carlo Altın Amblem */}
         <motion.div
-          className="flex flex-col items-center text-center gap-1.5"
+          className="flex flex-col items-center text-center gap-1 sm:gap-1.5"
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
         >
-          <div className="flex items-center gap-3.5">
-            <span className="h-[1px] w-10 sm:w-16 bg-gradient-to-r from-transparent to-[#e8c468]/70" />
-            <span className="text-[#e8c468] text-xs sm:text-sm tracking-[0.25em] font-black">
+          <div className="flex items-center gap-2.5 sm:gap-3.5">
+            <span className="h-[1px] w-7 sm:w-16 bg-gradient-to-r from-transparent to-[#e8c468]/70" />
+            <span className="text-[#e8c468] text-[11px] sm:text-sm tracking-[0.22em] sm:tracking-[0.25em] font-black">
               ♠ ♥
             </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-[0.22em] font-['Cinzel'] gold-shimmer-text leading-none">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-[0.2em] sm:tracking-[0.22em] font-['Cinzel'] gold-shimmer-text leading-none">
               CAMBIO
             </h1>
-            <span className="text-[#e8c468] text-xs sm:text-sm tracking-[0.25em] font-black">
+            <span className="text-[#e8c468] text-[11px] sm:text-sm tracking-[0.22em] sm:tracking-[0.25em] font-black">
               ♦ ♣
             </span>
-            <span className="h-[1px] w-10 sm:w-16 bg-gradient-to-l from-transparent to-[#e8c468]/70" />
+            <span className="h-[1px] w-7 sm:w-16 bg-gradient-to-l from-transparent to-[#e8c468]/70" />
           </div>
 
-          <p className="text-emerald-100/75 text-[11px] sm:text-xs tracking-[0.24em] uppercase font-bold">
+          <p className="text-emerald-100/75 text-[10px] sm:text-xs tracking-[0.14em] sm:tracking-[0.24em] uppercase font-bold px-2">
             {t.hs_subtitle}
           </p>
         </motion.div>
 
         {/* İki Sütunlu Dengeli Masaüstü Düzeni — Mobilde Hızlı Başlat (Sağ Panel) EN ÜSTE gelir! */}
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-6 items-stretch">
           {/* SOL PANEL (7 Sütun, Mobilde Altta): Tüm Kartların Sıralı Dizilimi ve Tıklanan Kartın Ne Yaptığı */}
           <motion.div
-            className="order-2 lg:order-1 lg:col-span-7 luxury-panel rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4"
+            className="order-2 lg:order-1 lg:col-span-7 luxury-panel rounded-[22px] sm:rounded-[26px] p-4 sm:p-6 flex flex-col justify-between gap-3.5 sm:gap-4"
             initial={{ opacity: 0, x: -14 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.35, ease: 'easeOut' }}
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3 gap-3">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2.5 sm:pb-3 gap-3">
               <div>
-                <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.15em] text-[#f7e2ab]">
+                <h2 className="text-xs sm:text-base font-black uppercase tracking-[0.15em] text-[#f7e2ab]">
                   {t.hs_deck_title}
                 </h2>
-                <p className="text-xs text-emerald-100/70 font-medium mt-0.5">
+                <p className="text-[11px] sm:text-xs text-emerald-100/70 font-medium mt-0.5">
                   {t.hs_deck_sub}
                 </p>
               </div>
-              <span className="shrink-0 px-3 py-1 rounded-full bg-black/35 border border-[#e8c468]/30 text-[11px] font-extrabold text-[#f7e2ab] tracking-wider">
+              <span className="shrink-0 px-2.5 sm:px-3 py-1 rounded-full bg-black/35 border border-[#e8c468]/30 text-[10px] sm:text-[11px] font-extrabold text-[#f7e2ab] tracking-wider">
                 54 {t.hs_cards_unit}
               </span>
             </div>
 
-            {/* Tüm Kartların Yan Yana Sıralı Dizilimi (Temiz, çakışmasız mini kartlar) */}
-            <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-2.5 place-items-center py-1">
+            {/* Tüm Kartların Dizilimi: Mobilde tek satır kaydırılabilir şerit (yer kaplamaz!), Masaüstünde 8'li tam sıra */}
+            <div className="flex overflow-x-auto pb-1.5 gap-2.5 snap-x sm:grid sm:grid-cols-8 sm:overflow-visible sm:pb-0 sm:gap-2.5 sm:place-items-center py-1">
               {CAMBIO_CARD_LINEUP.map((item, idx) => {
                 const isSelected = selectedCardIdx === idx;
                 const isFlippedBack = Boolean(flippedCardIds[item.id]);
@@ -569,8 +569,8 @@ export function HomeScreen() {
                   <div
                     key={item.id}
                     onClick={() => handleSelectShowcaseCard(idx)}
-                    className={`flex flex-col items-center gap-1.5 cursor-pointer group transition-transform duration-200 ${
-                      isSelected ? '-translate-y-1.5' : 'hover:-translate-y-1'
+                    className={`shrink-0 snap-center flex flex-col items-center gap-1.5 cursor-pointer group transition-transform duration-200 ${
+                      isSelected ? '-translate-y-1 sm:-translate-y-1.5' : 'hover:-translate-y-1'
                     }`}
                   >
                     <Tilt
@@ -732,20 +732,20 @@ export function HomeScreen() {
             </div>
           </motion.div>
 
-          {/* SAĞ PANEL (5 Sütun, Mobilde EN ÜSTTE): Dengeli Oyun Lobisi */}
+          {/* SAĞ PANEL (5 Sütun, Mobilde EN ÜSTTE): Dengeli & Başparmak Dostu Oyun Lobisi */}
           <motion.div
-            className="order-1 lg:order-2 lg:col-span-5 luxury-panel rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4"
+            className="order-1 lg:order-2 lg:col-span-5 luxury-panel rounded-[22px] sm:rounded-[26px] p-4 sm:p-6 flex flex-col justify-between gap-3.5 sm:gap-4"
             initial={{ opacity: 0, x: 14 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.05, duration: 0.35, ease: 'easeOut' }}
           >
-            <div className="flex flex-col gap-4 w-full">
+            <div className="flex flex-col gap-3 sm:gap-4 w-full">
               {/* Panel Başlığı + Oyun Modu Sekmeleri */}
-              <div className="border-b border-white/10 pb-3">
-                <h2 className="text-sm sm:text-base font-black uppercase tracking-[0.15em] text-[#f7e2ab]">
+              <div className="border-b border-white/10 pb-2.5 sm:pb-3">
+                <h2 className="text-xs sm:text-base font-black uppercase tracking-[0.15em] text-[#f7e2ab]">
                   {t.hs_join_table_title}
                 </h2>
-                <p className="text-xs text-emerald-100/70 font-medium mt-0.5">
+                <p className="text-[11px] sm:text-xs text-emerald-100/70 font-medium mt-0.5">
                   {t.hs_join_table_sub}
                 </p>
               </div>
@@ -1180,7 +1180,7 @@ export function HomeScreen() {
           {t.hs_privacy}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/35">v44</span>
+        <span className="font-mono text-white/35">v45</span>
       </footer>
     </div>
   );

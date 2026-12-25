@@ -4,7 +4,8 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
-| `v44-auto-fullscreen-and-spacious-non-fs-mobile` | 2026-12-25 23:10:48 | v44: Auto-fullscreen on mobile play, always-compact Menu drawer (+45px), height-aware portrait card sizing, gold Fullscreen pill |
+| `v45-mobile-4-in-a-row-table-and-ergonomic-homescreen` | 2026-12-25 23:16:18 | v45: Classic 4-in-a-row opponents on mobile portrait + above-the-fold ergonomic mobile HomeScreen |
+| `v44-auto-fullscreen-and-spacious-non-fs-mobile` | 2026-12-25 23:10:49 | v44: Auto-fullscreen on mobile play, always-compact Menu drawer (+45px), height-aware portrait card sizing, gold Fullscreen pill |
 | `v43-native-mobile-portrait-table-and-full-perf` | 2026-12-25 23:02:28 | v43: Native mobile portrait table layout + codebase-wide React.memo/bundle/GPU performance optimizations |
 | `v42-mobile-performance-ux-haptics-and-pwa` | 2026-12-25 22:52:22 | v42: Zero-blur mobile GPU background, mobile-first HomeScreen order, dvh+safe-area, larger phone cards, haptics, mobile coach, PWA |
 | `v41-fix-lang-dropdown-and-auto-region-detect` | 2026-12-25 22:42:50 | v41: Floating language dropdown overlay + instant region/browser language auto-detection |
