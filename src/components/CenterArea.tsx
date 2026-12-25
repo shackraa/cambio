@@ -13,6 +13,8 @@ interface CenterAreaProps {
   onDrawFromDeck?: () => void;
   onDrawFromDiscard?: () => void;
   canDraw?: boolean;
+  highlightDeck?: boolean;
+  highlightDiscard?: boolean;
   myPlayerId?: string;
   compact?: boolean;
   ultraCompact?: boolean;
@@ -45,6 +47,8 @@ export const CenterArea = memo(function CenterArea({
   onDrawFromDeck,
   onDrawFromDiscard,
   canDraw,
+  highlightDeck = false,
+  highlightDiscard = false,
   compact = false,
   ultraCompact = false,
   cardSize,
@@ -86,9 +90,17 @@ export const CenterArea = memo(function CenterArea({
           onClick={canDraw && deckCount > 0 ? onDrawFromDeck : undefined}
         >
           <div
-            className={`relative ${boxClass} rounded-[9px]`}
+            className={`relative ${boxClass} rounded-[9px] transition-shadow ${
+              highlightDeck
+                ? 'ring-2 ring-[#fae19c] shadow-[0_0_24px_rgba(250,225,156,0.75)]'
+                : ''
+            }`}
             style={{
-              boxShadow: deckCount > 0 ? '0 14px 28px rgba(0, 0, 0, 0.36)' : 'none',
+              boxShadow: highlightDeck
+                ? '0 0 26px rgba(250, 225, 156, 0.7), 0 14px 28px rgba(0, 0, 0, 0.36)'
+                : deckCount > 0
+                  ? '0 14px 28px rgba(0, 0, 0, 0.36)'
+                  : 'none',
             }}
           >
             {/* Deste kalınlığını gösteren hafif statik katmanlar */}
@@ -143,8 +155,12 @@ export const CenterArea = memo(function CenterArea({
 
         {/* ─── ÇÖP DESTESİ (DISCARD PILE) — Fiziksel Biriken Yığın ─── */}
         <motion.div
-          className={`relative ${boxClass} ${
+          className={`relative ${boxClass} rounded-[9px] ${
             canDraw && topDiscard ? 'cursor-pointer' : 'cursor-default'
+          } ${
+            highlightDiscard
+              ? 'ring-2 ring-[#fae19c] shadow-[0_0_26px_rgba(250,225,156,0.75)]'
+              : ''
           }`}
           whileHover={canDraw && topDiscard ? { scale: 1.04 } : {}}
           whileTap={canDraw && topDiscard ? { scale: 0.96 } : {}}

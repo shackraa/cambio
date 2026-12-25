@@ -1,4 +1,4 @@
-const CACHE_NAME = 'playcambio-v52';
+const CACHE_NAME = 'playcambio-v53';
 const PRECACHE_URLS = [
   '/',
   '/index.html',

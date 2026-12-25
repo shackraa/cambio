@@ -10,6 +10,11 @@ import {
 } from './gameEngine';
 import { useGameStore } from '../store/useGameStore';
 import { recordGameResult, getPlayerStats } from '../utils/playerStats';
+import {
+  buildScriptedDemoSetup,
+  assignPlayerPeekCards,
+  DEMO_IDS,
+} from './scriptedDemo';
 import type { Card } from '../types/game';
 
 function mkCard(
@@ -269,5 +274,19 @@ describe('Cambio store official rules & timer isolation', () => {
     expect(s.badges).toContain('ultra_slayer');
     expect(s.badges).toContain('streak_3');
     expect(getPlayerStats().wins).toBe(3);
+  });
+
+  it('always assigns 5♥ and Q♠ to whichever 2 peek slots the player taps in the scripted demo', () => {
+    const setup = buildScriptedDemoSetup('Atakan', ['Bot1', 'Bot2', 'Bot3']);
+    const reassigned = assignPlayerPeekCards(setup.players[0].cards, 2, 0);
+
+    expect(reassigned[2].id).toBe(DEMO_IDS.p0Five);
+    expect(reassigned[2].rank).toBe('5');
+    expect(reassigned[0].id).toBe(DEMO_IDS.p0Queen);
+    expect(reassigned[0].rank).toBe('Q');
+    // Untapped slots hold Red King (-1) and 9♣
+    const untappedIds = [reassigned[1].id, reassigned[3].id];
+    expect(untappedIds).toContain(DEMO_IDS.p0RedKing);
+    expect(untappedIds).toContain(DEMO_IDS.p0Nine);
   });
 });

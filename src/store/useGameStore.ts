@@ -9,6 +9,7 @@ import {
   resolveWinner,
   type PowerType,
 } from '../engine/gameEngine';
+import { buildScriptedDemoSetup } from '../engine/scriptedDemo';
 import { useToastStore } from './useToastStore';
 import { SoundManager } from '../utils/SoundManager';
 import { recordGameResult } from '../utils/playerStats';
@@ -100,6 +101,7 @@ interface GameStore {
 
   // ── Aksiyonlar
   initGame: (myNickname: string, opponents: string[]) => void;
+  initScriptedDemo: (myNickname: string, opponents: string[]) => void;
   startPeekPhase: () => void;
   endPeekPhase: () => void;
   drawFromDeck: () => void;
@@ -285,6 +287,69 @@ export const useGameStore = create<GameStore>()(
           });
           SoundManager.playCardDraw();
         }, 260 + i * 200);
+      }
+    },
+
+    // ── Önceden Planlanmış 9 Adımlı İnteraktif Demo Maçını Başlat ──
+    initScriptedDemo: (myNickname, opponents) => {
+      clearHandTimers();
+      const { players: scriptedPlayers, deck: scriptedDeck } = buildScriptedDemoSetup(
+        myNickname,
+        opponents
+      );
+      track('game_started', { mode: 'guided_demo' });
+
+      // 16 kartı sırayla (4 tur × 4 oyuncu) deste başından masaya uçurmak için hazırla
+      const dealQueue: Card[] = [];
+      for (let r = 0; r < 4; r++) {
+        for (let seat = 0; seat < 4; seat++) {
+          const card = scriptedPlayers[seat].cards[r];
+          if (card) dealQueue.push({ ...card, isRevealed: false });
+        }
+      }
+      const emptyPlayers = scriptedPlayers.map((p) => ({ ...p, cards: [] }));
+
+      set((state) => {
+        state.phase = 'peek';
+        state.deck = [...dealQueue, ...scriptedDeck];
+        state.discardPile = [];
+        state.players = emptyPlayers;
+        state.currentTurn = 0; // Demoda her zaman ilk sıra oyuncuda başlar
+        state.drawnCard = null;
+        state.drawnFrom = null;
+        state.cambioCaller = null;
+        state.remainingTurns = 0;
+        state.giveCardTarget = undefined;
+        state.giveCardInitiator = undefined;
+        state.turnCount = 1;
+        state.activePower = null;
+        state.peekTarget = null;
+        state.swappingCards = null;
+        state.lastSwappedPosition = null;
+        state.lastSwappedPositions = [];
+        state.knownCards = [];
+        state.gameLog = [];
+        state.lastStickFeedback = null;
+        state.finalScores = [];
+        state.winner = null;
+        state.peekPhaseEndTime = Date.now() + 2100;
+        state.peekState = 'dealing';
+        state.peekSelectedPositions = [];
+      });
+
+      for (let i = 0; i < 16; i++) {
+        const seat = i % 4;
+        scheduleHandTimer(() => {
+          useGameStore.setState((s) => {
+            if (s.phase !== 'peek') return;
+            const card = s.deck.shift();
+            const targetPlayer = s.players.find((p) => p.seat === seat);
+            if (card && targetPlayer && targetPlayer.cards.length < 4) {
+              targetPlayer.cards.push({ ...card, isRevealed: false });
+            }
+          });
+          SoundManager.playCardDraw();
+        }, 140 + i * 100);
       }
     },
 

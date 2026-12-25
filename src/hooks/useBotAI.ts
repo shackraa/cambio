@@ -75,7 +75,8 @@ export function useBotAI(
   isOnlineMode: boolean,
   isHost = true,
   sendAction?: (event: GameEvent, overrideSeat?: number) => void,
-  syncGameState?: () => Promise<void>
+  syncGameState?: () => Promise<void>,
+  disabled = false
 ) {
   const phase = useGameStore((s) => s.phase);
   const currentTurn = useGameStore((s) => s.currentTurn);
@@ -104,7 +105,7 @@ export function useBotAI(
   // ── HİLESİZ AÇIK MASA GÖZLEMCİSİ (Grandmaster & Ultra) ──
   // Herkesin gözü önünde çöpten çekilen açık kartları ve yanlış stick'te yüzü açılan kartları hatırlar
   useEffect(() => {
-    if ((isOnlineMode && !isHost) || isGameOver) return;
+    if (disabled || (isOnlineMode && !isHost) || isGameOver) return;
     const difficulty = getDifficulty();
     if (difficulty !== 'ultra' && difficulty !== 'grandmaster') return;
 
@@ -126,11 +127,11 @@ export function useBotAI(
         });
       });
     }
-  }, [drawnCard, drawnFrom, lastStickFeedbackId, isOnlineMode, isHost, isGameOver]);
+  }, [drawnCard, drawnFrom, lastStickFeedbackId, isOnlineMode, isHost, isGameOver, disabled]);
 
   useEffect(() => {
     // Online modda sadece Host olan cihaz botların hamlelerini hesaplar ve odaya yayınlar
-    if ((isOnlineMode && !isHost) || isGameOver) return;
+    if (disabled || (isOnlineMode && !isHost) || isGameOver) return;
 
     const state = useGameStore.getState();
     const { players, peekSelectedPositions, discardPile } = state;
@@ -743,5 +744,6 @@ export function useBotAI(
     isGameOver,
     sendAction,
     syncGameState,
+    disabled,
   ]);
 }

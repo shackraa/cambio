@@ -6,23 +6,40 @@ import { ToastContainer } from './components/ToastContainer';
 import { GlobalBackground } from './components/GlobalBackground';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
+function retryDynamicImport<T>(importer: () => Promise<T>): Promise<T> {
+  return importer().catch((err) => {
+    try {
+      const key = 'cambio_chunk_reload_ts';
+      const last = Number(sessionStorage.getItem(key) || '0');
+      if (Date.now() - last > 15000) {
+        sessionStorage.setItem(key, String(Date.now()));
+        window.location.reload();
+        return new Promise<T>(() => {});
+      }
+    } catch {
+      /* ignore */
+    }
+    throw err;
+  });
+}
+
 const LobbyScreen = lazy(() =>
-  import('./pages/LobbyScreen').then((m) => ({ default: m.LobbyScreen }))
+  retryDynamicImport(() => import('./pages/LobbyScreen')).then((m) => ({ default: m.LobbyScreen }))
 );
 const GameBoard = lazy(() =>
-  import('./pages/GameBoard').then((m) => ({ default: m.GameBoard }))
+  retryDynamicImport(() => import('./pages/GameBoard')).then((m) => ({ default: m.GameBoard }))
 );
 const RulesGuidePage = lazy(() =>
-  import('./pages/RulesGuidePage').then((m) => ({ default: m.RulesGuidePage }))
+  retryDynamicImport(() => import('./pages/RulesGuidePage')).then((m) => ({ default: m.RulesGuidePage }))
 );
 const AlternativeGamePage = lazy(() =>
-  import('./pages/AlternativeGamePage').then((m) => ({ default: m.AlternativeGamePage }))
+  retryDynamicImport(() => import('./pages/AlternativeGamePage')).then((m) => ({ default: m.AlternativeGamePage }))
 );
 const ScoreCalculatorPage = lazy(() =>
-  import('./pages/ScoreCalculatorPage').then((m) => ({ default: m.ScoreCalculatorPage }))
+  retryDynamicImport(() => import('./pages/ScoreCalculatorPage')).then((m) => ({ default: m.ScoreCalculatorPage }))
 );
 const PrivacyPolicyPage = lazy(() =>
-  import('./pages/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage }))
+  retryDynamicImport(() => import('./pages/PrivacyPolicyPage')).then((m) => ({ default: m.PrivacyPolicyPage }))
 );
 
 function RouteLoadingFallback() {

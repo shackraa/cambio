@@ -12,8 +12,8 @@ import { RulesPanel } from '../components/RulesPanel';
 import { SmartCoachBanner } from '../components/SmartCoachBanner';
 import {
   GuidedOnboardingOverlay,
-  GUIDED_ONBOARDING_KEY,
 } from '../components/GuidedOnboardingOverlay';
+import { useScriptedDemo } from '../hooks/useScriptedDemo';
 import { GameBackgroundOverlay } from '../components/GameBackgroundOverlay';
 import { Leaderboard } from '../components/Leaderboard';
 import { useToastStore } from '../store/useToastStore';
@@ -147,6 +147,7 @@ export function GameBoard() {
   const deck = useGameStore((s) => s.deck);
   const activePower = useGameStore((s) => s.activePower);
   const initGame = useGameStore((s) => s.initGame);
+  const initScriptedDemo = useGameStore((s) => s.initScriptedDemo);
   const endPeekPhase = useGameStore((s) => s.endPeekPhase);
   const drawFromDeck = useGameStore((s) => s.drawFromDeck);
   const drawFromDiscard = useGameStore((s) => s.drawFromDiscard);
@@ -174,9 +175,6 @@ export function GameBoard() {
     isHost: lobbyInfo.isHost,
   });
 
-  // Bot Yapay Zekasını Başlat (Lokal modda tüm botlar, Online odada ise Host cihazdaki bot koltukları için çalışır)
-  useBotAI(isOnlineMode, lobbyInfo.isHost, sendAction, syncGameState);
-
   const [cambioFlash, setCambioFlash] = useState(false);
   const [powerSelection, setPowerSelection] = useState<{ seat: number; pos: number; step: number } | null>(null);
   const [resetCountdown, setResetCountdown] = useState<number | null>(null);
@@ -190,9 +188,8 @@ export function GameBoard() {
   const [showGuided, setShowGuided] = useState<boolean>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('guided') === '1') return true;
       if (lobbyInfo.roomId !== '') return false;
-      return localStorage.getItem(GUIDED_ONBOARDING_KEY) !== 'true';
+      return params.get('guided') === '1';
     } catch {
       return false;
     }
@@ -200,6 +197,12 @@ export function GameBoard() {
   const handleCompleteGuided = useCallback(() => {
     setShowGuided(false);
   }, []);
+
+  // Bot Yapay Zekasını Başlat (Senaryolu Demo aktifken normal rastgele bot AI duraklatılır)
+  useBotAI(isOnlineMode, lobbyInfo.isHost, sendAction, syncGameState, showGuided);
+
+  // 9 Adımlı Önceden Planlanmış İnteraktif Demo Kontrolcüsü
+  const demo = useScriptedDemo(showGuided, powerSelection, handleCompleteGuided);
   const [showCoach, setShowCoach] = useState<boolean>(() => {
     try {
       return localStorage.getItem('cambio_coach_enabled') !== 'false';
@@ -332,6 +335,8 @@ export function GameBoard() {
   useEffect(() => {
     if (isOnlineMode) {
       loadGameState();
+    } else if (showGuided) {
+      initScriptedDemo(getLocalNick(), localBotNames);
     } else {
       initGame(getLocalNick(), localBotNames);
     }
@@ -342,6 +347,7 @@ export function GameBoard() {
   const currentPlayer = players.find(p => p.seat === currentTurn);
 
   useEffect(() => {
+    if (showGuided) return; // Senaryolu demoda stick penceresini useScriptedDemo yönetir
     if (phase === 'stick_window') {
       setStickTimeLeft(3);
       const interval = setInterval(() => {
@@ -358,7 +364,7 @@ export function GameBoard() {
       }, 3000);
       return () => { clearTimeout(timer); clearInterval(interval); setStickTimeLeft(null); };
     }
-  }, [phase, myTurn, isOnlineMode, syncGameState]);
+  }, [phase, myTurn, isOnlineMode, syncGameState, showGuided]);
 
   const doAction = useCallback((fn: () => void, event?: Parameters<typeof sendAction>[0]) => {
     fn();
@@ -407,6 +413,23 @@ export function GameBoard() {
   // Genel kart tıklama yöneticisi
   const handleCardClick = useCallback((seat: number, pos: number) => {
     Haptics.tap();
+    // Senaryolu demoda yanlış karta tıklayarak akışın bozulmasını önle
+    if (showGuided && phase !== 'peek') {
+      if (
+        demo.stage === 'discard_7' ||
+        demo.stage === 'discard_9' ||
+        demo.stage === 'discard_black_k' ||
+        demo.stage === 'call_cambio'
+      ) {
+        return;
+      }
+      if (
+        demo.highlightSeatPos &&
+        (seat !== demo.highlightSeatPos.seat || pos !== demo.highlightSeatPos.pos)
+      ) {
+        return;
+      }
+    }
     // RESMİ KURAL: Cambio diyen oyuncunun eli kilitlidir, rakip oyuncular onun kartlarına dokunamaz/yapıştıramaz
     if (cambioCaller !== null && seat === cambioCaller && seat !== lobbyInfo.seat) {
       useToastStore.getState().addToast(`🔒 ${ui.cambioLockedToast}`, 'info');
@@ -500,7 +523,7 @@ export function GameBoard() {
         }
       }
     }
-  }, [phase, activePower, myTurn, lobbyInfo.seat, powerSelection, handleUsePower, doAction, discardPile, stickCard, giveCardToOpponent, swapCard, isOnlineMode, sendAction, cambioCaller, ui.cambioLockedToast]);
+  }, [phase, activePower, myTurn, lobbyInfo.seat, powerSelection, handleUsePower, doAction, discardPile, stickCard, giveCardToOpponent, swapCard, isOnlineMode, sendAction, cambioCaller, ui.cambioLockedToast, showGuided, demo.stage, demo.highlightSeatPos]);
 
   const topPlayer = players.find(p => (p.seat - lobbyInfo.seat + 4) % 4 === 2);
   const leftPlayer = players.find(p => (p.seat - lobbyInfo.seat + 4) % 4 === 1);
@@ -523,10 +546,17 @@ export function GameBoard() {
     if (powerSelection) {
       map[powerSelection.seat] = [powerSelection.pos];
     }
+    if (showGuided && demo.highlightSeatPos) {
+      const { seat, pos } = demo.highlightSeatPos;
+      map[seat] = map[seat] ? Array.from(new Set([...map[seat], pos])) : [pos];
+    }
     return map;
-  }, [powerSelection]);
+  }, [powerSelection, showGuided, demo.highlightSeatPos]);
 
   const myHighlightPositions = useMemo(() => {
+    if (showGuided && demo.highlightSeatPos && me && demo.highlightSeatPos.seat === me.seat) {
+      return [demo.highlightSeatPos.pos];
+    }
     if (phase === 'give_card' && me) {
       return me.cards.map((_, i) => i);
     }
@@ -534,7 +564,7 @@ export function GameBoard() {
       return powerHighlightBySeat[me.seat];
     }
     return EMPTY_POSITIONS;
-  }, [phase, me, powerHighlightBySeat]);
+  }, [phase, me, powerHighlightBySeat, showGuided, demo.highlightSeatPos]);
 
   const topSeat = topPlayer?.seat;
   const leftSeat = leftPlayer?.seat;
@@ -566,22 +596,25 @@ export function GameBoard() {
     [mySeat, handleCardClick]
   );
 
-  const handleDrawFromDeck = useCallback(
-    () => doAction(() => drawFromDeck(), { type: 'DRAW_FROM_DECK' }),
-    [doAction, drawFromDeck]
-  );
-  const handleDrawFromDiscard = useCallback(
-    () => doAction(() => drawFromDiscard(), { type: 'DRAW_FROM_DISCARD' }),
-    [doAction, drawFromDiscard]
-  );
-  const handleDiscardDrawn = useCallback(
-    () => doAction(discardDrawn, { type: 'DISCARD_DRAWN' }),
-    [doAction, discardDrawn]
-  );
-  const handleCallCambio = useCallback(
-    () => doAction(callCambio, { type: 'CALL_CAMBIO', seat: lobbyInfo.seat }),
-    [doAction, callCambio, lobbyInfo.seat]
-  );
+  const handleDrawFromDeck = useCallback(() => {
+    if (showGuided && !demo.allowDrawFromDeck) return;
+    doAction(() => drawFromDeck(), { type: 'DRAW_FROM_DECK' });
+  }, [doAction, drawFromDeck, showGuided, demo.allowDrawFromDeck]);
+
+  const handleDrawFromDiscard = useCallback(() => {
+    if (showGuided && !demo.allowDrawFromDiscard) return;
+    doAction(() => drawFromDiscard(), { type: 'DRAW_FROM_DISCARD' });
+  }, [doAction, drawFromDiscard, showGuided, demo.allowDrawFromDiscard]);
+
+  const handleDiscardDrawn = useCallback(() => {
+    if (showGuided && !demo.allowDiscardDrawn) return;
+    doAction(discardDrawn, { type: 'DISCARD_DRAWN' });
+  }, [doAction, discardDrawn, showGuided, demo.allowDiscardDrawn]);
+
+  const handleCallCambio = useCallback(() => {
+    if (showGuided && !demo.allowCallCambio) return;
+    doAction(callCambio, { type: 'CALL_CAMBIO', seat: lobbyInfo.seat });
+  }, [doAction, callCambio, lobbyInfo.seat, showGuided, demo.allowCallCambio]);
   const handleResetGame = useCallback(async () => {
     if (resetCountdown !== null) return;
     let count = 3;
@@ -611,9 +644,9 @@ export function GameBoard() {
     setGuidedRunId((n) => n + 1);
     setShowGuided(true);
     if (!isOnlineMode) {
-      initGame(getLocalNick(), localBotNames);
+      initScriptedDemo(getLocalNick(), localBotNames);
     }
-  }, [isOnlineMode, initGame, getLocalNick, localBotNames]);
+  }, [isOnlineMode, initScriptedDemo, getLocalNick, localBotNames]);
 
   const handlePlayAgain = useCallback(() => {
     if (isOnlineMode) {
@@ -777,20 +810,20 @@ export function GameBoard() {
                             : 'bg-white/[0.04] border-white/10 text-white/80'
                         }`}
                       >
-                        <div className="flex items-center gap-3">
-                          <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black ${
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${
                             isWin ? 'bg-[var(--gold)] text-black' : 'bg-white/10 text-white/60'
                           }`}>
                             {idx + 1}
                           </span>
-                          <span className="font-bold text-sm">{formatPlayerName(p?.nickname ?? `Player ${fs.seat}`, langStore.lang)}</span>
+                          <span className="font-bold text-sm truncate">{formatPlayerName(p?.nickname ?? `Player ${fs.seat}`, langStore.lang)}</span>
                           {p && isBotPlayerRecord(p) && (
-                            <span className="px-1.5 py-[1px] rounded bg-sky-400/15 border border-sky-300/30 text-[9px] font-black tracking-wider text-sky-200 uppercase">
+                            <span className="px-1.5 py-[1px] rounded bg-sky-400/15 border border-sky-300/30 text-[9px] font-black tracking-wider text-sky-200 uppercase shrink-0">
                               BOT
                             </span>
                           )}
                           {fs.calledCambio && (
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                            <span className={`text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md whitespace-nowrap shrink-0 ${
                               fs.cambioModifier === -10
                                 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                                 : 'bg-red-500/20 text-red-300 border border-red-500/40'
@@ -799,7 +832,7 @@ export function GameBoard() {
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                           {fs.cambioModifier !== 0 && fs.baseScore !== undefined && (
                             <span className="text-xs text-white/40 line-through font-mono">{fs.baseScore}</span>
                           )}
@@ -1133,15 +1166,15 @@ export function GameBoard() {
               </div>
             )}
 
-            {/* Clash-of-Clans Tarzı Oyun İçi Canlı Rehber — Boş yeşil çuha şeridine oturur (0 çakışma) */}
+            {/* Clash-of-Clans Tarzı 9 Adımlı Senaryolu Canlı Demo Rehberi */}
             <GuidedOnboardingOverlay
               key={guidedRunId}
               active={showGuided}
-              mySeat={lobbyInfo.seat}
-              myPlayerId={me?.id ?? lobbyInfo.playerId}
+              stage={demo.stage}
+              stepNum={demo.stepNum}
               isMobilePortrait={isMobilePortrait}
               isShortPortrait={isShortPortrait}
-              onComplete={handleCompleteGuided}
+              onSkip={handleCompleteGuided}
             />
 
             {/* ─── Birleşik Klasik 3×3 Masa Düzeni: Üst & Alt Oyuncular col-span-3 (Asla sağa taşmaz!) ─── */}
@@ -1224,6 +1257,8 @@ export function GameBoard() {
                     ultraCompact={isUltraCompact}
                     cardSize={centerCardSize}
                     canDraw={myTurn && phase === 'draw'}
+                    highlightDeck={showGuided && demo.highlightDeck}
+                    highlightDiscard={showGuided && demo.highlightDiscard}
                     onDrawFromDeck={handleDrawFromDeck}
                     onDrawFromDiscard={handleDrawFromDiscard}
                     myPlayerId={lobbyInfo.playerId}
@@ -1353,6 +1388,7 @@ export function GameBoard() {
               remainingTurns={remainingTurns}
               turnCount={turnCount ?? 0}
               onCallCambio={handleCallCambio}
+              highlightCambio={showGuided && demo.highlightCambio}
               onReset={handleResetGame}
               resetCountdown={resetCountdown}
               onPlayAgain={handlePlayAgain}

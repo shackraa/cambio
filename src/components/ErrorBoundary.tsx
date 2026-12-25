@@ -17,6 +17,23 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('[PlayCambio ErrorBoundary]', error, info.componentStack);
+    const msg = error?.message || '';
+    if (
+      msg.includes('dynamically imported module') ||
+      msg.includes('ChunkLoadError') ||
+      msg.includes('Loading chunk')
+    ) {
+      try {
+        const key = 'cambio_chunk_reload_ts';
+        const last = Number(sessionStorage.getItem(key) || '0');
+        if (Date.now() - last > 15000) {
+          sessionStorage.setItem(key, String(Date.now()));
+          window.location.reload();
+        }
+      } catch {
+        /* ignore */
+      }
+    }
   }
 
   render() {

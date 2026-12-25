@@ -14,6 +14,7 @@ interface TurnIndicatorProps {
   remainingTurns?: number;
   turnCount: number;
   onCallCambio: () => void;
+  highlightCambio?: boolean;
   onReset: () => void;
   resetCountdown: number | null;
   onPlayAgain?: () => void;
@@ -76,6 +77,7 @@ export const TurnIndicator = memo(function TurnIndicator({
   remainingTurns,
   turnCount,
   onCallCambio,
+  highlightCambio = false,
   onReset,
   resetCountdown,
   onPlayAgain,
@@ -263,7 +265,11 @@ export const TurnIndicator = memo(function TurnIndicator({
         {showCambioBtn && (
           <button
             type="button"
-            className="btn-crimson-3d h-8 sm:h-10 px-2.5 sm:px-4 rounded-xl font-black text-[11px] sm:text-xs tracking-wider uppercase cursor-pointer flex items-center gap-1 sm:gap-1.5 shrink-0"
+            className={`btn-crimson-3d h-8 sm:h-10 px-2.5 sm:px-4 rounded-xl font-black text-[11px] sm:text-xs tracking-wider uppercase cursor-pointer flex items-center gap-1 sm:gap-1.5 shrink-0 ${
+              highlightCambio
+                ? 'ring-2 ring-[#fae19c] shadow-[0_0_22px_rgba(250,225,156,0.85)] animate-pulse'
+                : ''
+            }`}
             onClick={onCallCambio}
           >
             <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-300" />

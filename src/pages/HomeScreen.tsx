@@ -1247,7 +1247,7 @@ export function HomeScreen() {
           {t.hs_privacy}
         </Link>
         <span className="opacity-50">·</span>
-        <span className="font-mono text-white/35">v52</span>
+        <span className="font-mono text-white/35">v53</span>
       </footer>
     </div>
   );
