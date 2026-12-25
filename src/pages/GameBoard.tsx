@@ -1152,7 +1152,7 @@ export function GameBoard() {
                 )}
 
                 <div className="relative flex flex-col items-center">
-                  <div className="absolute bottom-[calc(100%+10px)] sm:bottom-[calc(100%+14px)] left-1/2 -translate-x-1/2 w-[min(86vw,360px)] sm:w-max sm:max-w-[90vw] flex flex-col items-center gap-1.5 sm:gap-2 justify-center z-[100] pointer-events-none">
+                  <div className="absolute bottom-[calc(100%+16px)] sm:bottom-[calc(100%+18px)] left-1/2 -translate-x-1/2 w-[min(86vw,360px)] sm:w-max sm:max-w-[90vw] flex flex-col items-center gap-1.5 sm:gap-2 justify-center z-[100] pointer-events-none">
                     <StickFeedbackBanner />
                     <GameBackgroundOverlay myPlayerId={me?.id ?? lobbyInfo.playerId} />
                   </div>

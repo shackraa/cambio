@@ -65,7 +65,7 @@ export function LanguageSelector({ variant = 'dropdown' }: LanguageSelectorProps
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="h-9 px-3 rounded-xl bg-black/35 hover:bg-white/10 border border-white/15 hover:border-[#fae19c]/45 text-emerald-100/90 hover:text-white text-xs font-bold flex items-center gap-2 transition-all backdrop-blur-sm cursor-pointer"
+        className="h-10 sm:h-11 lg:h-10 px-3.5 rounded-xl bg-black/35 hover:bg-white/10 border border-white/15 hover:border-[#fae19c]/45 text-emerald-100/90 hover:text-white text-xs font-bold flex items-center gap-2 transition-all backdrop-blur-sm cursor-pointer"
         title="Language"
       >
         <svg

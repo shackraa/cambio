@@ -107,12 +107,12 @@ export function BuyMeACoffeeButton({
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => track('support_clicked', { location })}
-      className="coffee-btn-rose group relative overflow-hidden h-9 sm:h-10 px-3.5 sm:px-4 rounded-xl text-white text-xs font-black flex items-center gap-2 transition-all hover:-translate-y-0.5"
+      className="coffee-btn-rose group relative overflow-hidden h-10 sm:h-11 lg:h-10 px-4 sm:px-4.5 rounded-xl text-white text-xs font-black flex items-center gap-2 transition-all hover:-translate-y-0.5"
       title={t.hs_coffee_sub}
     >
       <span className="coffee-shimmer-sweep" aria-hidden="true" />
       <SteamingCoffeeIcon className="relative z-10 w-5 h-5 shrink-0 text-rose-50 transition-transform group-hover:scale-105" />
-      <span className="relative z-10 text-[11px] uppercase tracking-wider whitespace-nowrap drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]">
+      <span className="relative z-10 text-xs lg:text-[11px] uppercase tracking-wider whitespace-nowrap drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]">
         {t.hs_coffee}
       </span>
     </a>
