@@ -19,6 +19,7 @@ import { translations } from '../i18n/translations';
 import { getPlayerStats } from '../utils/playerStats';
 import { SoundManager } from '../utils/SoundManager';
 import { Haptics } from '../utils/haptics';
+import { tryMobileFullscreen } from '../utils/mobileFullscreen';
 import { applyPageSEO } from '../utils/seo';
 import { useProportionalViewportScale } from '../hooks/useProportionalViewportScale';
 import type { BotDifficulty, Card } from '../types/game';
@@ -293,6 +294,7 @@ export function HomeScreen() {
   const handlePlayWithBots = async () => {
     const cleanNick = requireValidNickname();
     if (!cleanNick) return;
+    tryMobileFullscreen();
     sessionStorage.setItem('avatar', '♠');
     sessionStorage.setItem('botDifficulty', botDifficulty);
     sessionStorage.removeItem('roomId');
@@ -1178,7 +1180,7 @@ export function HomeScreen() {
           {t.hs_privacy}
         </Link>
         <span>·</span>
-        <span className="font-mono text-white/35">v43</span>
+        <span className="font-mono text-white/35">v44</span>
       </footer>
     </div>
   );

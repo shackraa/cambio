@@ -50,12 +50,10 @@ export function LobbyScreen() {
 
   const handleStart = async () => {
     if (!code) return;
-    // Tam ekran + yatay mod tetikle (mobilde oyuna girerken)
+    // Mobilde oyuna girerken tam ekran tetikle (yatay kilit olmadan doğal dikey/yatay)
     try {
       if (window.innerWidth < 1024 && !document.fullscreenElement) {
-        await document.documentElement.requestFullscreen?.();
-        // @ts-ignore
-        await screen.orientation?.lock?.('landscape');
+        document.documentElement.requestFullscreen?.().catch(() => {});
       }
     } catch {}
 

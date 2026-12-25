@@ -55,15 +55,19 @@ function computeLayoutMetrics() {
   // Dikey telefonlarda veya dokunmatik telefonlarda ASLA 3 sütunlu masaüstü yan panelleri açılmaz!
   const isDesktop = !isPortrait && !isTouchPhone && w >= 1024 && h >= 520;
   const isMobilePortrait = !isDesktop && isPortrait;
+  const isShortPortrait = isMobilePortrait && h < 740;
   const isUltraCompact = !isDesktop && !isMobilePortrait && h < 520;
   const isCompact = !isDesktop && !isUltraCompact;
+  const supportsFullscreen =
+    typeof document !== 'undefined' &&
+    Boolean(document.fullscreenEnabled && document.documentElement.requestFullscreen);
 
   const cardSize: 'xs' | 'sm' | 'md' | 'lg' = isDesktop
     ? 'lg'
     : isMobilePortrait
-      ? w >= 360
-        ? 'md'
-        : 'sm'
+      ? isShortPortrait || w < 360
+        ? 'sm'
+        : 'md'
       : isUltraCompact
         ? 'xs'
         : 'sm';
@@ -77,29 +81,34 @@ function computeLayoutMetrics() {
   const myCardSize: 'xs' | 'sm' | 'md' | 'lg' = isDesktop
     ? 'lg'
     : isMobilePortrait
-      ? w >= 360
-        ? 'md'
-        : 'sm'
+      ? isShortPortrait || w < 360
+        ? 'sm'
+        : 'md'
       : cardSize;
 
   const centerCardSize: 'xs' | 'sm' | 'md' | 'lg' = isDesktop
     ? 'lg'
     : isMobilePortrait
-      ? w >= 360
-        ? 'md'
-        : 'sm'
+      ? isShortPortrait || w < 360
+        ? 'sm'
+        : 'md'
       : cardSize;
 
   return {
     isDesktop,
     isMobilePortrait,
+    isShortPortrait,
+    isFullscreen: isFs,
+    supportsFullscreen,
+    showMobileCoach: !isMobilePortrait || h >= 680,
     isCompact,
     isUltraCompact,
     cardSize,
     opponentCardSize,
     myCardSize,
     centerCardSize,
-    hideMobileTabBar: isFs || (!isMobilePortrait && h < 540),
+    // Mobilde alt 4'lü sekme şeridi yerine her zaman üstteki kompakt Menü çekmecesi kullanılır (+45px masaya alan açar!)
+    hideMobileTabBar: true,
   };
 }
 
@@ -220,9 +229,12 @@ export function GameBoard() {
   const {
     isDesktop,
     isMobilePortrait,
+    isShortPortrait,
+    isFullscreen,
+    supportsFullscreen,
+    showMobileCoach,
     isCompact,
     isUltraCompact,
-    cardSize,
     opponentCardSize,
     myCardSize,
     centerCardSize,
@@ -963,7 +975,8 @@ export function GameBoard() {
               </button>
             )}
 
-            {/* Hızlı Tam Ekran İkonu */}
+            {/* Hızlı Tam Ekran Tuşu (Mobilde tam ekranda değilse net altın vurgulu 1-tık etiket) */}
+            {(isDesktop || supportsFullscreen) && (
             <button
               type="button"
               onClick={() => {
@@ -973,11 +986,17 @@ export function GameBoard() {
                   if (document.exitFullscreen) document.exitFullscreen();
                 }
               }}
-              className="flex btn-emerald-3d h-8 sm:h-9 w-8 sm:w-9 rounded-xl font-extrabold text-xs items-center justify-center cursor-pointer"
+              className={`flex h-8 sm:h-9 rounded-xl font-extrabold text-xs items-center justify-center gap-1.5 cursor-pointer ${
+                !isDesktop && !isFullscreen
+                  ? 'btn-gold-3d px-2.5'
+                  : 'btn-emerald-3d w-8 sm:w-9'
+              }`}
               title={t.fullScreen}
             >
               <svg
-                className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--gold-light)]"
+                className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${
+                  !isDesktop && !isFullscreen ? 'text-[#1c1302]' : 'text-[var(--gold-light)]'
+                }`}
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -985,7 +1004,13 @@ export function GameBoard() {
               >
                 <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
               </svg>
+              {!isDesktop && !isFullscreen && (
+                <span className="text-[10px] font-black uppercase tracking-wider whitespace-nowrap">
+                  {langStore.lang === 'tr' ? 'Tam Ekran' : 'Full'}
+                </span>
+              )}
             </button>
+            )}
 
             {/* Tek Merkezli Ayarlar Butonu (Dil, Ses, Koç, Desteler, Öğren) */}
             <button
@@ -1065,14 +1090,19 @@ export function GameBoard() {
 
             {/* ─── NATIVE MOBİL DİKEY MASA DÜZENİ (Üst Kemer 2x2 Rakipler + Geniş Merkez + Büyük Başparmak Kartları) ─── */}
             {isMobilePortrait ? (
-              <div className="flex-1 min-h-0 flex flex-col justify-between px-2.5 py-2.5 gap-2">
+              <div
+                className={`flex-1 min-h-0 flex flex-col justify-between ${
+                  isShortPortrait ? 'px-2 py-1.5 gap-1' : 'px-2.5 py-2.5 gap-2'
+                }`}
+              >
                 {/* 1. ÜST KEMER: Karşı Rakip + Sol/Sağ Gerçek Cambio 2x2 Kare Rakipler */}
-                <div className="flex flex-col items-center gap-2 shrink-0">
+                <div className={`flex flex-col items-center shrink-0 ${isShortPortrait ? 'gap-1' : 'gap-2'}`}>
                   {topPlayer && (
                     <PlayerArea
                       player={topPlayer}
                       position="top"
                       compact
+                      ultraCompact={isShortPortrait}
                       size={opponentCardSize}
                       canInteract={canInteractWithSeat(topPlayer.seat)}
                       onCardClick={handleTopCardClick}
@@ -1090,6 +1120,7 @@ export function GameBoard() {
                             player={leftPlayer}
                             position="left"
                             compact
+                            ultraCompact={isShortPortrait}
                             grid2x2
                             size={opponentCardSize}
                             canInteract={canInteractWithSeat(leftPlayer.seat)}
@@ -1106,6 +1137,7 @@ export function GameBoard() {
                             player={rightPlayer}
                             position="right"
                             compact
+                            ultraCompact={isShortPortrait}
                             grid2x2
                             size={opponentCardSize}
                             canInteract={canInteractWithSeat(rightPlayer.seat)}
@@ -1121,14 +1153,16 @@ export function GameBoard() {
                 </div>
 
                 {/* 2. ORTA ALAN: İnce Koç İpucu + Büyük Dokunulabilir Deste & Çöp */}
-                <div className="flex-1 min-h-0 flex flex-col items-center justify-center relative gap-2">
-                  <div className="z-30 pointer-events-auto">
-                    <SmartCoachBanner
-                      visible={showCoach}
-                      mySeat={lobbyInfo.seat}
-                      onDismiss={toggleCoach}
-                    />
-                  </div>
+                <div className={`flex-1 min-h-0 flex flex-col items-center justify-center relative ${isShortPortrait ? 'gap-1' : 'gap-2'}`}>
+                  {showMobileCoach && (
+                    <div className="z-30 pointer-events-auto">
+                      <SmartCoachBanner
+                        visible={showCoach}
+                        mySeat={lobbyInfo.seat}
+                        onDismiss={toggleCoach}
+                      />
+                    </div>
+                  )}
 
                   <div className="relative flex flex-col items-center">
                     <div className="absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 w-max max-w-[92vw] flex flex-col items-center gap-1.5 justify-center z-[100] pointer-events-none">
