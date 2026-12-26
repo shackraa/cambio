@@ -251,6 +251,42 @@ export function HomeScreen() {
       typeof window !== 'undefined' &&
       Boolean(window.matchMedia?.('(pointer: coarse)').matches)
   );
+  const [viewportFlags, setViewportFlags] = useState(() => ({
+    isDesktopLayout: typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+    isWideDesktop: typeof window !== 'undefined' ? window.innerWidth >= 1536 : false,
+  }));
+
+  useEffect(() => {
+    const onResize = () => {
+      const nextDesktop = window.innerWidth >= 1024;
+      const nextWide = window.innerWidth >= 1536;
+      setViewportFlags((prev) =>
+        prev.isDesktopLayout === nextDesktop && prev.isWideDesktop === nextWide
+          ? prev
+          : { isDesktopLayout: nextDesktop, isWideDesktop: nextWide }
+      );
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Ana ekran boşta kalınca GameBoard chunk'ını sessizce ön-yükle (INP < 100ms anlık masa açılışı!)
+  useEffect(() => {
+    const prefetch = () => {
+      void import('./GameBoard');
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(prefetch, { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(prefetch, 1100);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const [stats] = useState(() => getPlayerStats());
   const cardBack = useCustomizationStore((s) => s.cardBack);
   const setCardBack = useCustomizationStore((s) => s.setCardBack);
@@ -365,8 +401,9 @@ export function HomeScreen() {
         <span className="hidden xl:block absolute bottom-8 left-9 text-4xl text-[#e8c468]/[0.06] font-serif">♣</span>
         <span className="hidden xl:block absolute bottom-8 right-9 text-4xl text-[#e8c468]/[0.06] font-serif">♦</span>
 
-        {/* Gerçek Masa Kompozisyonu: 3 Katmanlı Derinlik (Yelpaze Eller + Mini Desteler + Uzak Flulaşmış Kartlar, yalnızca 2XL+ ekranlarda) */}
-        <div className="hidden 2xl:block">
+        {/* Gerçek Masa Kompozisyonu: Yalnızca 2XL+ ekranlarda mount edilir (Mobilde 19 gereksiz DOM kartı SIFIRLANIR!) */}
+        {viewportFlags.isWideDesktop && (
+        <div>
           {/* Uzak Derinlik Katmanı (Hafif küçük, yumuşak blur, çuhayla bütünleşir) */}
           {AMBIENT_FAR_CARDS.map((item, idx) => (
             <div
@@ -480,6 +517,7 @@ export function HomeScreen() {
             ))}
           </div>
         </div>
+        )}
       </div>
 
       {/* ─── ÜST BAR: ÇERÇEVE İÇİNDE FERAH, ZARİF VE ÇAKIŞMASIZ ─── */}
@@ -528,7 +566,8 @@ export function HomeScreen() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
         >
-          {/* Mobilde üst alanı zenginleştiren zarif 3'lü gerçek iskambil arması (Sabit orantılı yükseklik — logoya asla değmez) */}
+          {/* Mobilde üst alanı zenginleştiren zarif 3'lü gerçek iskambil arması (Yalnızca mobil düzende mount edilir) */}
+          {!viewportFlags.isDesktopLayout && (
           <div className="flex lg:hidden items-center justify-center relative h-[4.5rem] w-32 mb-1 pointer-events-none select-none shrink-0">
             <div className="absolute -translate-x-6 rotate-[-15deg] scale-[0.75] drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">
               <GameCard
@@ -555,6 +594,7 @@ export function HomeScreen() {
               />
             </div>
           </div>
+          )}
 
           <div className="flex items-center justify-center gap-2.5 sm:gap-3.5">
             <span className="h-[1px] w-6 sm:w-12 lg:w-16 bg-gradient-to-r from-transparent to-[#e8c468]/70 shrink-0" />
@@ -616,8 +656,9 @@ export function HomeScreen() {
               </div>
             </button>
 
-            {/* İçerik: Masaüstünde (lg+) hep açık, mobilde tıklandığında açılır */}
-            <div className={`${showMobileDeck ? 'flex' : 'hidden'} lg:flex flex-col gap-3.5 lg:gap-4 pt-2 lg:pt-0 border-t border-white/10 lg:border-t-0`}>
+            {/* İçerik: Masaüstünde (lg+) hep açık, mobilde yalnızca açıldığında mount edilir (ilk yükte 0 gizli kart/Tilt!) */}
+            {(viewportFlags.isDesktopLayout || showMobileDeck) && (
+            <div className="flex flex-col gap-3.5 lg:gap-4 pt-2 lg:pt-0 border-t border-white/10 lg:border-t-0">
             {/* Tüm Kartların Dizilimi: Mobilde tek satır kaydırılabilir şerit, Masaüstünde 8'li tam sıra */}
             <div className="flex overflow-x-auto pb-1.5 gap-2.5 snap-x lg:grid lg:grid-cols-8 lg:overflow-visible lg:pb-0 lg:gap-2.5 lg:place-items-center py-1">
               {CAMBIO_CARD_LINEUP.map((item, idx) => {
@@ -767,6 +808,7 @@ export function HomeScreen() {
 
             {/* Alt Oyuncu İstatistik Şeridi (Hem mobilde hem masaüstünde her zaman okunaklı görünür) */}
             </div>
+            )}
             <div className="flex flex-col gap-2">
               <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                 <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
@@ -787,11 +829,11 @@ export function HomeScreen() {
                   </span>
                 </div>
 
-                <div className="rounded-xl bg-black/30 border border-white/10 px-3 py-2 flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-200/75">
+                <div className="rounded-xl bg-black/30 border border-white/10 px-2.5 sm:px-3 py-2 flex items-center justify-between gap-1">
+                  <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-200/75 truncate">
                     {t.hs_stat_best}
                   </span>
-                  <span className="text-base font-black text-emerald-300 font-['JetBrains_Mono']">
+                  <span className="text-sm sm:text-base font-black text-emerald-300 font-['JetBrains_Mono'] whitespace-nowrap shrink-0">
                     {stats.bestScore !== null ? `${stats.bestScore} pt` : '—'}
                   </span>
                 </div>
@@ -1247,7 +1289,7 @@ export function HomeScreen() {
           {t.hs_privacy}
         </Link>
         <span className="opacity-50">·</span>
-        <span className="font-mono text-white/35">v53</span>
+        <span className="font-mono text-white/35">v54</span>
       </footer>
     </div>
   );

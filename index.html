@@ -12,13 +12,26 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="PlayCambio" />
 
-    <!-- Fast Non-Blocking Google Fonts (Preconnect + Display Swap for Core Web Vitals) -->
+    <!-- Fast Non-Blocking Google Fonts (Preload + Async Swap — zero LCP render blocking) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Cinzel:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@700;800&display=swap"
     />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@700;800&display=swap"
+      />
+    </noscript>
 
     <!-- Bilingual Global & Turkish SEO -->
     <title>PlayCambio — Play Cambio Card Game Online Free | Cambio Oyna</title>
@@ -132,34 +145,59 @@
       }
     </script>
 
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2VP07LM8TH"></script>
+    <!-- Google AdSense & Search Console Verification (Instant Head Meta) -->
+    <meta name="google-adsense-account" content="ca-pub-1127419591179559" />
+    <meta name="google-site-verification" content="WjOF-Otnr9fqYUdyNKMtlbe8lgEN1UU9-6dLFKjkmHo" />
+
+    <!-- Third-Party Analytics & AdSense: Deferred past first paint / idle so LCP & INP stay green -->
     <script>
       window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
+      function gtag(){window.dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-2VP07LM8TH');
+
+      (function () {
+        var loaded = false;
+        function loadThirdParty() {
+          if (loaded) return;
+          loaded = true;
+
+          // 1. Google Analytics
+          var ga = document.createElement('script');
+          ga.async = true;
+          ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-2VP07LM8TH';
+          document.head.appendChild(ga);
+
+          // 2. Microsoft Clarity
+          (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, 'clarity', 'script', 'zy494wzlmz');
+
+          // 3. Google AdSense
+          var ads = document.createElement('script');
+          ads.async = true;
+          ads.crossOrigin = 'anonymous';
+          ads.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1127419591179559';
+          document.head.appendChild(ads);
+        }
+
+        function scheduleLoad() {
+          if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(loadThirdParty, { timeout: 1400 });
+          } else {
+            window.setTimeout(loadThirdParty, 1200);
+          }
+        }
+
+        if (document.readyState === 'complete') {
+          scheduleLoad();
+        } else {
+          window.addEventListener('load', scheduleLoad, { once: true });
+        }
+      })();
     </script>
-
-    <!-- Microsoft Clarity (Session Replays & Heatmaps) -->
-    <script type="text/javascript">
-      (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-      })(window, document, "clarity", "script", "zy494wzlmz");
-    </script>
-
-    <!-- Google AdSense -->
-    <meta name="google-adsense-account" content="ca-pub-1127419591179559" />
-    <script
-      async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1127419591179559"
-      crossorigin="anonymous"
-    ></script>
-
-    <!-- Google Search Console Verification -->
-    <meta name="google-site-verification" content="WjOF-Otnr9fqYUdyNKMtlbe8lgEN1UU9-6dLFKjkmHo" />
   </head>
   <body>
     <div id="root"></div>

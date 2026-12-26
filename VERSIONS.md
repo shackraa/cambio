@@ -4,7 +4,8 @@ Her degisiklik tarih ve saat bazinda asagida kayit altindadir. Istemediginiz bir
 
 | Versiyon | Tarih & Saat | Aciklama |
 |---|---|---|
-| `v53-stale-chunk-fix-and-9step-scripted-demo` | 2026-12-26 00:57:50 | v53: Netlify no-cache + vite:preloadError/retryDynamicImport green-screen fix, 9-step scripted interactive Cambio campaign teaching every rule hands-on |
+| `v54-core-web-vitals-lcp-inp-pack` | 2026-12-26 03:48:01 | v54: Non-blocking Google Fonts, deferred GA/Clarity/AdSense past first paint, conditional mount saving 28 hidden mobile GameCards, idle GameBoard prefetch |
+| `v53-stale-chunk-fix-and-9step-scripted-demo` | 2026-12-26 00:57:52 | v53: Netlify no-cache + vite:preloadError/retryDynamicImport green-screen fix, 9-step scripted interactive Cambio campaign teaching every rule hands-on |
 | `v52-full-audit-hardening-7lang-pwa-tests` | 2026-12-26 00:38:13 | v52: Untrack env/dead files, ErrorBoundary+404, handGeneration timer safety, P2P STUN, 0 ESLint errors, 9 Vitest rule tests, complete 7-lang UI, offline SW+PWA icons, SEO hreflang/lastmod, retention badges & keyboard shortcuts |
 | `v51-how-to-play-first-and-live-guided-demo` | 2026-12-26 00:18:49 | v51: Put How to Play before Card Powers, add Clash-of-Clans live in-game guided demo, fix mobile TurnIndicator and desktop Leaderboard truncation |
 | `v50-clean-minimal-homescreen-footer` | 2026-12-26 00:04:48 | v50: Minimal 3-link HomeScreen footer while preserving full SEO internal linking in /rules and sitemap |
